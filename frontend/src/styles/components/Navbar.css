@@ -1,0 +1,81 @@
+
+.navbar {
+  width: 100vw;
+  background: #ffffff;
+  border-bottom: 1px solid #d9d9d9;
+  display: flex;
+  justify-content: center;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+}
+
+.navbar-container {
+  width: 1300px;   
+  max-width: 90%;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Logo */
+.navbar-logo {
+  font-size: 22px;
+  font-weight: 600;
+  color: #2c2c2c;
+}
+
+/* Menu */
+.navbar-links {
+  display: flex;
+  list-style: none;
+  gap: 35px;
+  align-items: center;
+}
+
+.navbar-links a {
+  text-decoration: none;
+  color: #2c2c2c;
+  font-size: 16px;
+}
+
+.navbar-links a:hover {
+  color: #6b46c1;
+  transition: 0.3s;
+}
+
+/* "Gratis Starten" knop */
+.start-btn {
+  padding: 8px 18px;
+  border-radius: 8px;
+  background: #e8d6ff;
+  color: #2c2c2c !important;
+  font-weight: 600;
+}
+
+.start-btn:hover {
+  background: #d8c0ff;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .navbar-links {
+    gap: 20px;
+  }
+}
+
+@media (max-width: 700px) {
+  .navbar-container {
+    flex-direction: column;
+    height: auto;
+    padding: 10px 0;
+  }
+
+  .navbar-links {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-bottom: 10px;
+  }
+}
