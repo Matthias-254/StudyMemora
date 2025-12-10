@@ -4,8 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-  "dev": "nodemon app.js",
-  "start": "node app.js"
+    "dev": "nodemon app.js",
+    "start": "node app.js",
+    "db:init": "node src/database/init.js"
   },
   "keywords": [],
   "author": "",
