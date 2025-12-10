@@ -1,7 +1,10 @@
-import TestLayout from "./pages/general/TestLayout";
+
+import React from "react";
+import Home from "./pages/general/home.jsx";
 
 function App() {
-  return <TestLayout />;
+  return <Home />;
 }
 
 export default App;
+
