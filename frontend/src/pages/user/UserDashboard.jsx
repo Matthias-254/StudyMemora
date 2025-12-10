@@ -1,5 +1,5 @@
 import React from "react";
-import UserSideNav from "../components/UserSideNav";
+import UserSideNav from "../../components/UserSideNav";
 import "../styles/pages/UserDashboard.css";
 
 function UserDashboard() {
