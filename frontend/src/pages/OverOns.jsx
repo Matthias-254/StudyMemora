@@ -1,8 +1,9 @@
 import React from "react";
+import MainHeader from "../components/FlashcardHeader.jsx";
 import "./OverOns.css";
 
 export default function OverOns() {
-  return (
+  return ( 
     <main className="overons">
       {/* Hero */}
       <section className="overons-hero">
