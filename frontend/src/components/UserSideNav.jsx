@@ -1,50 +1,31 @@
-import React from "react";
-import "../styles/components/UserSideNav.css";
+import "../styles/components/UserSidenav.css";
 
-const menuItems = [
-  { key: "dashboard", label: "Dashboard" },
-  { key: "sets", label: "Mijn Sets" },
-  { key: "community", label: "Community" },
-  { key: "saved-searches", label: "Opgeslagen zoekopdrachten" },
-  { key: "profile", label: "Profiel" },
-];
-
-function UserSideNav({ active = "dashboard", username = "Ibrahim" }) {
+export default function UserSidenav() {
   return (
     <aside className="user-sidenav">
-      <div>
-        <div className="user-sidenav__status">ingelogd</div>
+      <div className="user-sidenav-top">
+        <div className="user-sidenav-logo">StudyMemora</div>
 
-        <div className="user-sidenav__brand">StudyMemora</div>
-
-        <nav className="user-sidenav__nav">
-          {menuItems.map((item) => (
-            <button
-              key={item.key}
-              className={
-                "user-sidenav__item" +
-                (active === item.key ? " user-sidenav__item--active" : "")
-              }
-            >
-              {item.label}
-            </button>
-          ))}
+        <nav className="user-sidenav-menu">
+          <a href="/dashboard" className="active">Dashboard</a>
+          <a href="/sets">Mijn Sets</a>
+          <a href="/community">Community</a>
+          <a href="/saved-searches">Opgeslagen zoekopdrachten</a>
+          <a href="/profile">Profiel</a>
         </nav>
       </div>
 
-      <div className="user-sidenav__bottom">
-        <div className="user-sidenav__user">
-          <span className="user-sidenav__avatar">👤</span>
-          <span>{username}</span>
+      <div className="user-sidenav-bottom">
+        <div className="user-sidenav-user">
+          <div className="user-avatar-circle" />
+          <span>Naam</span>
         </div>
 
-        <button className="user-sidenav__logout">
-          <span>→</span>
+        <a href="/logout" className="user-sidenav-logout">
+          <span className="logout-icon">→</span>
           <span>Uitloggen</span>
-        </button>
+        </a>
       </div>
     </aside>
   );
 }
-
-export default UserSideNav;
