@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import "../../styles/pages/general/Signup.css";
+import Navbar from "../../components/Navbar";
+import Footer from "../../components/Footer";
 
 export default function Signup() {
   const [form, setForm] = useState({
@@ -56,7 +58,7 @@ export default function Signup() {
 
   return (
     <div className="signup-page">
-
+      <Navbar />
       <h1 className="signup-title">Account aanmaken</h1>
 
       <form className="signup-form" onSubmit={handleSubmit}>
@@ -162,6 +164,7 @@ export default function Signup() {
         </button>
 
       </form>
+      <Footer />
     </div>
   );
 }
