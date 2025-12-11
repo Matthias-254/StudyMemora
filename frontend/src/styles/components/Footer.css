@@ -1,0 +1,38 @@
+.footer {
+  background-color: #f8f3f7;
+  padding: 40px 80px;
+  border-top: 1px solid #e0d6df;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.footer-left h2 {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  color: #222;
+}
+
+.footer-contact {
+  color: #444;
+  font-size: 15px;
+  margin: 4px 0;
+}
+.footer-bottom {
+  padding-top: 10px;
+  font-size: 14px;
+  color: #666;
+  border-top: 1px solid #e2dce4;
+}
+
+
+@media (max-width: 768px) {
+  .footer {
+    padding: 30px;
+  }
+
+  .footer-left h2 {
+    font-size: 20px;
+  }
+}

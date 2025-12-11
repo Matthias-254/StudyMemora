@@ -4,6 +4,10 @@
   padding: 2rem;
   text-align: center;
 }
+body {
+  background-color: white !important;
+}
+
 
 .logo {
   height: 6em;
@@ -39,4 +43,8 @@
 
 .read-the-docs {
   color: #888;
+}
+
+.page-content {
+  padding-top: 80px; 
 }
