@@ -2,12 +2,9 @@
 
 ## Vereisten
 
-- **Node.js** v18 of hoger
-
-- **MariaDB** v10.6 of hoger (of MySQL 8+)
-- **DBeaver** als database GUI
-
+- **Node.js** v18 of hoge
 - **MariaDB** v10.6 of hoger
+
 ---
 
 ## Quick Start
