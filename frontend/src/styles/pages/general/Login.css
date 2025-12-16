@@ -1,0 +1,84 @@
+.login-page {
+  background: white;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.login-container {
+  margin-top: 140px;   
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+}
+
+.login-title {
+  font-size: 32px;
+  font-weight: 600;
+  margin-bottom: 20px;
+  color: #222;
+}
+
+.login-form {
+  width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+}
+
+.login-input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 6px;
+  border: 1px solid #cfcfcf;
+  background: white;
+  font-size: 15px;
+  color: #222;
+}
+
+.login-input::placeholder {
+  color: #777;
+}
+
+/* Blauwe inlog knop */
+.login-btn {
+  width: 100%;
+  background: #3f3dfc;
+  color: white;
+  padding: 12px 0;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-btn:hover {
+  background: #2d2bf6;
+}
+
+/* Kleine tekst erboven */
+.login-small-text {
+  font-size: 14px;
+  margin-top: 8px;
+  color: #444;
+}
+
+/* Account aanmaken knop */
+.register-btn {
+  width: 100%;
+  background: #3f3dfc;
+  color: white;
+  padding: 12px 0;
+  border: none;
+  border-radius: 6px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.register-btn:hover {
+  background: #2d2bf6;
+}
+

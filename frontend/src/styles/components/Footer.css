@@ -1,38 +1,91 @@
 .footer {
-  background-color: #f8f3f7;
-  padding: 40px 80px;
-  border-top: 1px solid #e0d6df;
+  width: 100vw;
+  background: #f6f2f7; 
+  border-top: 1px solid #d0c6d6;
+ padding: 20px 0 10px 0;
   display: flex;
   flex-direction: column;
-  gap: 30px;
+  align-items: center;
 }
 
-.footer-left h2 {
+
+.footer-container {
+  width: 1300px;
+  max-width: 90%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 15px 0; 
+}
+
+
+.footer-left {
+  max-width: 450px;
+}
+
+.footer-left h3 {
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 600;
+  color: #2c2c2c;
   margin-bottom: 10px;
-  color: #222;
 }
 
-.footer-contact {
+.footer-left p {
+  font-size: 14px;
   color: #444;
-  font-size: 15px;
+  margin: 3px 0;
+}
+
+/* Social icons */
+.footer-icons {
+  margin-top: 15px;
+  display: flex;
+  gap: 18px;
+  font-size: 26px;
+}
+
+.footer-icons a {
+  color: #2c2c2c;
+  transition: 0.2s;
+}
+
+.footer-icons a:hover {
+  color: #6b46c1;
+}
+
+/* Rechter kolom */
+.footer-right h4 {
+  font-size: 18px;
+  font-weight: bold;
+  color: #2c2c2c;
+  margin-bottom: 10px;
+}
+
+.footer-right p {
+  font-size: 14px;
+  color: #444;
   margin: 4px 0;
 }
+
+
 .footer-bottom {
-  padding-top: 10px;
-  font-size: 14px;
+  width: 100%;
+  text-align: center;
+  padding: 15px 0;
+  font-size: 13px;
   color: #666;
-  border-top: 1px solid #e2dce4;
+  border-top: 1px solid #d8ccd8;
 }
 
 
-@media (max-width: 768px) {
-  .footer {
-    padding: 30px;
+@media (max-width: 900px) {
+  .footer-container {
+    flex-direction: column;
+    text-align: center;
+    gap: 35px;
   }
 
-  .footer-left h2 {
-    font-size: 20px;
+  .footer-icons {
+    justify-content: center;
   }
 }
