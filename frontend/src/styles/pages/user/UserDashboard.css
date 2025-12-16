@@ -1,198 +1,247 @@
-/* Layout met vaste sidenav links */
+/* ===== Layout ===== */
 .dashboard-layout {
   display: flex;
+  min-height: 100vh;
+  width: 100vw; 
+  margin: 0;
+  padding: 0;
+  background: #f7f9fc;
 }
 
-/* Hou rekening met vaste navbar (70px hoog) en sidenav (190px breed) */
+/* ===== Main ===== */
 .dashboard-main {
-  margin-left: 190px;
-  margin-top: 70px;
-  padding: 30px 60px;
   flex: 1;
-  background: #ffffff;
+  padding: 40px 60px;
+  box-sizing: border-box;
+  background: #f7f9fc;
+
+  /* belangrijk: laat flex het werk doen */
+  max-width: 100%;
+  min-width: 0;
 }
 
-/* Welkom-tekst */
+
+/* ===== Header ===== */
 .dashboard-header h1 {
-  font-size: 26px;
-  font-weight: 500;
-  text-align: center;
-  margin-bottom: 32px;
+  font-size: 32px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #111827;
 }
 
-/* Sections */
-.dashboard-section + .dashboard-section {
-  margin-top: 34px;
+.dashboard-header p {
+  color: #6b7280;
+  font-size: 16px;
+  margin-top: 0;
+}
+
+/* ===== Sections ===== */
+.dashboard-section {
+  margin-bottom: 48px;
 }
 
 .dashboard-section h2 {
-  font-size: 18px;
-  margin-bottom: 14px;
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 20px;
+  color: #111827;
 }
 
-/* Buttons bovenaan (AI + Handmatig) */
+/* ===== Actions ===== */
 .dashboard-actions {
   display: flex;
-  gap: 12px;
-  margin-bottom: 20px;
+  gap: 16px;
+  margin-bottom: 28px;
 }
 
 .btn {
   border: none;
-  border-radius: 16px;
-  padding: 10px 18px;
+  border-radius: 999px;
+  padding: 12px 22px;
   font-size: 14px;
   cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s ease;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
 }
 
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
 .ai-btn {
-  background: #1f2937;
-  color: #ffffff;
+  background: linear-gradient(135deg, #111827 0%, #374151 100%);
+  color: white;
+}
+
+.ai-btn:hover {
+  background: linear-gradient(135deg, #374151 0%, #111827 100%);
+  box-shadow: 0 4px 15px rgba(17, 24, 39, 0.3);
 }
 
 .manual-btn {
-  background: #f0f0f0;
-  color: #2c2c2c;
+  background-color: white;
+  color: #111827;
+  border: 1px solid #d1d5db;
 }
 
-.icon-circle {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 1px solid #b3b3b3;
+.manual-btn:hover {
+  background-color: #f9fafb;
+  border-color: #9ca3af;
 }
 
-.icon-circle.small {
-  width: 18px;
-  height: 18px;
-}
-
-/* Stats-kaarten */
+/* ===== Stats ===== */
 .dashboard-stats {
   display: flex;
-  gap: 16px;
+  gap: 24px;
 }
 
 .stat-card {
-  background: #e3e3e3;
-  border-radius: 8px;
-  padding: 18px 16px;
-  width: 190px;
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  width: 220px;
   display: flex;
+  gap: 16px;
   align-items: center;
-  gap: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  border: 1px solid #f3f4f6;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+  border-color: #e5e7eb;
 }
 
 .stat-icon {
-  width: 30px;
-  height: 30px;
-  border-radius: 4px;
-  background: #000000;
+  width: 48px;
+  height: 48px;
+  background: linear-gradient(135deg, #111827 0%, #4b5563 100%);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.stat-content {
+  flex: 1;
 }
 
 .stat-number {
-  font-weight: 600;
-  margin-bottom: 2px;
+  font-size: 24px;
+  font-weight: 700;
+  color: #111827;
+  line-height: 1.2;
 }
 
 .stat-label {
-  font-size: 13px;
+  font-size: 14px;
+  color: #6b7280;
+  margin-top: 4px;
 }
 
-/* Recent gestudeerd header */
+/* ===== Recent ===== */
 .dashboard-section-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
+  margin-bottom: 20px;
 }
 
 .link-button {
-  border: none;
   background: none;
-  font-size: 13px;
+  border: none;
+  color: #2563eb;
   cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 12px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
-/* Recent-kaarten */
+.link-button:hover {
+  background-color: #eff6ff;
+  text-decoration: underline;
+}
+
 .recent-grid {
   display: flex;
-  gap: 18px;
+  gap: 24px;
 }
 
 .recent-card {
-  background: #e3e3e3;
-  border-radius: 8px;
-  padding: 14px 16px;
-  width: 270px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  width: 280px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  border: 1px solid #f3f4f6;
 }
 
-.recent-card-top {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
+.recent-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+  border-color: #e5e7eb;
 }
 
 .tag {
-  background: #c0c0c0;
-  padding: 2px 8px;
-  border-radius: 999px;
-}
-
-.likes-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: red;
-}
-
-.likes-text {
-  font-size: 11px;
-}
-
-.recent-title {
-  font-size: 15px;
-  margin-top: 4px;
-}
-
-.recent-desc {
+  background: #f3f4f6;
+  padding: 6px 12px;
+  border-radius: 20px;
   font-size: 12px;
-  line-height: 1.4;
+  font-weight: 500;
+  display: inline-block;
+  margin-bottom: 12px;
+  color: #374151;
 }
 
-.recent-footer {
-  margin-top: 10px;
-  font-size: 11px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.recent-card h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #111827;
+  margin: 0 0 8px 0;
 }
 
-.dot {
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: #555555;
+.recent-card p {
+  font-size: 14px;
+  color: #6b7280;
+  margin: 0;
+  line-height: 1.5;
 }
 
-/* Responsive aanpassingen */
+/* ===== Responsive ===== */
 @media (max-width: 900px) {
+  .dashboard-layout {
+    flex-direction: column;
+  }
+  
   .dashboard-main {
-    margin-left: 0;
-    padding: 20px;
+    padding: 24px;
   }
 
   .dashboard-actions,
   .dashboard-stats,
   .recent-grid {
     flex-direction: column;
-    align-items: flex-start;
+  }
+  
+  .stat-card,
+  .recent-card {
+    width: 100%;
   }
 }

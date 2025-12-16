@@ -2,45 +2,53 @@ import React from "react";
 import UserSideNav from "../../components/UserSideNav";
 import "../../styles/pages/user/UserDashboard.css";
 
-function UserDashboard() {
+export default function UserDashboard() {
   return (
     <div className="dashboard-layout">
+      {/* Sidebar */}
       <UserSideNav active="dashboard" username="Ibrahim" />
 
+      {/* Main content */}
       <main className="dashboard-main">
-        {/* Titel bovenaan */}
+        {/* Header */}
         <header className="dashboard-header">
           <h1>Welkom terug, Ibrahim</h1>
+          <p>Klaar om vandaag te studeren?</p>
         </header>
 
-        {/* Flashcards Set maken */}
+        {/* Flashcards set maken */}
         <section className="dashboard-section">
-          <h2>Flashcards Set maken</h2>
+          <h2>Flashcards set maken</h2>
 
           <div className="dashboard-actions">
             <button className="btn ai-btn">
-              <span className="icon-circle" />
-              <span>AI Generator upload PDF</span>
-              <span className="icon-circle small" />
+              <span style={{ marginRight: '8px' }}>📄</span>
+              AI Generator upload PDF
             </button>
 
             <button className="btn manual-btn">
-              + Handmatig
+              <span style={{ marginRight: '8px' }}>✏️</span>
+              Handmatig
             </button>
           </div>
 
+          {/* Stats */}
           <div className="dashboard-stats">
             <div className="stat-card">
-              <div className="stat-icon" />
-              <div className="stat-text">
+              <div className="stat-icon">
+                <span>🔥</span>
+              </div>
+              <div className="stat-content">
                 <p className="stat-number">12</p>
                 <p className="stat-label">Sets gemaakt</p>
               </div>
             </div>
 
             <div className="stat-card">
-              <div className="stat-icon" />
-              <div className="stat-text">
+              <div className="stat-icon">
+                <span>❤️</span>
+              </div>
+              <div className="stat-content">
                 <p className="stat-number">47</p>
                 <p className="stat-label">Likes ontvangen</p>
               </div>
@@ -51,55 +59,33 @@ function UserDashboard() {
         {/* Recent gestudeerd */}
         <section className="dashboard-section">
           <div className="dashboard-section-header">
-            <h2>Recent Gestudeerd</h2>
-            <button className="link-button">Bekijk alles →</button>
+            <h2>Recent gestudeerd</h2>
+            <button className="link-button">
+              Bekijk alles <span>→</span>
+            </button>
           </div>
 
           <div className="recent-grid">
-            {/* Kaart 1 */}
-            <article className="recent-card">
-              <div className="recent-card-top">
-                <span className="tag">Nederlands</span>
-                <span className="likes-dot" />
-                <span className="likes-text">45 Liken</span>
-              </div>
+            <div className="recent-card">
+              <span className="tag">Nederlands</span>
+              <h3>Nederlandse grammatica</h3>
+              <p>Werkwoorden en zinsconstructies</p>
+            </div>
 
-              <h3 className="recent-title">Nederlandse Grammatica</h3>
-              <p className="recent-desc">
-                Werkwoorden, zinsconstructies en meer voor je Nederlands examen.
-              </p>
-
-              <div className="recent-footer">
-                <span>54 Kaarten</span>
-                <span className="dot" />
-                <span>Sophie</span>
-              </div>
-            </article>
-
-            {/* Kaart 2 */}
-            <article className="recent-card">
-              <div className="recent-card-top">
-                <span className="tag">Biologie</span>
-                <span className="likes-dot" />
-                <span className="likes-text">24 Liken</span>
-              </div>
-
-              <h3 className="recent-title">Biologie: Celstructuur</h3>
-              <p className="recent-desc">
-                Alles over cellen, mitose, meiose en celorganellen.
-              </p>
-
-              <div className="recent-footer">
-                <span>60 Kaarten</span>
-                <span className="dot" />
-                <span>Tom</span>
-              </div>
-            </article>
+            <div className="recent-card">
+              <span className="tag">Biologie</span>
+              <h3>Celstructuur</h3>
+              <p>Mitose, meiose en organellen</p>
+            </div>
+            
+            <div className="recent-card">
+              <span className="tag">Wiskunde</span>
+              <h3>Algebra</h3>
+              <p>Vergelijkingen en functies</p>
+            </div>
           </div>
         </section>
       </main>
     </div>
   );
 }
-
-export default UserDashboard;
