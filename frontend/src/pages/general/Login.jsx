@@ -1,14 +1,16 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import "../../styles/pages/general/Login.css";
 
 export default function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const successMessage = location.state?.message;
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -59,6 +61,7 @@ export default function Login() {
         <h1 className="login-title">Log in</h1>
 
         <form className="login-form" onSubmit={handleSubmit}>
+          {successMessage && <p className="login-success">{successMessage}</p>}
           {error && <p className="login-error">{error}</p>}
 
           <input
