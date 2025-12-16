@@ -18,9 +18,9 @@ ON DUPLICATE KEY UPDATE name = VALUES(name);
 -- Users (wachtwoord is 'password123' gehashed met bcrypt)
 -- =============================================
 INSERT INTO users (name, email, password_hash, role, school_id, study_program) VALUES
-    ('Admin User', 'admin@studymemora.be', '$2b$10$rQZ5Q5Q5Q5Q5Q5Q5Q5Q5QeH5H5H5H5H5H5H5H5H5H5H5H5H5H5H5H5', 'admin', 1, NULL),
-    ('Test Student', 'student@studymemora.be', '$2b$10$rQZ5Q5Q5Q5Q5Q5Q5Q5Q5QeH5H5H5H5H5H5H5H5H5H5H5H5H5H5H5H5', 'student', 1, 'Informatica')
-ON DUPLICATE KEY UPDATE name = VALUES(name);
+    ('Admin User', 'admin@studymemora.be', '$2b$10$th4sPE5G28RIP5kyWKGkE.G5UiHSG.T7YACLy8TKj8ChMqhBs68JS', 'admin', 1, NULL),
+    ('Test Student', 'student@studymemora.be', '$2b$10$th4sPE5G28RIP5kyWKGkE.G5UiHSG.T7YACLy8TKj8ChMqhBs68JS', 'student', 1, 'Informatica')
+ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash);
 
 -- =============================================
 -- Flashcard Sets

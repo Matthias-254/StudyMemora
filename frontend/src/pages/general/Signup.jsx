@@ -1,11 +1,9 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import "../../styles/pages/general/Signup.css";
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 
 export default function Signup() {
-  const navigate = useNavigate();
   const [form, setForm] = useState({
     firstName: "",
     lastName: "",
@@ -18,8 +16,6 @@ export default function Signup() {
   });
 
   const [errors, setErrors] = useState({});
-  const [serverError, setServerError] = useState("");
-  const [loading, setLoading] = useState(false);
 
   function handleChange(e) {
     setForm({
@@ -31,7 +27,6 @@ export default function Signup() {
       ...errors,
       [e.target.name]: "",
     });
-    setServerError("");
   }
 
   function validate() {
@@ -53,38 +48,11 @@ export default function Signup() {
     return Object.keys(newErrors).length === 0;
   }
 
-  async function handleSubmit(e) {
+  function handleSubmit(e) {
     e.preventDefault();
 
-    if (!validate()) return;
-
-    setLoading(true);
-    setServerError("");
-
-    try {
-      const response = await fetch("http://localhost:3000/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        setServerError(data.error || "Registratie mislukt.");
-        setLoading(false);
-        return;
-      }
-
-      // Sla token en user op
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify(data.user));
-
-      // Redirect naar dashboard
-      navigate("/user/dashboard");
-    } catch (err) {
-      setServerError("Kan geen verbinding maken met de server.");
-      setLoading(false);
+    if (validate()) {
+      alert("Account succesvol aangemaakt! (Frontend test)");
     }
   }
 
@@ -94,7 +62,6 @@ export default function Signup() {
       <h1 className="signup-title">Account aanmaken</h1>
 
       <form className="signup-form" onSubmit={handleSubmit}>
-        {serverError && <p className="error-msg server-error">{serverError}</p>}
 
         <div className="form-group">
           <label>Voornaam <span>*</span></label>
@@ -192,8 +159,8 @@ export default function Signup() {
           {errors.confirmPassword && <p className="error-msg">{errors.confirmPassword}</p>}
         </div>
 
-        <button className="signup-btn" type="submit" disabled={loading}>
-          {loading ? "Bezig..." : "Account aanmaken"}
+        <button className="signup-btn" type="submit">
+          Account aanmaken
         </button>
 
       </form>

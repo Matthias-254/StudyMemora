@@ -51,11 +51,6 @@ export default function Login() {
     }
   }
 
-  function goToSignup(e) {
-    e.preventDefault();
-    navigate("/signup");
-  }
-
   return (
     <div className="login-page">
       <Navbar />
@@ -90,9 +85,11 @@ export default function Login() {
             {loading ? "Bezig..." : "Inloggen"}
           </button>
 
-          <p className="login-small-text">Nog geen account?</p>
+          <p className="login-small-text">
+            Nog geen account?
+          </p>
 
-          <button className="register-btn" onClick={goToSignup}>
+          <button className="register-btn" type="button" onClick={() => navigate("/signup")}>
             Account aanmaken
           </button>
         </form>
