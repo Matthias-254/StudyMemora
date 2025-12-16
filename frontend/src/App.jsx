@@ -9,6 +9,7 @@ import Login from "./pages/general/Login.jsx";
 import Signup from "./pages/general/Signup.jsx";
 
 import UserDashboard from "./pages/user/UserDashboard.jsx";
+import MakeSet from "./pages/user/MakeSet.jsx";
 
 export default function App() {
   return (
@@ -24,6 +25,7 @@ export default function App() {
             <Route path="/contact" element={<Contact />} />
 
             <Route path="/user/dashboard" element={<UserDashboard />} />
+            <Route path="/user/makeset" element={<MakeSet />} />
           </Routes>
         </main>
       </div>
