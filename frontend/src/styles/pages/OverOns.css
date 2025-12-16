@@ -1,0 +1,187 @@
+.overons {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 4rem;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+      sans-serif;
+    line-height: 1.6;
+  }
+  
+  .overons h1,
+  .overons h2,
+  .overons h3 {
+    color: #111;
+  }
+  
+  /* Hero */
+  
+  .overons-hero {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+  
+  .overons-hero h1 {
+    font-size: 2.5rem;
+    margin-bottom: 0.75rem;
+  }
+  
+  .overons-hero p {
+    max-width: 650px;
+    margin: 0 auto;
+    font-size: 1rem;
+    color: #333;
+  }
+  
+  /* Missie */
+  
+  .overons-missie {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr);
+    gap: 2rem;
+    align-items: stretch;
+    margin-bottom: 3rem;
+  }
+  
+  .missie-tekst h2 {
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .missie-tekst p {
+    margin-bottom: 1.25rem;
+  }
+  
+  .missie-lijst {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  
+  .missie-lijst li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .icon-placeholder {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    background: #e4e4e4;
+    display: inline-block;
+  }
+  
+  /* Box rechts */
+  
+  .missie-box {
+    background: #e4e4e7;
+    border-radius: 18px;
+    padding: 1.75rem;
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.05);
+  }
+  
+  .missie-box h3 {
+    font-size: 1.3rem;
+    margin-bottom: 0.75rem;
+  }
+  
+  /* Probleem & Oplossing */
+  
+  .overons-problem-solution {
+    text-align: center;
+    margin-bottom: 3.5rem;
+  }
+  
+  .overons-problem-solution h2 {
+    font-size: 1.9rem;
+    margin-bottom: 2rem;
+  }
+  
+  .problem-solution-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 2rem;
+    text-align: left;
+  }
+  
+  .kaart {
+    border-radius: 18px;
+    padding: 1.75rem 1.5rem;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.05);
+  }
+  
+  .kaart h3 {
+    margin-top: 0;
+    margin-bottom: 0.75rem;
+  }
+  
+  .kaart ul {
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+  
+  .probleem {
+    background: #ffd7d7;
+  }
+  
+  .oplossing {
+    background: #bdfec1;
+  }
+  
+  .checklist li::marker {
+    content: "✓ ";
+  }
+  
+  /* CTA */
+  
+  .overons-cta {
+    display: flex;
+    justify-content: center;
+  }
+  
+  .cta-box {
+    max-width: 700px;
+    width: 100%;
+    text-align: center;
+    padding: 2rem 1.5rem 2.5rem;
+    border-radius: 18px;
+    background: #e4e4e7;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.05);
+  }
+  
+  .cta-box h2 {
+    margin-bottom: 0.5rem;
+  }
+  
+  .cta-box p {
+    margin-bottom: 1.5rem;
+  }
+  
+  .cta-button {
+    padding: 0.8rem 2.4rem;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    background: #ffbfbf;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+  }
+  
+  .cta-button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  }
+  
+  /* Responsive */
+  
+  @media (max-width: 768px) {
+    .overons-missie {
+      grid-template-columns: 1fr;
+    }
+  
+    .overons-hero h1 {
+      font-size: 2rem;
+    }
+  }
+  

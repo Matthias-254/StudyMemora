@@ -1,17 +1,198 @@
+/* Layout met vaste sidenav links */
 .dashboard-layout {
   display: flex;
-  min-height: 100vh;
 }
 
+/* Hou rekening met vaste navbar (70px hoog) en sidenav (190px breed) */
 .dashboard-main {
+  margin-left: 190px;
+  margin-top: 70px;
+  padding: 30px 60px;
   flex: 1;
-  padding: 32px 48px;
-  background: #fafafa;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    sans-serif;
+  background: #ffffff;
 }
 
-.dashboard-main h1 {
-  font-size: 28px;
-  margin-bottom: 16px;
+/* Welkom-tekst */
+.dashboard-header h1 {
+  font-size: 26px;
+  font-weight: 500;
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+/* Sections */
+.dashboard-section + .dashboard-section {
+  margin-top: 34px;
+}
+
+.dashboard-section h2 {
+  font-size: 18px;
+  margin-bottom: 14px;
+}
+
+/* Buttons bovenaan (AI + Handmatig) */
+.dashboard-actions {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.btn {
+  border: none;
+  border-radius: 16px;
+  padding: 10px 18px;
+  font-size: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ai-btn {
+  background: #1f2937;
+  color: #ffffff;
+}
+
+.manual-btn {
+  background: #f0f0f0;
+  color: #2c2c2c;
+}
+
+.icon-circle {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid #b3b3b3;
+}
+
+.icon-circle.small {
+  width: 18px;
+  height: 18px;
+}
+
+/* Stats-kaarten */
+.dashboard-stats {
+  display: flex;
+  gap: 16px;
+}
+
+.stat-card {
+  background: #e3e3e3;
+  border-radius: 8px;
+  padding: 18px 16px;
+  width: 190px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.stat-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  background: #000000;
+}
+
+.stat-number {
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.stat-label {
+  font-size: 13px;
+}
+
+/* Recent gestudeerd header */
+.dashboard-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.link-button {
+  border: none;
+  background: none;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* Recent-kaarten */
+.recent-grid {
+  display: flex;
+  gap: 18px;
+}
+
+.recent-card {
+  background: #e3e3e3;
+  border-radius: 8px;
+  padding: 14px 16px;
+  width: 270px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.recent-card-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+}
+
+.tag {
+  background: #c0c0c0;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.likes-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: red;
+}
+
+.likes-text {
+  font-size: 11px;
+}
+
+.recent-title {
+  font-size: 15px;
+  margin-top: 4px;
+}
+
+.recent-desc {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.recent-footer {
+  margin-top: 10px;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #555555;
+}
+
+/* Responsive aanpassingen */
+@media (max-width: 900px) {
+  .dashboard-main {
+    margin-left: 0;
+    padding: 20px;
+  }
+
+  .dashboard-actions,
+  .dashboard-stats,
+  .recent-grid {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }

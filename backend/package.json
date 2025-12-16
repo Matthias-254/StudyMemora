@@ -3,10 +3,12 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
+  "type": "module",
   "scripts": {
     "dev": "nodemon app.js",
     "start": "node app.js",
-    "db:init": "node src/database/init.js"
+    "db:init": "node src/database/init.js",
+    "db:seed": "node src/database/seed.js"
   },
   "keywords": [],
   "author": "",

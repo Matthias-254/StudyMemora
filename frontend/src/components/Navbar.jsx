@@ -1,4 +1,4 @@
-
+import { Link } from "react-router-dom";
 import "../styles/components/Navbar.css";
 
 export default function Navbar() {
@@ -8,12 +8,12 @@ export default function Navbar() {
         <div className="navbar-logo">StudyMemora</div>
 
         <ul className="navbar-links">
-          <li><a href="/">Home</a></li>
-          <li><a href="/community">Community</a></li>
-          <li><a href="/about">Over Ons</a></li>
-          <li><a href="/contact">Contact</a></li>
-          <li><a href="/login">Inloggen</a></li>
-          <li><a href="/signup" className="start-btn">Gratis Starten</a></li>
+          <li><Link to="/">Home</Link></li>
+          <li><Link to="/community">Community</Link></li>
+          <li><Link to="/about">Over Ons</Link></li>
+          <li><Link to="/contact">Contact</Link></li>
+          <li><Link to="/login">Inloggen</Link></li>
+          <li><Link to="/signup" className="start-btn">Gratis Starten</Link></li>
         </ul>
       </div>
     </nav>
