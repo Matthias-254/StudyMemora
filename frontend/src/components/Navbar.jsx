@@ -5,7 +5,9 @@ export default function Navbar() {
   return (
     <nav className="navbar">
       <div className="navbar-container">
-        <div className="navbar-logo">StudyMemora</div>
+        <Link to="/" className="navbar-logo">
+          StudyMemora
+        </Link>
 
         <ul className="navbar-links">
           <li><Link to="/">Home</Link></li>
