@@ -1,10 +1,16 @@
 import "../styles/components/UserSidenav.css";
+import { useNavigate } from "react-router-dom";
 
 export default function UserSidenav() {
+
+  const navigate = useNavigate();
+
   return (
     <aside className="user-sidenav">
       <div className="user-sidenav-top">
-        <div className="user-sidenav-logo">StudyMemora</div>
+        <div className="user-sidenav-logo" onClick={() => navigate("/")} role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && navigate("/")}>
+          StudyMemora
+        </div>
 
         <nav className="user-sidenav-menu">
           <a href="/dashboard" className="active">Dashboard</a>

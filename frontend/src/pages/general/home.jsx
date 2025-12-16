@@ -1,9 +1,13 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import "../../styles/pages/general/home.css";
 
 function Home() {
+
+  const navigate = useNavigate();
+
   return (
     <div className="home-root">
       <Navbar />
@@ -26,10 +30,11 @@ function Home() {
                 </p>
 
                 <div className="sm-hero-actions">
-                  <button className="sm-btn sm-btn-primary">
+                  <button className="sm-btn sm-btn-primary" onClick={() => navigate("/signup")}>
                     Gratis Beginnen
                   </button>
-                  <button className="sm-btn sm-btn-secondary">
+
+                  <button className="sm-btn sm-btn-secondary" onClick={() => navigate("/community")}>
                     Bekijk Flashcards
                   </button>
                 </div>
