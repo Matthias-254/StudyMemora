@@ -1,9 +1,13 @@
 import React from "react";
 import "../../styles/pages/general/Community.css";
+import Navbar from "../../components/Navbar.jsx";
+import Footer from "../../components/Footer.jsx";
 
 export default function Community() {
   return (
     <div className="community-page">
+
+      <Navbar />
 
       <h1>Ontdek Flashcards</h1>
       <p className="subtitle">
@@ -62,6 +66,8 @@ export default function Community() {
         </div>
 
       </div>
+
+      <Footer />
 
     </div>
   );

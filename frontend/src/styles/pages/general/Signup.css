@@ -3,7 +3,6 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-bottom: 80px;
 }
 
 .signup-title {
@@ -91,4 +90,8 @@
   .form-row {
     flex-direction: column;
   }
+}
+
+footer{
+  margin-top: 100px;
 }
