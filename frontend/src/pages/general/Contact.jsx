@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import "../../styles/pages/general/Contact.css";
+import Navbar from "../../components/Navbar.jsx";
+import Footer from "../../components/Footer.jsx";
 
 export default function Contact() {
   const [subject, setSubject] = useState("");
@@ -16,6 +18,7 @@ export default function Contact() {
 
   return (
     <div className="contact-page">
+      <Navbar />
       <h1 className="contact-title">Contacteer ons</h1>
 
       <div className="contact-form-container">
@@ -84,6 +87,7 @@ export default function Contact() {
           </button>
         </form>
       </div>
+      <Footer />
     </div>
   );
 }
