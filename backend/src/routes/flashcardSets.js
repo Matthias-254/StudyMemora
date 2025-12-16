@@ -18,7 +18,7 @@ const router = express.Router();
 router.post('/', auth, async (req, res) => {
   const userId = req.user.id;
   const { title, description, subject, visibility, cards } = req.body;
-
+  console.log('POST /api/flashcard-sets body:', req.body);
   if (!title || !Array.isArray(cards) || cards.length === 0) {
     return res
       .status(400)
