@@ -2,7 +2,7 @@
 
 ## Vereisten
 
-- **Node.js** v18 of hoger
+- **Node.js** v18 of hoge
 - **MariaDB** v10.6 of hoger
 
 ---
