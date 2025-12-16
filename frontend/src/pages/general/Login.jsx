@@ -1,9 +1,61 @@
-import React from "react";
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import "../../styles/pages/general/Login.css";
 
 export default function Login() {
+  const navigate = useNavigate();
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  function handleChange(e) {
+    setForm({ ...form, [e.target.name]: e.target.value });
+    setError("");
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+
+    try {
+      const response = await fetch("http://localhost:3000/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.error || "Inloggen mislukt.");
+        setLoading(false);
+        return;
+      }
+
+      // Sla token en user op
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
+
+      // Redirect naar dashboard op basis van rol
+      if (data.user.role === "admin") {
+        navigate("/admin/dashboard");
+      } else {
+        navigate("/user/dashboard");
+      }
+    } catch (err) {
+      setError("Kan geen verbinding maken met de server.");
+      setLoading(false);
+    }
+  }
+
+  function goToSignup(e) {
+    e.preventDefault();
+    navigate("/signup");
+  }
+
   return (
     <div className="login-page">
       <Navbar />
@@ -11,26 +63,36 @@ export default function Login() {
       <div className="login-container">
         <h1 className="login-title">Log in</h1>
 
-        <form className="login-form">
-          <input 
-            type="text" 
-            placeholder="E-mailadres of gebruikersnaam" 
+        <form className="login-form" onSubmit={handleSubmit}>
+          {error && <p className="login-error">{error}</p>}
+
+          <input
+            type="email"
+            name="email"
+            placeholder="E-mailadres"
             className="login-input"
+            value={form.email}
+            onChange={handleChange}
+            required
           />
 
-          <input 
-            type="password" 
+          <input
+            type="password"
+            name="password"
             placeholder="Wachtwoord"
             className="login-input"
+            value={form.password}
+            onChange={handleChange}
+            required
           />
 
-          <button className="login-btn">Inloggen</button>
+          <button className="login-btn" type="submit" disabled={loading}>
+            {loading ? "Bezig..." : "Inloggen"}
+          </button>
 
-          <p className="login-small-text">
-            Nog geen account?
-          </p>
+          <p className="login-small-text">Nog geen account?</p>
 
-          <button className="register-btn">
+          <button className="register-btn" onClick={goToSignup}>
             Account aanmaken
           </button>
         </form>
