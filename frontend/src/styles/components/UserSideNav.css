@@ -4,13 +4,24 @@
   min-height: 100vh;
   background: #ffffff;
   border-right: 1px solid #e5e7eb;
+
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+
   padding: 0;
   flex-shrink: 0;
+
   position: relative;
   z-index: 10;
+
+  box-sizing: border-box;   /* 🔥 essentieel */
+  overflow: hidden;         /* 🔥 voorkomt uitsteken */
+}
+
+/* Zorgt dat ALLES binnen de sidebar blijft */
+.user-sidenav * {
+  box-sizing: border-box;
 }
 
 /* ===== Logo gedeelte ===== */
@@ -50,9 +61,11 @@
   color: #6b7280;
   border-radius: 8px;
   margin: 2px 0;
+
   display: flex;
   align-items: center;
   gap: 12px;
+
   transition: all 0.2s ease;
   position: relative;
   font-weight: 500;
@@ -81,7 +94,7 @@
   border-radius: 0 2px 2px 0;
 }
 
-/* Menu icon container */
+/* ===== Menu icon ===== */
 .menu-icon {
   width: 20px;
   height: 20px;
@@ -100,19 +113,19 @@
 /* ===== Onderste gedeelte ===== */
 .user-sidenav-bottom {
   border-top: 1px solid #f3f4f6;
-  padding: 20px;
+  padding: 16px 12px;
   background: #fafafa;
-  margin-top: auto;
 }
 
+/* Gebruiker */
 .user-sidenav-user {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 12px;
   border-radius: 8px;
-  transition: background-color 0.2s ease;
   margin-bottom: 12px;
+  transition: background-color 0.2s ease;
 }
 
 .user-sidenav-user:hover {
@@ -124,9 +137,11 @@
   height: 40px;
   border-radius: 50%;
   background: #111827;
+
   display: flex;
   align-items: center;
   justify-content: center;
+
   color: white;
   font-weight: 600;
   font-size: 16px;
@@ -153,28 +168,31 @@
   margin-top: 2px;
 }
 
-/* ===== Uitloggen ===== */
+/* ===== Uitloggen knop ===== */
 .user-sidenav-logout {
   display: flex;
   align-items: center;
   gap: 12px;
-  text-decoration: none;
-  font-size: 14px;
-  color: #6b7280;
-  padding: 10px 12px;
-  border-radius: 6px;
-  transition: all 0.2s ease;
-  background: transparent;
-  border: 1px solid #e5e7eb;
-  cursor: pointer;
+
+  padding: 12px 16px;
   width: 100%;
+  max-width: 100%;
+
+  border-radius: 8px;
+  font-size: 14px;
   font-weight: 500;
+
+  color: #6b7280;
+  background: transparent;
+  border: none;
+
+  cursor: pointer;
+  text-align: left;
 }
 
 .user-sidenav-logout:hover {
   background: #f3f4f6;
   color: #111827;
-  border-color: #d1d5db;
 }
 
 .logout-icon {
@@ -184,7 +202,6 @@
   align-items: center;
   justify-content: center;
   color: #9ca3af;
-  transition: color 0.2s ease;
 }
 
 .user-sidenav-logout:hover .logout-icon {
@@ -214,48 +231,48 @@
   .user-sidenav {
     width: 70px;
   }
-  
+
   .user-sidenav-logo span {
     display: none;
   }
-  
+
   .user-sidenav-logo::after {
     content: "SM";
     font-size: 16px;
     font-weight: 700;
     color: #111827;
   }
-  
+
   .user-sidenav-menu a span {
     display: none;
   }
-  
+
   .user-sidenav-menu a {
     padding: 16px;
     justify-content: center;
   }
-  
+
   .user-sidenav-menu a.active::before {
     left: 0;
     width: 3px;
     height: 100%;
   }
-  
+
   .user-sidenav-user-info,
   .user-sidenav-role,
   .user-sidenav-logout span {
     display: none;
   }
-  
+
   .user-sidenav-bottom {
     padding: 16px 12px;
   }
-  
+
   .user-sidenav-user {
     justify-content: center;
     padding: 8px;
   }
-  
+
   .user-avatar-circle {
     width: 32px;
     height: 32px;
