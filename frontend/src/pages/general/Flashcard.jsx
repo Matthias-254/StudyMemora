@@ -1,9 +1,8 @@
 import React, { useState } from "react";
 import "../../styles/pages/general/Flashcard.css";
-const [flipped, setFlipped] = useState(false);
-
 
 export default function Flashcard() {
+  
   const cards = [
     {
       id: 1,
@@ -20,46 +19,71 @@ export default function Flashcard() {
   ];
 
   const [index, setIndex] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+
   const current = cards[index];
 
   return (
     <div className="flashcard-page">
+     
       <div className="flashcard-top">
         <button className="back-btn">← Terug</button>
-        <span>{index + 1} / {cards.length}</span>
+        <span className="progress">
+          {index + 1} / {cards.length}
+        </span>
       </div>
 
-    <div className="flashcard-wrapper">
-  <div
-    className={`flashcard ${flipped ? "flipped" : ""}`}
-    onClick={() => setFlipped(!flipped)}
-  >
-    <div className="flashcard-face front">
-      <span className="label">Vraag</span>
-      <h2>{current.question}</h2>
-      <p className="hint">Klik om te draaien</p>
-    </div>
+     
+      <div className="flashcard-wrapper">
+        <div
+          className={`flashcard ${flipped ? "flipped" : ""}`}
+          onClick={() => setFlipped(!flipped)}
+        >
+          
+          <button
+            className="report-btn"
+            onClick={(e) => {
+              e.stopPropagation();
+              alert("Rapporteren (dummy)");
+            }}
+          >
+            Rapporteren
+          </button>
 
-    <div className="flashcard-face back">
-      <span className="label">Antwoord</span>
-      <p className="answer">{current.answer}</p>
-      <p className="hint">Klik om terug te draaien</p>
-    </div>
-  </div>
-</div>
+          
+          <div className="flashcard-face front">
+            <span className="label">Vraag</span>
+            <h2>{current.question}</h2>
+            <p className="hint">Klik om te draaien</p>
+          </div>
 
+          
+          <div className="flashcard-face back">
+            <span className="label">Antwoord</span>
+            <p className="answer">{current.answer}</p>
+            <p className="hint">Klik om terug te draaien</p>
+          </div>
+        </div>
+      </div>
 
+      
       <div className="flashcard-nav">
         <button
           disabled={index === 0}
-          onClick={() => setIndex(index - 1)}
+          onClick={() => {
+            setIndex(index - 1);
+            setFlipped(false);
+          }}
         >
           Vorige
         </button>
 
         <button
           disabled={index === cards.length - 1}
-          onClick={() => setIndex(index + 1)}
+          onClick={() => {
+            setIndex(index + 1);
+            setFlipped(false);
+          }}
         >
           Volgende
         </button>

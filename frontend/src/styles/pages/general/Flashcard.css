@@ -1,0 +1,55 @@
+.flashcard-page {
+  min-height: 100vh;
+  width: 100vw;
+  background: #f7f5fb;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+}
+
+.flashcard-wrapper {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.flashcard {
+  width: 100%;
+  max-width: 1000px;
+  min-height: 420px;
+  position: relative;
+  perspective: 1200px;
+}
+
+.flashcard-face {
+  position: absolute;
+  inset: 0;
+  background: #eee8f6;
+  border-radius: 24px;
+  padding: 48px;
+  backface-visibility: hidden;
+  transition: transform 0.6s ease;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+
+.front {
+  transform: rotateY(0deg);
+}
+
+.back {
+  transform: rotateY(180deg);
+}
+
+.flashcard.flipped .front {
+  transform: rotateY(-180deg);
+}
+
+.flashcard.flipped .back {
+  transform: rotateY(0deg);
+}
