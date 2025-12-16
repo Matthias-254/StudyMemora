@@ -1,6 +1,6 @@
 import React from "react";
 import UserSideNav from "../../components/UserSideNav";
-import "../styles/pages/user/UserDashboard.css";
+import "../../styles/pages/user/UserDashboard.css";
 
 function UserDashboard() {
   return (

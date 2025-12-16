@@ -3,9 +3,12 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 
 import Home from "./pages/general/home.jsx";
 import Community from "./pages/general/Community.jsx";
+import AboutUs from "./pages/general/AboutUs.jsx";
 import Contact from "./pages/general/Contact.jsx";
 import Login from "./pages/general/Login.jsx";
 import Signup from "./pages/general/Signup.jsx";
+
+import UserDashboard from "./pages/user/UserDashboard.jsx";
 
 export default function App() {
   return (
@@ -15,9 +18,12 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/community" element={<Community />} />
+            <Route path="/about" element={<AboutUs />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/contact" element={<Contact />} />
+
+            <Route path="/user/dashboard" element={<UserDashboard />} />
           </Routes>
         </main>
       </div>
