@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import "../../styles/pages/general/Flashcard.css";
+const [flipped, setFlipped] = useState(false);
+
 
 export default function Flashcard() {
   const cards = [
@@ -27,11 +29,25 @@ export default function Flashcard() {
         <span>{index + 1} / {cards.length}</span>
       </div>
 
-      <div className="flashcard-wrapper">
-        <div className="flashcard">
-          <h2>{current.question}</h2>
-        </div>
-      </div>
+    <div className="flashcard-wrapper">
+  <div
+    className={`flashcard ${flipped ? "flipped" : ""}`}
+    onClick={() => setFlipped(!flipped)}
+  >
+    <div className="flashcard-face front">
+      <span className="label">Vraag</span>
+      <h2>{current.question}</h2>
+      <p className="hint">Klik om te draaien</p>
+    </div>
+
+    <div className="flashcard-face back">
+      <span className="label">Antwoord</span>
+      <p className="answer">{current.answer}</p>
+      <p className="hint">Klik om terug te draaien</p>
+    </div>
+  </div>
+</div>
+
 
       <div className="flashcard-nav">
         <button
