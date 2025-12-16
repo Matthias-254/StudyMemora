@@ -1,8 +1,16 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import UserSideNav from "../../components/UserSideNav";
 import "../../styles/pages/user/UserDashboard.css";
 
 export default function UserDashboard() {
+
+  const navigate = useNavigate();
+
+  const goToManual = () => {
+    navigate("/user/makeset");
+  };
+
   return (
     <div className="dashboard-layout">
       {/* Sidebar */}
@@ -26,7 +34,7 @@ export default function UserDashboard() {
               AI Generator upload PDF
             </button>
 
-            <button className="btn manual-btn">
+            <button className="btn manual-btn" onClick={goToManual}>
               <span style={{ marginRight: '8px' }}>✏️</span>
               Handmatig
             </button>
