@@ -2,24 +2,37 @@
 .dashboard-layout {
   display: flex;
   min-height: 100vh;
-  font-family: "Inter", sans-serif;
-  background-color: #f6f7fb;
+  width: 100vw; 
+  margin: 0;
+  padding: 0;
+  background: #f7f9fc;
 }
 
 /* ===== Main ===== */
 .dashboard-main {
   flex: 1;
-  margin-left: 190px;
-  margin-top: 70px;
-  padding: 48px 64px;
+  padding: 40px 60px;
+  box-sizing: border-box;
+  background: #f7f9fc;
+
+  /* belangrijk: laat flex het werk doen */
+  max-width: 100%;
+  min-width: 0;
 }
+
 
 /* ===== Header ===== */
 .dashboard-header h1 {
   font-size: 32px;
   font-weight: 600;
-  margin-bottom: 40px;
+  margin-bottom: 8px;
   color: #111827;
+}
+
+.dashboard-header p {
+  color: #6b7280;
+  font-size: 16px;
+  margin-top: 0;
 }
 
 /* ===== Sections ===== */
@@ -29,7 +42,9 @@
 
 .dashboard-section h2 {
   font-size: 20px;
+  font-weight: 600;
   margin-bottom: 20px;
+  color: #111827;
 }
 
 /* ===== Actions ===== */
@@ -46,56 +61,99 @@
   font-size: 14px;
   cursor: pointer;
   font-weight: 500;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 .ai-btn {
-  background-color: #111827;
+  background: linear-gradient(135deg, #111827 0%, #374151 100%);
   color: white;
 }
 
+.ai-btn:hover {
+  background: linear-gradient(135deg, #374151 0%, #111827 100%);
+  box-shadow: 0 4px 15px rgba(17, 24, 39, 0.3);
+}
+
 .manual-btn {
-  background-color: #e5e7eb;
+  background-color: white;
   color: #111827;
+  border: 1px solid #d1d5db;
+}
+
+.manual-btn:hover {
+  background-color: #f9fafb;
+  border-color: #9ca3af;
 }
 
 /* ===== Stats ===== */
 .dashboard-stats {
   display: flex;
-  gap: 20px;
+  gap: 24px;
 }
 
 .stat-card {
   background: white;
   border-radius: 16px;
-  padding: 20px 24px;
+  padding: 24px;
   width: 220px;
   display: flex;
   gap: 16px;
   align-items: center;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  border: 1px solid #f3f4f6;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+  border-color: #e5e7eb;
 }
 
 .stat-icon {
-  width: 36px;
-  height: 36px;
-  background: #111827;
-  border-radius: 8px;
+  width: 48px;
+  height: 48px;
+  background: linear-gradient(135deg, #111827 0%, #4b5563 100%);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.stat-content {
+  flex: 1;
 }
 
 .stat-number {
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 700;
+  color: #111827;
+  line-height: 1.2;
 }
 
 .stat-label {
   font-size: 14px;
   color: #6b7280;
+  margin-top: 4px;
 }
 
 /* ===== Recent ===== */
 .dashboard-section-header {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   margin-bottom: 20px;
 }
 
@@ -104,6 +162,20 @@
   border: none;
   color: #2563eb;
   cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 12px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.link-button:hover {
+  background-color: #eff6ff;
+  text-decoration: underline;
 }
 
 .recent-grid {
@@ -114,24 +186,51 @@
 .recent-card {
   background: white;
   border-radius: 16px;
-  padding: 20px;
-  width: 260px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+  padding: 24px;
+  width: 280px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  border: 1px solid #f3f4f6;
+}
+
+.recent-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+  border-color: #e5e7eb;
 }
 
 .tag {
-  background: #e5e7eb;
-  padding: 4px 10px;
-  border-radius: 999px;
+  background: #f3f4f6;
+  padding: 6px 12px;
+  border-radius: 20px;
   font-size: 12px;
+  font-weight: 500;
   display: inline-block;
-  margin-bottom: 8px;
+  margin-bottom: 12px;
+  color: #374151;
+}
+
+.recent-card h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #111827;
+  margin: 0 0 8px 0;
+}
+
+.recent-card p {
+  font-size: 14px;
+  color: #6b7280;
+  margin: 0;
+  line-height: 1.5;
 }
 
 /* ===== Responsive ===== */
 @media (max-width: 900px) {
+  .dashboard-layout {
+    flex-direction: column;
+  }
+  
   .dashboard-main {
-    margin-left: 0;
     padding: 24px;
   }
 
@@ -139,5 +238,10 @@
   .dashboard-stats,
   .recent-grid {
     flex-direction: column;
+  }
+  
+  .stat-card,
+  .recent-card {
+    width: 100%;
   }
 }

@@ -13,6 +13,7 @@ export default function UserDashboard() {
         {/* Header */}
         <header className="dashboard-header">
           <h1>Welkom terug, Ibrahim</h1>
+          <p>Klaar om vandaag te studeren?</p>
         </header>
 
         {/* Flashcards set maken */}
@@ -21,27 +22,33 @@ export default function UserDashboard() {
 
           <div className="dashboard-actions">
             <button className="btn ai-btn">
+              <span style={{ marginRight: '8px' }}>📄</span>
               AI Generator upload PDF
             </button>
 
             <button className="btn manual-btn">
-              + Handmatig
+              <span style={{ marginRight: '8px' }}>✏️</span>
+              Handmatig
             </button>
           </div>
 
           {/* Stats */}
           <div className="dashboard-stats">
             <div className="stat-card">
-              <div className="stat-icon"></div>
-              <div>
+              <div className="stat-icon">
+                <span>🔥</span>
+              </div>
+              <div className="stat-content">
                 <p className="stat-number">12</p>
                 <p className="stat-label">Sets gemaakt</p>
               </div>
             </div>
 
             <div className="stat-card">
-              <div className="stat-icon"></div>
-              <div>
+              <div className="stat-icon">
+                <span>❤️</span>
+              </div>
+              <div className="stat-content">
                 <p className="stat-number">47</p>
                 <p className="stat-label">Likes ontvangen</p>
               </div>
@@ -49,11 +56,13 @@ export default function UserDashboard() {
           </div>
         </section>
 
-        {/* Recent gestudeerd (optioneel – mag later weg) */}
+        {/* Recent gestudeerd */}
         <section className="dashboard-section">
           <div className="dashboard-section-header">
             <h2>Recent gestudeerd</h2>
-            <button className="link-button">Bekijk alles →</button>
+            <button className="link-button">
+              Bekijk alles <span>→</span>
+            </button>
           </div>
 
           <div className="recent-grid">
@@ -67,6 +76,12 @@ export default function UserDashboard() {
               <span className="tag">Biologie</span>
               <h3>Celstructuur</h3>
               <p>Mitose, meiose en organellen</p>
+            </div>
+            
+            <div className="recent-card">
+              <span className="tag">Wiskunde</span>
+              <h3>Algebra</h3>
+              <p>Vergelijkingen en functies</p>
             </div>
           </div>
         </section>
