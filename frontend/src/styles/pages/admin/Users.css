@@ -109,7 +109,7 @@
     background: #ef4444;
     color: white;
   }
-  
+
   /* modal */
 .modal-overlay {
     position: fixed;
@@ -144,5 +144,14 @@
     background: #111827;
     color: white;
   }
+
+  /* user acties */
+.user-actions {
+    margin-left: auto;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 8px;
+  }
+  
   
   

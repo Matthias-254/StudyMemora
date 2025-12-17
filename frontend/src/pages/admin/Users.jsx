@@ -55,11 +55,7 @@ export default function Users() {
 
           <div className="users-list">
             {users.map((user) => (
-              <div
-                key={user.id}
-                className="user-card"
-                onClick={() => setSelectedUser(user)}
-              >
+              <div key={user.id} className="user-card">
                 <div className="user-avatar" />
 
                 <div className="user-info">
@@ -75,6 +71,14 @@ export default function Users() {
                       {user.warnings} waarschuwing
                     </span>
                   )}
+                </div>
+
+                {/* acties */}
+                <div
+                  className="user-actions"
+                  onClick={() => setSelectedUser(user)}
+                >
+                  ⋮
                 </div>
               </div>
             ))}
