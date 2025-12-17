@@ -6,6 +6,7 @@ export default function Users() {
   // state
   const [users, setUsers] = useState([]);
   const [selectedUser, setSelectedUser] = useState(null);
+  const [showWarningModal, setShowWarningModal] = useState(false);
 
   // fake users (later backend)
   useEffect(() => {
@@ -91,13 +92,41 @@ export default function Users() {
             <p><strong>Waarschuwingen:</strong> {selectedUser.warnings}</p>
 
             <div className="profile-actions">
-              <button>Blokkeren</button>
+              <button onClick={() => setShowWarningModal(true)}>
+                Waarschuwen
+              </button>
+
+              <button>
+                {selectedUser.status === "Actief"
+                  ? "Blokkeren"
+                  : "Deblokkeren"}
+              </button>
+
               <button className="danger">Verwijderen</button>
+
               <button onClick={() => setSelectedUser(null)}>
                 Sluiten
               </button>
             </div>
           </aside>
+        )}
+
+        {/* waarschuwing modal */}
+        {showWarningModal && (
+          <div className="modal-overlay">
+            <div className="modal">
+              <h3>Gebruiker waarschuwen</h3>
+
+              <textarea placeholder="Reden voor waarschuwing..." />
+
+              <div className="modal-actions">
+                <button onClick={() => setShowWarningModal(false)}>
+                  Annuleren
+                </button>
+                <button className="primary">Versturen</button>
+              </div>
+            </div>
+          </div>
         )}
       </main>
     </div>
