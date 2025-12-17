@@ -127,48 +127,6 @@ router.get('/my', auth, async (req, res) => {
     }
   });
   
-  // GET /api/flashcard-sets/community
-router.get('/community', auth, async (req, res) => {
-    const connection = await db.getConnection();
-  
-    try {
-      const [rows] = await connection.query(
-        `
-        SELECT fs.id,
-               fs.title,
-               fs.description,
-               fs.course_name AS subject,
-               fs.cards_count,
-               fs.like_count,
-               fs.created_at,
-               u.name AS owner_name
-        FROM flashcard_sets fs
-        JOIN users u ON u.id = fs.owner_id
-        WHERE fs.is_public = 1
-        ORDER BY fs.created_at DESC
-        `
-      );
-  
-      res.json(
-        rows.map((row) => ({
-          id: row.id,
-          title: row.title,
-          description: row.description,
-          subject: row.subject,
-          cardsCount: row.cards_count,
-          likes: row.like_count,
-          ownerName: row.owner_name,
-          createdAt: row.created_at
-        }))
-      );
-    } catch (err) {
-      console.error(err);
-      res.status(500).json({ message: 'Kon community sets niet ophalen.' });
-    } finally {
-      connection.release();
-    }
-  });
-  
 router.get('/test', (req, res) => {
   res.json({ ok: true, message: 'flashcardSets router werkt ✅' });
 });
