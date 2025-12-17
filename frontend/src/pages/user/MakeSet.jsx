@@ -1,4 +1,3 @@
-// frontend/src/pages/user/MakeSet.jsx
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../../styles/pages/user/MakeSet.css";
@@ -20,18 +19,18 @@ const SUBJECTS = [
 export default function MakeSet() {
   const navigate = useNavigate();
 
-  // Set info
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
 
-  // Vak dropdown
+  const [school, setSchool] = useState("");
+  const [year, setYear] = useState("");
+  const [opleiding, setOpleiding] = useState("");
+
   const [subject, setSubject] = useState("Nederlands");
   const [otherSubject, setOtherSubject] = useState("");
 
-  // Zichtbaarheid
-  const [visibility, setVisibility] = useState("private"); // "private" | "community"
+  const [visibility, setVisibility] = useState("private");
 
-  // Kaarten
   const [cards, setCards] = useState([
     { question: "", answer: "" },
     { question: "", answer: "" },
@@ -42,243 +41,190 @@ export default function MakeSet() {
     return otherSubject.trim();
   }, [subject, otherSubject]);
 
-  const updateCard = (index, field, value) => {
+  const updateCard = (i, field, value) => {
     setCards((prev) => {
-      const updated = [...prev];
-      updated[index] = { ...updated[index], [field]: value };
-      return updated;
+      const copy = [...prev];
+      copy[i] = { ...copy[i], [field]: value };
+      return copy;
     });
   };
 
-  const addCard = () => {
-    setCards((prev) => [...prev, { question: "", answer: "" }]);
-  };
+  const addCard = () => setCards((prev) => [...prev, { question: "", answer: "" }]);
 
-  const removeCard = (index) => {
-    setCards((prev) => prev.filter((_, i) => i !== index));
-  };
-
-  const handleCancel = () => {
-    // pas aan naar jouw echte route
-    navigate("/dashboard");
-  };
+  const removeCard = (i) => setCards((prev) => prev.filter((_, index) => index !== i));
 
   const handleSave = async () => {
     const cleanedCards = cards
       .map((c) => ({
-        question: (c.question || "").trim(),
-        answer: (c.answer || "").trim(),
+        question: c.question.trim(),
+        answer: c.answer.trim(),
       }))
-      .filter((c) => c.question.length > 0 || c.answer.length > 0);
+      .filter((c) => c.question || c.answer);
 
-    if (!title.trim()) {
-      alert("Titel is verplicht.");
-      return;
-    }
-    if (subject === "Andere" && !otherSubject.trim()) {
-      alert("Vul het vak in bij 'Andere'.");
-      return;
-    }
-    if (cleanedCards.length === 0) {
-      alert("Minstens één kaart (vraag/antwoord) is verplicht.");
-      return;
-    }
+    if (!title.trim()) return alert("Titel is verplicht");
+    if (subject === "Andere" && !otherSubject.trim()) return alert("Vul een vak in");
+    if (cleanedCards.length === 0) return alert("Minstens één kaart is verplicht");
+
+    const token = localStorage.getItem("token");
 
     const payload = {
       title: title.trim(),
-      description: (description || "").trim(),
-      subject: subjectFinal || null,
-      visibility, // "private" of "community"
+      description: description.trim(),
+      subject: subjectFinal,
+      visibility,
+      school: school.trim(),
+      year: year.trim(),
+      opleiding: opleiding.trim(),
       cards: cleanedCards,
     };
 
     try {
       const res = await fetch(API_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify(payload),
       });
 
-      if (!res.ok) {
-        const text = await res.text();
-        throw new Error(text);
-      }
-
-      // succes: naar Mijn sets
-      navigate("/my-sets");
-    } catch (err) {
-      console.error(err);
-      alert("Opslaan mislukt. Check console/terminal voor details.");
+      if (!res.ok) throw new Error();
+      navigate("/user/my-sets");
+    } catch {
+      alert("Opslaan mislukt");
     }
   };
 
   return (
     <div className="makeset-page">
-      <div className="makeset-container">
-        {/* LEFT: dropdown menu */}
-        <aside className="makeset-sidebar">
-          <div className="makeset-sidebar-title">Dropdownmenu</div>
-          <div className="subject-list">
-            {SUBJECTS.map((s) => (
-              <button
-                key={s}
-                type="button"
-                className={`subject-item ${subject === s ? "active" : ""}`}
-                onClick={() => setSubject(s)}
-              >
-                {s}
-              </button>
-            ))}
+      <header className="makeset-topbar">
+        <button className="back-link" onClick={() => navigate("/user/dashboard")}>
+          ← Dashboard
+        </button>
+        <h1 className="topbar-title">Nieuwe Set Aanmaken</h1>
+      </header>
+
+      <div className="makeset-wrapper">
+        <section className="card">
+          <h2>Set Informatie</h2>
+
+          <div className="form-row">
+            <label>Titel</label>
+            <input
+              placeholder="Bijv. Nederlandse grammatica"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
           </div>
-        </aside>
 
-        {/* MIDDLE: main */}
-        <main className="makeset-main">
-          {/* Set info */}
-          <section className="setinfo-card">
-            <h1 className="setinfo-title">Set Informatie</h1>
+          <div className="form-row">
+            <label>Beschrijving</label>
+            <textarea
+              placeholder="Korte beschrijving van je set"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+            />
+          </div>
+
+          <div className="grid-2">
+            <div className="form-row">
+              <label>Vak</label>
+              <select value={subject} onChange={(e) => setSubject(e.target.value)}>
+                {SUBJECTS.map((s) => (
+                  <option key={s}>{s}</option>
+                ))}
+              </select>
+
+              {subject === "Andere" && (
+                <input
+                  placeholder="Vul je vak in"
+                  value={otherSubject}
+                  onChange={(e) => setOtherSubject(e.target.value)}
+                />
+              )}
+            </div>
 
             <div className="form-row">
-              <label>Titel</label>
+              <label>Zichtbaarheid</label>
+              <select value={visibility} onChange={(e) => setVisibility(e.target.value)}>
+                <option value="private">Privé</option>
+                <option value="community">Community</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="grid-3">
+            <div className="form-row">
+              <label>School</label>
               <input
-                className="input"
-                placeholder="Bijv. Nederlandse grammatica"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Bijv. Sint-Jan"
+                value={school}
+                onChange={(e) => setSchool(e.target.value)}
               />
             </div>
 
             <div className="form-row">
-              <label>Beschrijving</label>
-              <textarea
-                className="textarea"
-                placeholder="Korte beschrijving van je set"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-              />
+              <label>Jaar</label>
+              <select value={year} onChange={(e) => setYear(e.target.value)}>
+                <option value="">Selecteer jaar</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+              </select>
             </div>
 
-            <div className="inline-row">
-              <div className="form-row">
-                <label>Vak</label>
-                <select
-                  className="select"
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                >
-                  {SUBJECTS.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
+            <div className="form-row">
+              <label>Opleiding</label>
+              <input
+                placeholder="Bijv. Wetenschappen"
+                value={opleiding}
+                onChange={(e) => setOpleiding(e.target.value)}
+              />
+            </div>
+          </div>
+        </section>
 
-                {subject === "Andere" && (
-                  <input
-                    className="input other-subject"
-                    placeholder="Vul je vak in..."
-                    value={otherSubject}
-                    onChange={(e) => setOtherSubject(e.target.value)}
-                  />
-                )}
+        <h2 className="section-title">Flashcards: {cards.length}</h2>
+
+        {cards.map((card, i) => (
+          <section className="card" key={i}>
+            <div className="card-header">
+              <h3>Kaart {i + 1}</h3>
+              <button className="delete" onClick={() => removeCard(i)}>
+                Wissen
+              </button>
+            </div>
+
+            <div className="two-col">
+              <div className="form-row">
+                <label>Vraag</label>
+                <input placeholder="Typ hier de vraag"
+                  value={card.question}
+                  onChange={(e) => updateCard(i, "question", e.target.value)}
+                />
               </div>
 
               <div className="form-row">
-                <label>Zichtbaarheid</label>
-                <select
-                  className="select"
-                  value={visibility}
-                  onChange={(e) => setVisibility(e.target.value)}
-                >
-                  <option value="private">Privé</option>
-                  <option value="community">Community</option>
-                </select>
+                <label>Antwoord</label>
+                <input placeholder="Typ hier het antwoord"
+                  value={card.answer}
+                  onChange={(e) => updateCard(i, "answer", e.target.value)}
+                />
               </div>
             </div>
           </section>
+        ))}
 
-          {/* Flashcards */}
-          <h2 className="flashcards-title">Flashcards {cards.length}</h2>
+        <button className="add-btn" onClick={addCard}>
+          + Kaart toevoegen
+        </button>
 
-          {cards.map((card, index) => (
-            <section className="card-box" key={index}>
-              <div className="card-header">
-                <h3>Kaart {index + 1}</h3>
-                <button
-                  type="button"
-                  className="delete-link"
-                  onClick={() => removeCard(index)}
-                >
-                  Wissen
-                </button>
-              </div>
-
-              <div className="card-grid">
-                <div className="form-row">
-                  <label>Vraag</label>
-                  <input
-                    className="input"
-                    placeholder="Typen..."
-                    value={card.question}
-                    onChange={(e) =>
-                      updateCard(index, "question", e.target.value)
-                    }
-                  />
-                </div>
-
-                <div className="form-row">
-                  <label>Antwoord</label>
-                  <input
-                    className="input"
-                    placeholder="Typen..."
-                    value={card.answer}
-                    onChange={(e) =>
-                      updateCard(index, "answer", e.target.value)
-                    }
-                  />
-                </div>
-              </div>
-            </section>
-          ))}
-
-          <button type="button" className="add-card-btn" onClick={addCard}>
-            + Kaart Toevoegen
+        <div className="actions">
+          <button onClick={() => navigate("/dashboard")}>Annuleren</button>
+          <button className="primary" onClick={handleSave}>
+            Set Opslaan
           </button>
-
-          <div className="bottom-actions">
-            <button type="button" className="btn" onClick={handleCancel}>
-              Annuleren
-            </button>
-            <button type="button" className="btn btn-primary" onClick={handleSave}>
-              Set Opslaan
-            </button>
-          </div>
-        </main>
-
-        {/* RIGHT: visibility box (zoals mockup) */}
-        <aside className="visibility-box">
-          <div className="visibility-title">Zichtbaarheid</div>
-          <div className="visibility-buttons">
-            <button
-              type="button"
-              className={`visibility-btn ${
-                visibility === "private" ? "active" : ""
-              }`}
-              onClick={() => setVisibility("private")}
-            >
-              Privé
-            </button>
-            <button
-              type="button"
-              className={`visibility-btn ${
-                visibility === "community" ? "active" : ""
-              }`}
-              onClick={() => setVisibility("community")}
-            >
-              Community
-            </button>
-          </div>
-        </aside>
+        </div>
       </div>
     </div>
   );
