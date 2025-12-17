@@ -64,3 +64,30 @@
   font-weight: 500;
   cursor: pointer;
 }
+.dashboard-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f7f9fc;
+  overflow-x: hidden;
+}
+
+.dashboard-main {
+  margin-left: 220px;
+  padding: 40px;
+  width: 100%;
+}
+
+@media (max-width: 900px) {
+  .dashboard-main {
+    margin-left: 0;
+    padding: 24px;
+  }
+
+  .dashboard-stats {
+    flex-direction: column;
+  }
+
+  .stat-card {
+    width: 100%;
+  }
+}
