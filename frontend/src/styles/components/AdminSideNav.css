@@ -57,4 +57,25 @@
   color: #111827;
   font-weight: 600;
 }
+.admin-sidenav-footer {
+  border-top: 1px solid #e9ecef;
+  padding-top: 20px;
+}
 
+.admin-user-info,
+.admin-logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  color: #374151;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.admin-logout-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+}

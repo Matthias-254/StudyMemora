@@ -27,8 +27,18 @@ const AdminSideNav = () => {
                     </NavLink>
                 </li>
             </ul>
+
+            <div className="admin-sidenav-footer">
+                <div className="admin-user-info">
+                    <span>Administrator</span>
+                </div>
+                <button className="admin-logout-btn">
+                    Uitloggen
+                </button>
+            </div>
         </nav>
     );
 };
 
 export default AdminSideNav;
+
