@@ -1,8 +1,31 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import AdminSideNav from "../../components/AdminSideNav";
 import "../../styles/pages/admin/Users.css";
 
 export default function Users() {
+  // state
+  const [users, setUsers] = useState([]);
+
+  // fake users (later backend)
+  useEffect(() => {
+    setUsers([
+      {
+        id: 1,
+        name: "Jan Kevin",
+        email: "jan.kevin@ehb.be",
+        status: "Actief",
+        warnings: 1,
+      },
+      {
+        id: 2,
+        name: "Student",
+        email: "student@studymemora.be",
+        status: "Geblokkeerd",
+        warnings: 0,
+      },
+    ]);
+  }, []);
+
   return (
     <div className="dashboard-layout">
       {/* sidebar */}
@@ -22,6 +45,34 @@ export default function Users() {
             <option>Actief</option>
             <option>Geblokkeerd</option>
           </select>
+        </section>
+
+        {/* users lijst */}
+        <section className="users-section">
+          <h2>Gebruikers ({users.length})</h2>
+
+          <div className="users-list">
+            {users.map((user) => (
+              <div key={user.id} className="user-card">
+                <div className="user-avatar" />
+
+                <div className="user-info">
+                  <h3>{user.name}</h3>
+                  <p>{user.email}</p>
+
+                  <span className={`status ${user.status.toLowerCase()}`}>
+                    {user.status}
+                  </span>
+
+                  {user.warnings > 0 && (
+                    <span className="warning-badge">
+                      {user.warnings} waarschuwing
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
         </section>
       </main>
     </div>

@@ -19,4 +19,63 @@
     border: 1px solid #d1d5db;
     font-size: 14px;
   }
-    
+
+  /* users lijst */
+.users-section h2 {
+    margin-bottom: 16px;
+  }
+  
+  .users-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  
+  .user-card {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+  
+  .user-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #111827;
+  }
+  
+  .user-info h3 {
+    margin: 0;
+  }
+  
+  .user-info p {
+    margin: 4px 0;
+    color: #6b7280;
+  }
+  
+  .status {
+    font-size: 12px;
+    font-weight: 600;
+  }
+  
+  .status.actief {
+    color: green;
+  }
+  
+  .status.geblokkeerd {
+    color: red;
+  }
+  
+  .warning-badge {
+    margin-left: 8px;
+    font-size: 12px;
+    background: #fde68a;
+    padding: 4px 8px;
+    border-radius: 12px;
+  }
+  
