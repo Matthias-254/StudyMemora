@@ -13,6 +13,19 @@ export default function AdminDashboard() {
           <p>Overzicht van het admin panel</p>
         </header>
       </main>
+      <section className="dashboard-section">
+  <h2>Rapportering</h2>
+
+  <div className="dashboard-stats">
+    <div className="stat-card neutral">
+      <div className="stat-content">
+        <p className="stat-number">1</p>
+        <p className="stat-label">Meldingen</p>
+        <span className="stat-sub">2 totaal</span>
+      </div>
+    </div>
+  </div>
+</section>
     </div>
   );
 }

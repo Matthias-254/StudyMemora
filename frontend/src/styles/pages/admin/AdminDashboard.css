@@ -8,3 +8,12 @@
   margin-left: 220px;
   padding: 40px;
 }
+.dashboard-section {
+  margin-bottom: 48px;
+}
+
+.dashboard-section h2 {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
