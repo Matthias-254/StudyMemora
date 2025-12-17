@@ -5,6 +5,7 @@ import "../../styles/pages/admin/Users.css";
 export default function Users() {
   // state
   const [users, setUsers] = useState([]);
+  const [selectedUser, setSelectedUser] = useState(null);
 
   // fake users (later backend)
   useEffect(() => {
@@ -53,7 +54,11 @@ export default function Users() {
 
           <div className="users-list">
             {users.map((user) => (
-              <div key={user.id} className="user-card">
+              <div
+                key={user.id}
+                className="user-card"
+                onClick={() => setSelectedUser(user)}
+              >
                 <div className="user-avatar" />
 
                 <div className="user-info">
@@ -74,6 +79,26 @@ export default function Users() {
             ))}
           </div>
         </section>
+
+        {/* gebruikersprofiel */}
+        {selectedUser && (
+          <aside className="user-profile">
+            <h3>Gebruikersprofiel</h3>
+
+            <p><strong>Naam:</strong> {selectedUser.name}</p>
+            <p><strong>E-mail:</strong> {selectedUser.email}</p>
+            <p><strong>Status:</strong> {selectedUser.status}</p>
+            <p><strong>Waarschuwingen:</strong> {selectedUser.warnings}</p>
+
+            <div className="profile-actions">
+              <button>Blokkeren</button>
+              <button className="danger">Verwijderen</button>
+              <button onClick={() => setSelectedUser(null)}>
+                Sluiten
+              </button>
+            </div>
+          </aside>
+        )}
       </main>
     </div>
   );
