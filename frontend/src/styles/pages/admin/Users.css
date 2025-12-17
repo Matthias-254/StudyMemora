@@ -5,3 +5,18 @@
     margin-bottom: 24px;
   }
   
+/* filters */
+.users-filters {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  
+  .users-filters input,
+  .users-filters select {
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid #d1d5db;
+    font-size: 14px;
+  }
+    

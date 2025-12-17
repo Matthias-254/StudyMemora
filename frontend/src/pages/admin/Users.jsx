@@ -13,6 +13,16 @@ export default function Users() {
         <header className="users-header">
           <h1>Welkom terug Ibrahim</h1>
         </header>
+
+        {/* filters */}
+        <section className="users-filters">
+          <input type="text" placeholder="Zoek op naam of e-mail..." />
+          <select>
+            <option>Alle</option>
+            <option>Actief</option>
+            <option>Geblokkeerd</option>
+          </select>
+        </section>
       </main>
     </div>
   );
