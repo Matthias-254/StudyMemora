@@ -1,0 +1,189 @@
+.admin-profile-page {
+    max-width: 800px;
+    margin: 60px auto;
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.admin-profile-header {
+    margin-bottom: 40px;
+    text-align: center;
+    width: 100%;
+}
+
+.admin-profile-header h1 {
+    font-size: 28px;
+    color: #333;
+    margin: 0;
+}
+
+.admin-profile-card {
+    background: linear-gradient(135deg, #f5f5f5 0%, #f9f9f9 100%);
+    padding: 50px;
+    border-radius: 16px;
+    margin-bottom: 40px;
+    border: 1px solid #eaeaea;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    width: 100%;
+    max-width: 600px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.admin-profile-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 40px;
+    width: 100%;
+    margin-bottom: 40px;
+}
+
+.admin-avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6c63ff 0%, #4a43b8 100%);
+    color: white;
+    font-size: 48px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(108, 99, 255, 0.2);
+}
+
+.admin-info {
+    flex: 1;
+    text-align: left;
+}
+
+.info-group {
+    margin-bottom: 8px;
+}
+
+.info-label {
+    display: block;
+    font-weight: 600;
+    color: #555;
+    font-size: 14px;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.info-value {
+    display: block;
+    color: #333;
+    font-size: 18px;
+    margin-bottom: 20px;
+}
+
+.role-badge {
+    background: #6c63ff;
+    color: white;
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-size: 16px;
+    font-weight: 500;
+    display: inline-block;
+    letter-spacing: 0.5px;
+}
+
+.logout-container {
+    margin-top: 20px;
+    padding-top: 30px;
+    border-top: 1px solid #eee;
+    width: 100%;
+    text-align: center;
+}
+
+.logout-btn {
+    padding: 16px 50px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(135deg, #d9534f 0%, #c9302c 100%);
+    color: white;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    display: inline-block;
+    min-width: 200px;
+}
+
+.logout-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(217, 83, 79, 0.25);
+    background: linear-gradient(135deg, #c9302c 0%, #ac2925 100%);
+}
+
+.logout-btn:active {
+    transform: translateY(0);
+}
+
+.logout-btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .admin-profile-page {
+        margin: 40px auto;
+        padding: 0 15px;
+    }
+    
+    .admin-profile-card {
+        padding: 30px 20px;
+        max-width: 90%;
+    }
+    
+    .admin-profile-content {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 30px;
+    }
+    
+    .admin-avatar {
+        width: 100px;
+        height: 100px;
+        font-size: 40px;
+    }
+    
+    .admin-info {
+        text-align: center;
+    }
+    
+    .info-value {
+        font-size: 16px;
+        margin-bottom: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .admin-profile-header h1 {
+        font-size: 24px;
+    }
+    
+    .admin-avatar {
+        width: 80px;
+        height: 80px;
+        font-size: 32px;
+    }
+    
+    .logout-btn {
+        min-width: 180px;
+        padding: 14px 40px;
+        font-size: 15px;
+    }
+    
+    .admin-profile-card {
+        padding: 25px 15px;
+    }
+}
