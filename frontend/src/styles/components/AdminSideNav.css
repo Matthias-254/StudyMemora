@@ -1,0 +1,29 @@
+.admin-sidenav {
+  width: 220px;
+  height: 100vh;
+  background-color: #f8f9fa;
+  border-right: 1px solid #e9ecef;
+  padding: 20px;
+  box-sizing: border-box;
+  position: fixed;
+  left: 0;
+  top: 0;
+  font-family: 'Inter', sans-serif;
+}
+
+.admin-sidenav-header {
+  margin-bottom: 40px;
+}
+
+.admin-logo {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #111827;
+  margin: 0;
+}
+
+.admin-badge {
+  font-size: 0.875rem;
+  color: #ef4444;
+  font-weight: 500;
+}
