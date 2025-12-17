@@ -17,3 +17,29 @@
   font-weight: 600;
   margin-bottom: 20px;
 }
+.dashboard-stats {
+  display: flex;
+  gap: 24px;
+}
+
+.stat-card {
+  background: white;
+  border-radius: 16px;
+  padding: 28px;
+  width: 220px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  border: 1px solid #f3f4f6;
+  transition: all 0.3s ease;
+}
+
+.stat-card.success {
+  background: #d1fae5;
+}
+
+.stat-card.danger {
+  background: #fee2e2;
+}
+
+.stat-card.neutral {
+  background: #f3f4f6;
+}
