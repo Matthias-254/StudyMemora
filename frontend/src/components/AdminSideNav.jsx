@@ -1,35 +1,57 @@
-import React, { useState } from "react";
+import "../styles/components/UserSidenav.css";
 import { NavLink, useNavigate } from "react-router-dom";
-import "../styles/components/AdminSideNav.css";
 
-const AdminSideNav = () => {
-    const navigate = useNavigate();
-    const [open, setOpen] = useState(false);
+export default function AdminSideNav() {
+  const navigate = useNavigate();
 
-    const handleLogout = () => {
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
-        navigate("/login");
-    };
+  return (
+    <aside className="user-sidenav">
+      {/* Top */}
+      <div className="user-sidenav-top">
+        <div
+          className="user-sidenav-logo"
+          onClick={() => navigate("/admin/dashboard")}
+        >
+          StudyMemora
+        </div>
 
-    return (
-        <>
-            <button className="admin-hamburger" onClick={() => setOpen(true)}>
-                ☰
-            </button>
+        <nav className="user-sidenav-menu">
+          <NavLink to="/admin/dashboard">
+            Dashboard
+          </NavLink>
 
-            {open && (
-                <div
-                    className="admin-overlay"
-                    onClick={() => setOpen(false)}
-                />
-            )}
+          <NavLink to="/admin/users">
+            Gebruikers
+          </NavLink>
 
-            <nav className={`admin-sidenav ${open ? "open" : ""}`}>
-                ...
-            </nav>
-        </>
-    );
-};
+          <NavLink to="/admin/reports">
+            Meldingen
+          </NavLink>
 
-export default AdminSideNav;
+          <NavLink to="/admin/profile">
+            Profiel
+          </NavLink>
+        </nav>
+      </div>
+
+      {/* Bottom */}
+      <div className="user-sidenav-bottom">
+        <div className="user-sidenav-user">
+          <div className="user-avatar-circle">A</div>
+          <span>Admin</span>
+        </div>
+
+        <button
+          className="user-sidenav-logout"
+          onClick={() => {
+            localStorage.clear();
+            navigate("/login");
+          }}
+        >
+          <span>→</span>
+          <span>Uitloggen</span>
+        </button>
+      </div>
+    </aside>
+  );
+}
