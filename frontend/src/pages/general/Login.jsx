@@ -3,7 +3,6 @@ import { useNavigate, useLocation } from "react-router-dom";
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import "../../styles/pages/general/Login.css";
-import { GoogleLogin } from "@react-oauth/google";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -17,15 +16,6 @@ export default function Login() {
     setForm({ ...form, [e.target.name]: e.target.value });
     setError("");
   }
-
-  const handleGoogleSuccess = (credentialResponse) => {
-    console.log("Google response:", credentialResponse);
-    // TODO: Send token to backend when implemented
-  };
-
-  const handleGoogleError = () => {
-    console.log("Login Failed");
-  };
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -97,10 +87,6 @@ export default function Login() {
           <button className="login-btn" type="submit" disabled={loading}>
             {loading ? "Bezig..." : "Inloggen"}
           </button>
-
-          <div style={{ marginTop: "15px", display: "flex", justifyContent: "center" }}>
-            <GoogleLogin onSuccess={handleGoogleSuccess} onError={handleGoogleError} />
-          </div>
 
           <p className="login-small-text">
             Nog geen account?
