@@ -79,3 +79,39 @@
   cursor: pointer;
   text-align: left;
 }
+.admin-hamburger {
+  display: none;
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 1100;
+  background: #111827;
+  color: white;
+  border: none;
+  padding: 10px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.admin-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 999;
+}
+
+@media (max-width: 1024px) {
+  .admin-sidenav {
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    z-index: 1000;
+  }
+
+  .admin-sidenav.open {
+    transform: translateX(0);
+  }
+
+  .admin-hamburger {
+    display: block;
+  }
+}

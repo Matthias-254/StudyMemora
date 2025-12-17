@@ -1,9 +1,10 @@
-import React from "react";
+import React, { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import "../styles/components/AdminSideNav.css";
 
 const AdminSideNav = () => {
     const navigate = useNavigate();
+    const [open, setOpen] = useState(false);
 
     const handleLogout = () => {
         localStorage.removeItem("token");
@@ -12,12 +13,22 @@ const AdminSideNav = () => {
     };
 
     return (
-        <nav className="admin-sidenav">
-            ...
-            <button className="admin-logout-btn" onClick={handleLogout}>
-                Uitloggen
+        <>
+            <button className="admin-hamburger" onClick={() => setOpen(true)}>
+                ☰
             </button>
-        </nav>
+
+            {open && (
+                <div
+                    className="admin-overlay"
+                    onClick={() => setOpen(false)}
+                />
+            )}
+
+            <nav className={`admin-sidenav ${open ? "open" : ""}`}>
+                ...
+            </nav>
+        </>
     );
 };
 
