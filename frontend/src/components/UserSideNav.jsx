@@ -13,8 +13,8 @@ export default function UserSidenav() {
         </div>
 
         <nav className="user-sidenav-menu">
-          <a href="/dashboard" className="active">Dashboard</a>
-          <a href="/sets">Mijn Sets</a>
+          <a href="/user/dashboard" className="active">Dashboard</a>
+          <a href="/user/my-sets">Mijn Sets</a>
           <a href="/community">Community</a>
           <a href="/saved-searches">Opgeslagen zoekopdrachten</a>
           <a href="/profile">Profiel</a>

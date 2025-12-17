@@ -89,7 +89,7 @@ export default function MakeSet() {
       });
 
       if (!res.ok) throw new Error();
-      navigate("/my-sets");
+      navigate("/user/my-sets");
     } catch {
       alert("Opslaan mislukt");
     }

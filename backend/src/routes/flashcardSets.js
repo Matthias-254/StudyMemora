@@ -17,7 +17,7 @@ const router = express.Router();
 // }
 router.post('/', auth, async (req, res) => {
   const userId = req.user.id;
-  const { title, description, subject, visibility, cards } = req.body;
+  const { title, description, subject, visibility, cards, school, year, opleiding } = req.body;
   console.log('POST /api/flashcard-sets body:', req.body);
   if (!title || !Array.isArray(cards) || cards.length === 0) {
     return res
@@ -26,19 +26,39 @@ router.post('/', auth, async (req, res) => {
   }
 
   const isPublic = visibility === 'community';
+  const hasSchool = !!(school && school.trim());
 
   const connection = await db.getConnection();
 
   try {
     await connection.beginTransaction();
 
-    // 1. Set opslaan
+    // 1. School opslaan of ophalen (als ingevuld)
+    let schoolId = null;
+    if (hasSchool) {
+      const [existingSchool] = await connection.query(
+        'SELECT id FROM schools WHERE name = ?',
+        [school.trim()]
+      );
+      if (existingSchool.length > 0) {
+        schoolId = existingSchool[0].id;
+      } else {
+        const [schoolResult] = await connection.query(
+          'INSERT INTO schools (name) VALUES (?)',
+          [school.trim()]
+        );
+        schoolId = schoolResult.insertId;
+      }
+    }
+
+    // 2. Set opslaan
     const [setResult] = await connection.query(
       `
       INSERT INTO flashcard_sets
       (owner_id, title, description, course_name, is_public,
+       has_school, school_id, study_year, programme_name,
        like_count, cards_count, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, 0, ?, NOW(), NOW())
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, NOW(), NOW())
       `,
       [
         userId,
@@ -46,6 +66,10 @@ router.post('/', auth, async (req, res) => {
         description || '',
         subject || null,
         isPublic,
+        hasSchool,
+        schoolId,
+        year ? parseInt(year) : null,
+        opleiding || null,
         cards.length
       ]
     );
@@ -122,48 +146,6 @@ router.get('/my', auth, async (req, res) => {
     } catch (err) {
       console.error(err);
       res.status(500).json({ message: 'Kon sets niet ophalen.' });
-    } finally {
-      connection.release();
-    }
-  });
-  
-  // GET /api/flashcard-sets/community
-router.get('/community', auth, async (req, res) => {
-    const connection = await db.getConnection();
-  
-    try {
-      const [rows] = await connection.query(
-        `
-        SELECT fs.id,
-               fs.title,
-               fs.description,
-               fs.course_name AS subject,
-               fs.cards_count,
-               fs.like_count,
-               fs.created_at,
-               u.name AS owner_name
-        FROM flashcard_sets fs
-        JOIN users u ON u.id = fs.owner_id
-        WHERE fs.is_public = 1
-        ORDER BY fs.created_at DESC
-        `
-      );
-  
-      res.json(
-        rows.map((row) => ({
-          id: row.id,
-          title: row.title,
-          description: row.description,
-          subject: row.subject,
-          cardsCount: row.cards_count,
-          likes: row.like_count,
-          ownerName: row.owner_name,
-          createdAt: row.created_at
-        }))
-      );
-    } catch (err) {
-      console.error(err);
-      res.status(500).json({ message: 'Kon community sets niet ophalen.' });
     } finally {
       connection.release();
     }
