@@ -20,6 +20,9 @@ import AdminDashboard from "./pages/admin/AdminDashboard.jsx";
 import AdminUsers from "./pages/admin/Users.jsx";
 import AdminProfile from "./pages/admin/AdminProfile.jsx";
 
+
+
+
 export default function App() {
   return (
     <Router>
@@ -44,6 +47,7 @@ export default function App() {
             <Route path="/admin/dashboard" element={<AdminDashboard />} />
             <Route path="/admin/users" element={<AdminUsers />} />
             <Route path="/admin/profile" element={<AdminProfile />} />
+            
           </Routes>
         </main>
       </div>
