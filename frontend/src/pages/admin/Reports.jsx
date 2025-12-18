@@ -29,11 +29,31 @@ export default function AdminReports() {
             <h2>Meldingenlijst ({reports.length})</h2>
           </div>
 
-          {reports.length === 0 && (
-            <div className="no-reports">
-              Geen meldingen gevonden
-            </div>
-          )}
+          <div className="reports-list">
+            {reports.map(report => (
+              <div key={report.id} className="report-row">
+                <div className="report-info">
+                  <h3>{report.set_title}</h3>
+                  <p className="report-reason">
+                    <strong>Reden:</strong> {report.reason}
+                  </p>
+                  <p className="report-meta">
+                    Gerapporteerd door {report.reported_by}
+                  </p>
+                </div>
+
+                <span className="report-date">
+                  {new Date(report.created_at).toLocaleDateString()}
+                </span>
+              </div>
+            ))}
+
+            {reports.length === 0 && (
+              <div className="no-reports">
+                Geen meldingen gevonden
+              </div>
+            )}
+          </div>
         </section>
       </main>
     </div>
