@@ -80,13 +80,24 @@ router.patch('/:id/status', auth, async (req, res) => {
  */
 router.get("/me", auth, async (req, res) => {
   const [rows] = await db.query(
-    `SELECT id, name, email, school_id, study_program
-     FROM users WHERE id = ?`,
+    `
+    SELECT 
+      u.id,
+      u.name,
+      u.email,
+      u.study_program,
+      u.created_at,
+      s.name AS school_name
+    FROM users u
+    LEFT JOIN schools s ON u.school_id = s.id
+    WHERE u.id = ?
+    `,
     [req.user.id]
   );
 
   res.json(rows[0]);
 });
+
 
 /**
  * GET /api/users/profile-options
@@ -94,7 +105,7 @@ router.get("/me", auth, async (req, res) => {
  */
 router.get("/profile-options", auth, async (req, res) => {
   const [schools] = await db.query(`
-    SELECT DISTINCT s.id, s.name
+    SELECT DISTINCT s.name
     FROM flashcard_sets fs
     JOIN schools s ON fs.school_id = s.id
     WHERE fs.is_public = 1
@@ -103,20 +114,28 @@ router.get("/profile-options", auth, async (req, res) => {
   const [programmes] = await db.query(`
     SELECT DISTINCT programme_name
     FROM flashcard_sets
-    WHERE is_public = 1 AND programme_name IS NOT NULL
+    WHERE is_public = 1
+      AND programme_name IS NOT NULL
   `);
 
-  res.json({ schools, programmes });
+  res.json({
+    schools: schools.map(s => s.name),
+    programmes: programmes.map(p => p.programme_name),
+  });
 });
+
 
 /**
  * PUT /api/users/me
  * Update profiel na wachtwoord verificatie
  */
 router.put("/me", auth, async (req, res) => {
-  const { school_id, study_program, password } = req.body;
+  const { name, email, school_id, study_program, password } = req.body;
 
-  // 1. Haal wachtwoord hash op
+  if (!password) {
+    return res.status(400).json({ message: "Wachtwoord is verplicht" });
+  }
+
   const [rows] = await db.query(
     "SELECT password_hash FROM users WHERE id = ?",
     [req.user.id]
@@ -127,15 +146,18 @@ router.put("/me", auth, async (req, res) => {
     return res.status(403).json({ message: "Wachtwoord incorrect" });
   }
 
-  // 2. Update
   await db.query(
-    `UPDATE users SET school_id = ?, study_program = ?
-     WHERE id = ?`,
-    [school_id, study_program, req.user.id]
+    `
+    UPDATE users 
+    SET name = ?, email = ?, school_id = ?, study_program = ?
+    WHERE id = ?
+    `,
+    [name, email, school_id || null, study_program || null, req.user.id]
   );
 
   res.json({ message: "Profiel bijgewerkt" });
 });
+
 
 /**
  * DELETE /api/users/me

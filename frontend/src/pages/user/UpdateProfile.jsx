@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import UserSideNav from "../../components/UserSideNav";
-import "../../styles/pages/user/UpdateProfile.css"; // optioneel
+import "../../styles/pages/user/UpdateProfile.css";
 
 const API_BASE = "http://localhost:3000";
 
@@ -13,7 +13,9 @@ export default function UpdateProfile() {
   const [programmes, setProgrammes] = useState([]);
 
   const [form, setForm] = useState({
-    school_id: "",
+    name: "",
+    email: "",
+    school: "",
     study_program: "",
     password: "",
   });
@@ -21,57 +23,39 @@ export default function UpdateProfile() {
   const [error, setError] = useState("");
 
   /* =========================
-     👤 Ingelogde user ophalen
+     👤 User ophalen
      ========================= */
   useEffect(() => {
     const token = localStorage.getItem("token");
 
     fetch(`${API_BASE}/api/users/me`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+      headers: { Authorization: `Bearer ${token}` },
     })
-      .then(res => {
-        if (res.status === 401) {
-          localStorage.removeItem("token");
-          navigate("/login");
-          return null;
-        }
-        return res.json();
-      })
+      .then(res => res.json())
       .then(data => {
-        if (!data) return;
-
         setUser(data);
-        setForm(prev => ({
-          ...prev,
-          school_id: data.school_id || "",
+        setForm(f => ({
+          ...f,
+          name: data.name,
+          email: data.email,
           study_program: data.study_program || "",
         }));
-      })
-      .catch(err => {
-        console.error("User ophalen mislukt:", err);
       });
-  }, [navigate]);
+  }, []);
 
   /* =========================
-     📋 Dropdown opties ophalen
+     📋 Autocomplete data
      ========================= */
   useEffect(() => {
     const token = localStorage.getItem("token");
 
     fetch(`${API_BASE}/api/users/profile-options`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+      headers: { Authorization: `Bearer ${token}` },
     })
       .then(res => res.json())
       .then(data => {
         setSchools(data.schools || []);
         setProgrammes(data.programmes || []);
-      })
-      .catch(err => {
-        console.error("Profile options error:", err);
       });
   }, []);
 
@@ -79,8 +63,6 @@ export default function UpdateProfile() {
      💾 Opslaan
      ========================= */
   const submit = async () => {
-    setError("");
-
     if (!form.password) {
       setError("Wachtwoord is verplicht");
       return;
@@ -88,80 +70,112 @@ export default function UpdateProfile() {
 
     const token = localStorage.getItem("token");
 
-    try {
-      const res = await fetch(`${API_BASE}/api/users/me`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(form),
-      });
+    const res = await fetch(`${API_BASE}/api/users/me`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(form),
+    });
 
-      if (!res.ok) {
-        const data = await res.json();
-        setError(data.message || "Opslaan mislukt");
-        return;
-      }
-
-      navigate("/user/profile");
-    } catch (err) {
-      console.error("Opslaan error:", err);
-      setError("Er ging iets mis");
+    if (!res.ok) {
+      const data = await res.json();
+      setError(data.message || "Opslaan mislukt");
+      return;
     }
+
+    navigate("/user/profile");
   };
 
   if (!user) return <p>Laden...</p>;
 
+  /* =========================
+     🔍 Suggestie filters
+     ========================= */
+  const filteredSchools = schools.filter(s =>
+    s.toLowerCase().includes(form.school.toLowerCase())
+  );
+
+  const filteredProgrammes = programmes.filter(p =>
+    p.toLowerCase().includes(form.study_program.toLowerCase())
+  );
+
   return (
     <div className="dashboard-layout">
-      {/* Sidebar */}
       <UserSideNav active="profile" username={user.name} />
 
-      {/* Main */}
       <main className="dashboard-main">
         <header className="dashboard-header">
           <h1>Mijn profiel bewerken</h1>
         </header>
 
         <section className="dashboard-section">
+          {/* Naam */}
+          <div className="form-group">
+            <label>Naam</label>
+            <input
+              value={form.name}
+              onChange={e => setForm({ ...form, name: e.target.value })}
+            />
+          </div>
+
+          {/* Email */}
+          <div className="form-group">
+            <label>Email</label>
+            <input
+              type="email"
+              value={form.email}
+              onChange={e => setForm({ ...form, email: e.target.value })}
+            />
+          </div>
+
           {/* School */}
           <div className="form-group">
             <label>School</label>
-            <select
-              value={form.school_id}
-              onChange={e =>
-                setForm({ ...form, school_id: e.target.value })
-              }
-            >
-              <option value="">Selecteer school</option>
-              {schools.map(school => (
-                <option key={school.id} value={school.id}>
-                  {school.name}
-                </option>
-              ))}
-            </select>
+            <input
+              value={form.school}
+              onChange={e => setForm({ ...form, school: e.target.value })}
+              placeholder="Typ je school"
+            />
+            {form.school && (
+              <div className="suggestions">
+                {filteredSchools.map(s => (
+                  <div
+                    key={s}
+                    onClick={() => setForm({ ...form, school: s })}
+                  >
+                    {s}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Opleiding */}
           <div className="form-group">
             <label>Opleiding</label>
-            <select
+            <input
               value={form.study_program}
               onChange={e =>
                 setForm({ ...form, study_program: e.target.value })
               }
-            >
-              <option value="">Selecteer opleiding</option>
-              {programmes.map(p => (
-                <option
-                  key={p.programme_name}
-                  value={p.programme_name}
-                >
-                  {p.programme_name}
-                </option>
-              ))}
-            </select>
+              placeholder="Typ je opleiding"
+            />
+            {form.study_program && (
+              <div className="suggestions">
+                {filteredProgrammes.map(p => (
+                  <div
+                    key={p}
+                    onClick={() =>
+                      setForm({ ...form, study_program: p })
+                    }
+                  >
+                    {p}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Wachtwoord */}
@@ -169,7 +183,6 @@ export default function UpdateProfile() {
             <label>Wachtwoord (verplicht)</label>
             <input
               type="password"
-              placeholder="Geef je wachtwoord in"
               value={form.password}
               onChange={e =>
                 setForm({ ...form, password: e.target.value })
@@ -177,17 +190,13 @@ export default function UpdateProfile() {
             />
           </div>
 
-          {error && <p style={{ color: "red" }}>{error}</p>}
+          {error && <p className="form-error">{error}</p>}
 
-          <div style={{ marginTop: "1rem" }}>
-            <button onClick={submit}>
+          <div className="form-actions">
+            <button className="save" onClick={submit}>
               Bewerkingen opslaan
             </button>
-
-            <button
-              style={{ marginLeft: "1rem" }}
-              onClick={() => navigate("/user/profile")}
-            >
+            <button className="cancel" onClick={() => navigate("/user/profile")}>
               Annuleren
             </button>
           </div>

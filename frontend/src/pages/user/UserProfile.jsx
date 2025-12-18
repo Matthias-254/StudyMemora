@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import UserSideNav from "../../components/UserSideNav";
-import "../../styles/pages/user/UserProfile.css"; // optioneel
+import "../../styles/pages/user/UserProfile.css";
 
 const API_BASE = "http://localhost:3000";
 
@@ -13,7 +13,9 @@ export default function UserProfile() {
   const [deletePassword, setDeletePassword] = useState("");
   const [deleteError, setDeleteError] = useState("");
 
-  // 👤 User ophalen
+  /* =========================
+     👤 User ophalen
+     ========================= */
   useEffect(() => {
     const token = localStorage.getItem("token");
 
@@ -34,7 +36,9 @@ export default function UserProfile() {
       .catch(err => console.error("User fetch error:", err));
   }, [navigate]);
 
-  // ❌ Account verwijderen
+  /* =========================
+     ❌ Account verwijderen
+     ========================= */
   const confirmDelete = async () => {
     const token = localStorage.getItem("token");
     setDeleteError("");
@@ -56,6 +60,17 @@ export default function UserProfile() {
     }
   };
 
+  /* =========================
+     📅 Datum formatteren
+     ========================= */
+  const formatDate = (dateString) => {
+    return new Date(dateString).toLocaleDateString("nl-BE", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+  };
+
   if (!user) return <p>Laden...</p>;
 
   return (
@@ -72,31 +87,37 @@ export default function UserProfile() {
           </button>
         </header>
 
-        <section className="dashboard-section">
+        {/* Profiel info */}
+        <section className="dashboard-section profile-card">
           <p><strong>Naam:</strong> {user.name}</p>
           <p><strong>Email:</strong> {user.email}</p>
+
+          <p>
+            <strong>School:</strong>{" "}
+            {user.school_name || "—"}
+          </p>
+
+          <p>
+            <strong>Opleiding:</strong>{" "}
+            {user.study_program || "—"}
+          </p>
+
+          <p>
+            <strong>Lid sinds:</strong>{" "}
+            {user.created_at ? formatDate(user.created_at) : "—"}
+          </p>
         </section>
 
-        <section className="dashboard-section">
-          <button
-            style={{ background: "red", color: "white" }}
-            onClick={() => setShowDelete(!showDelete)}
-          >
+        {/* Account verwijderen */}
+        <section className="dashboard-section profile-danger">
+          <button onClick={() => setShowDelete(!showDelete)}>
             Account verwijderen
           </button>
 
           {showDelete && (
-            <div
-              style={{
-                marginTop: "1rem",
-                padding: "1rem",
-                background: "#eee",
-                borderRadius: "8px",
-                maxWidth: "300px",
-              }}
-            >
+            <div className="delete-box">
               <p><strong>Bevestiging vereist</strong></p>
-              <p>Geef je wachtwoord in om te bevestigen</p>
+              <p>Geef je wachtwoord in om je account te verwijderen.</p>
 
               <input
                 type="password"
@@ -106,16 +127,14 @@ export default function UserProfile() {
               />
 
               {deleteError && (
-                <p style={{ color: "red" }}>{deleteError}</p>
+                <p style={{ color: "red", marginTop: "8px" }}>
+                  {deleteError}
+                </p>
               )}
 
-              <div style={{ marginTop: "1rem" }}>
+              <div className="delete-actions">
                 <button
-                  style={{
-                    background: "red",
-                    color: "white",
-                    marginRight: "0.5rem",
-                  }}
+                  className="confirm"
                   disabled={!deletePassword}
                   onClick={confirmDelete}
                 >
@@ -123,6 +142,7 @@ export default function UserProfile() {
                 </button>
 
                 <button
+                  className="cancel"
                   onClick={() => {
                     setShowDelete(false);
                     setDeletePassword("");

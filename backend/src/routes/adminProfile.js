@@ -1,7 +1,7 @@
 import express from "express";
 import db from "../config/db.js";
 import auth from "../middleware/auth.js";
-import bcrypt from "bcryptjs";
+import bcrypt from "bcrypt";
 
 const router = express.Router();
 
