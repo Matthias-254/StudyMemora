@@ -75,4 +75,100 @@ router.patch('/:id/status', auth, async (req, res) => {
   }
 });
 
+/* GET /api/users/me
+ * Haalt ingelogde gebruiker op
+ */
+router.get("/me", auth, async (req, res) => {
+  const [rows] = await db.query(
+    `SELECT id, name, email, school_id, study_program
+     FROM users WHERE id = ?`,
+    [req.user.id]
+  );
+
+  res.json(rows[0]);
+});
+
+/**
+ * GET /api/users/profile-options
+ * Haalt scholen + opleidingen op gebaseerd op PUBLIC flashcards
+ */
+router.get("/profile-options", auth, async (req, res) => {
+  const [schools] = await db.query(`
+    SELECT DISTINCT s.id, s.name
+    FROM flashcard_sets fs
+    JOIN schools s ON fs.school_id = s.id
+    WHERE fs.is_public = 1
+  `);
+
+  const [programmes] = await db.query(`
+    SELECT DISTINCT programme_name
+    FROM flashcard_sets
+    WHERE is_public = 1 AND programme_name IS NOT NULL
+  `);
+
+  res.json({ schools, programmes });
+});
+
+/**
+ * PUT /api/users/me
+ * Update profiel na wachtwoord verificatie
+ */
+router.put("/me", auth, async (req, res) => {
+  const { school_id, study_program, password } = req.body;
+
+  // 1. Haal wachtwoord hash op
+  const [rows] = await db.query(
+    "SELECT password_hash FROM users WHERE id = ?",
+    [req.user.id]
+  );
+
+  const valid = await bcrypt.compare(password, rows[0].password_hash);
+  if (!valid) {
+    return res.status(403).json({ message: "Wachtwoord incorrect" });
+  }
+
+  // 2. Update
+  await db.query(
+    `UPDATE users SET school_id = ?, study_program = ?
+     WHERE id = ?`,
+    [school_id, study_program, req.user.id]
+  );
+
+  res.json({ message: "Profiel bijgewerkt" });
+});
+
+/**
+ * DELETE /api/users/me
+ * Verwijdert gebruiker + alle gerelateerde data
+ */
+router.delete("/me", auth, async (req, res) => {
+  const { password } = req.body;
+
+  const [rows] = await db.query(
+    "SELECT password_hash FROM users WHERE id = ?",
+    [req.user.id]
+  );
+
+  const valid = await bcrypt.compare(password, rows[0].password_hash);
+  if (!valid) return res.status(403).json({ message: "Wachtwoord fout" });
+
+  // ⚠️ Transactie voor veiligheid
+  await db.query("START TRANSACTION");
+
+  try {
+    await db.query("DELETE FROM flashcards WHERE set_id IN (SELECT id FROM flashcard_sets WHERE owner_id = ?)", [req.user.id]);
+    await db.query("DELETE FROM flashcard_sets WHERE owner_id = ?", [req.user.id]);
+    await db.query("DELETE FROM favorite_searches WHERE user_id = ?", [req.user.id]);
+    await db.query("DELETE FROM set_likes WHERE user_id = ?", [req.user.id]);
+    await db.query("DELETE FROM users WHERE id = ?", [req.user.id]);
+
+    await db.query("COMMIT");
+    res.json({ message: "Account verwijderd" });
+  } catch (err) {
+    await db.query("ROLLBACK");
+    res.status(500).json({ message: "Verwijderen mislukt" });
+  }
+});
+
+
 export default router;
