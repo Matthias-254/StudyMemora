@@ -174,6 +174,22 @@ router.get('/db-test', async (req, res) => {
   }
 });
 
+// GET /api/flashcard-sets/schools
+router.get('/schools', auth, async (req, res) => {
+  const connection = await db.getConnection();
+  try {
+    const [rows] = await connection.query(
+      'SELECT id, name FROM schools ORDER BY name ASC'
+    );
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Kon scholen niet ophalen.' });
+  } finally {
+    connection.release();
+  }
+});
+
 // GET /api/flashcard-sets/:setId
 router.get('/:setId', auth, async (req, res) => {
   const userId = req.user.id;
@@ -243,6 +259,5 @@ router.get('/:setId', auth, async (req, res) => {
     connection.release();
   }
 });
-
 
 export default router;
