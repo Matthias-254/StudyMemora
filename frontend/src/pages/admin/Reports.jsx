@@ -1,9 +1,18 @@
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AdminSideNav from "../../components/AdminSideNav";
 import "../../styles/pages/admin/Reports.css";
 
 export default function AdminReports() {
+  const [reports, setReports] = useState([]);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    fetch("http://localhost:3000/api/admin/reports")
+      .then(res => res.json())
+      .then(data => setReports(data))
+      .catch(console.error);
+  }, []);
 
   return (
     <div className="admin-layout">
@@ -17,12 +26,14 @@ export default function AdminReports() {
 
         <section className="reports-card">
           <div className="reports-card-header">
-            <h2>Meldingenlijst (0)</h2>
+            <h2>Meldingenlijst ({reports.length})</h2>
           </div>
 
-          <div className="no-reports">
-            Geen meldingen gevonden
-          </div>
+          {reports.length === 0 && (
+            <div className="no-reports">
+              Geen meldingen gevonden
+            </div>
+          )}
         </section>
       </main>
     </div>
