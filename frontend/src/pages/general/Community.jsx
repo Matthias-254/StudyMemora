@@ -10,16 +10,25 @@ export default function Community() {
   const [sets, setSets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
 
   // Fetch sets bij laden pagina
   useEffect(() => {
     fetchSets();
   }, []);
 
-  async function fetchSets() {
+  async function fetchSets(search = "") {
     try {
       setLoading(true);
-      const response = await fetch(API_URL);
+
+      // Bouw URL met query parameters
+      const params = new URLSearchParams();
+      if (search.trim()) {
+        params.append("search", search.trim());
+      }
+
+      const url = params.toString() ? `${API_URL}?${params}` : API_URL;
+      const response = await fetch(url);
 
       if (!response.ok) {
         throw new Error("Kon sets niet ophalen");
@@ -34,6 +43,12 @@ export default function Community() {
     }
   }
 
+  // Zoekfunctie - wordt aangeroepen bij Enter of knop klik
+  function handleSearch(e) {
+    e.preventDefault();
+    fetchSets(searchQuery);
+  }
+
   return (
     <div className="community-page">
 
@@ -45,8 +60,13 @@ export default function Community() {
       </p>
 
 
-      <div className="filter-row">
-        <input className="search-input" placeholder="🔍 Zoek flashcards" />
+      <form className="filter-row" onSubmit={handleSearch}>
+        <input
+          className="search-input"
+          placeholder="🔍 Zoek flashcards"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
 
         <select>
           <option>School/Universiteit</option>
@@ -70,7 +90,7 @@ export default function Community() {
         <select>
           <option>Type vaknaam</option>
         </select>
-      </div>
+      </form>
 
       {/* Loading state */}
       {loading && <p className="community-loading">Laden...</p>}
