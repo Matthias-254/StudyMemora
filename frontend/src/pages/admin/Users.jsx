@@ -3,58 +3,125 @@ import AdminSideNav from "../../components/AdminSideNav";
 import "../../styles/pages/admin/Users.css";
 
 export default function Users() {
-  // state
   const [users, setUsers] = useState([]);
   const [selectedUser, setSelectedUser] = useState(null);
   const [showWarningModal, setShowWarningModal] = useState(false);
+  const [error, setError] = useState(null);
 
-  // fake users (later backend)
+  // filters
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("Alle");
+
+
+  // USERS OPHALEN UIT BACKEND
+  const fetchUsers = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        setError("Niet ingelogd");
+        return;
+      }
+
+      const response = await fetch("http://localhost:3000/api/users", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error("Kon gebruikers niet ophalen");
+      }
+
+      const data = await response.json();
+      setUsers(data);
+    } catch (err) {
+      console.error(err);
+      setError("Fout bij laden van gebruikers");
+    }
+  };
+
   useEffect(() => {
-    setUsers([
-      {
-        id: 1,
-        name: "Jan Kevin",
-        email: "jan.kevin@ehb.be",
-        status: "Actief",
-        warnings: 1,
-      },
-      {
-        id: 2,
-        name: "Student",
-        email: "student@studymemora.be",
-        status: "Geblokkeerd",
-        warnings: 0,
-      },
-    ]);
+    fetchUsers();
   }, []);
+
+  
+  // BLOKKEREN / DEBLOKKEREN
+  const toggleStatus = async (userId) => {
+    try {
+      const token = localStorage.getItem("token");
+
+      const response = await fetch(
+        `http://localhost:3000/api/users/${userId}/status`,
+        {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Status wijzigen mislukt");
+      }
+
+      await fetchUsers(); // opnieuw laden
+      setSelectedUser(null);
+    } catch (err) {
+      console.error(err);
+      alert("Kon status niet wijzigen");
+    }
+  };
+
+
+  // FILTER + ZOEKEN
+  const filteredUsers = users.filter((user) => {
+    const matchesSearch =
+      user.name.toLowerCase().includes(search.toLowerCase()) ||
+      user.email.toLowerCase().includes(search.toLowerCase());
+
+    const matchesStatus =
+      statusFilter === "Alle" || user.status === statusFilter;
+
+    return matchesSearch && matchesStatus;
+  });
 
   return (
     <div className="dashboard-layout">
-      {/* sidebar */}
       <AdminSideNav />
 
       <main className="dashboard-main">
-        {/* header */}
+        {/* HEADER */}
         <header className="users-header">
-          <h1>Welkom terug Ibrahim</h1>
+          <h1>Gebruikersbeheer</h1>
         </header>
 
-        {/* filters */}
+        {error && <p className="error">{error}</p>}
+
+        {/* FILTERS */}
         <section className="users-filters">
-          <input type="text" placeholder="Zoek op naam of e-mail..." />
-          <select>
+          <input
+            type="text"
+            placeholder="Zoek op naam of e-mail..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
             <option>Alle</option>
             <option>Actief</option>
             <option>Geblokkeerd</option>
           </select>
         </section>
 
-        {/* users lijst */}
+        {/* USERS */}
         <section className="users-section">
-          <h2>Gebruikers ({users.length})</h2>
+          <h2>Gebruikers ({filteredUsers.length})</h2>
 
           <div className="users-list">
-            {users.map((user) => (
+            {filteredUsers.map((user) => (
               <div key={user.id} className="user-card">
                 <div className="user-avatar" />
 
@@ -65,15 +132,8 @@ export default function Users() {
                   <span className={`status ${user.status.toLowerCase()}`}>
                     {user.status}
                   </span>
-
-                  {user.warnings > 0 && (
-                    <span className="warning-badge">
-                      {user.warnings} waarschuwing
-                    </span>
-                  )}
                 </div>
 
-                {/* acties */}
                 <div
                   className="user-actions"
                   onClick={() => setSelectedUser(user)}
@@ -85,7 +145,7 @@ export default function Users() {
           </div>
         </section>
 
-        {/* gebruikersprofiel */}
+        {/* ZIJPANEEL */}
         {selectedUser && (
           <aside className="user-profile">
             <h3>Gebruikersprofiel</h3>
@@ -93,20 +153,19 @@ export default function Users() {
             <p><strong>Naam:</strong> {selectedUser.name}</p>
             <p><strong>E-mail:</strong> {selectedUser.email}</p>
             <p><strong>Status:</strong> {selectedUser.status}</p>
-            <p><strong>Waarschuwingen:</strong> {selectedUser.warnings}</p>
 
             <div className="profile-actions">
               <button onClick={() => setShowWarningModal(true)}>
                 Waarschuwen
               </button>
 
-              <button>
+              <button
+                onClick={() => toggleStatus(selectedUser.id)}
+              >
                 {selectedUser.status === "Actief"
                   ? "Blokkeren"
                   : "Deblokkeren"}
               </button>
-
-              <button className="danger">Verwijderen</button>
 
               <button onClick={() => setSelectedUser(null)}>
                 Sluiten
@@ -115,7 +174,7 @@ export default function Users() {
           </aside>
         )}
 
-        {/* waarschuwing modal */}
+        {/* MODAL */}
         {showWarningModal && (
           <div className="modal-overlay">
             <div className="modal">
