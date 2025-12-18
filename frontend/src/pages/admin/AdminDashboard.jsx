@@ -6,9 +6,24 @@ export default function AdminDashboard() {
   const [stats, setStats] = useState(null);
 
   useEffect(() => {
-    fetch("http://localhost:3000/api/admin/dashboard")
-      .then(res => res.json())
-      .then(data => setStats(data))
+    const token = localStorage.getItem("token");
+
+    fetch("http://localhost:3000/api/admin/dashboard", {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+      .then(res => {
+        if (res.status === 401) {
+          localStorage.clear();
+          window.location.href = "/login";
+          return;
+        }
+        return res.json();
+      })
+      .then(data => {
+        if (data) setStats(data);
+      })
       .catch(err => console.error(err));
   }, []);
 
@@ -25,17 +40,6 @@ export default function AdminDashboard() {
           <h1>Welkom terug</h1>
           <p>Overzicht van het admin panel</p>
         </header>
-
-        <section className="dashboard-section">
-          <h2>Rapportering</h2>
-
-          <div className="dashboard-stats">
-            <div className="stat-card neutral">
-              <p className="stat-number">{stats.reports.total}</p>
-              <p className="stat-label">Meldingen</p>
-            </div>
-          </div>
-        </section>
 
         <section className="dashboard-section">
           <h2>Gebruikersoverzicht</h2>
