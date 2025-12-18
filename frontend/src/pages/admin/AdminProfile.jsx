@@ -1,108 +1,73 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import AdminSideNav from "../../components/AdminSideNav";
 import "../../styles/pages/admin/AdminProfile.css";
 
 export default function AdminProfile() {
-  const navigate = useNavigate();
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [admin, setAdmin] = useState(null);
+  const [error, setError] = useState(null);
 
-  // Haal user uit localStorage met error handling
-  const getUser = () => {
-    try {
-      const userData = localStorage.getItem("user");
-      return userData ? JSON.parse(userData) : null;
-    } catch (error) {
-      console.error("Error parsing user data:", error);
-      return null;
+  useEffect(() => {
+    const user = localStorage.getItem("user");
+
+    if (!user) {
+      setError("Niet ingelogd");
+      return;
     }
-  };
 
-  const user = getUser();
-
-  const handleLogout = () => {
-    setIsLoggingOut(true);
-    setTimeout(() => {
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
-      navigate("/login", { replace: true });
-    }, 300);
-  };
-
-  if (!user) {
-    return (
-      <div className="admin-profile-page">
-        <div className="admin-profile-header">
-          <h1>Mijn profiel (Admin)</h1>
-        </div>
-        <div className="admin-profile-card">
-          <p style={{ 
-            color: "#d9534f", 
-            textAlign: "center", 
-            fontSize: "16px",
-            margin: "20px 0"
-          }}>
-            Geen gebruiker gevonden. Gelieve opnieuw in te loggen.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  // Haal de eerste letter van de naam of email als fallback
-  const getInitial = () => {
-    if (user.name && user.name.length > 0) {
-      return user.name.charAt(0).toUpperCase();
-    }
-    if (user.email && user.email.length > 0) {
-      return user.email.charAt(0).toUpperCase();
-    }
-    return "A";
-  };
+    setAdmin(JSON.parse(user));
+  }, []);
 
   return (
-    <div className="admin-profile-page">
-      <div className="admin-profile-header">
-        <h1>Mijn profiel (Admin)</h1>
-      </div>
+    <div className="dashboard-layout">
+      <AdminSideNav />
 
-      <div className="admin-profile-card">
-        <div className="admin-profile-content">
-          <div className="admin-avatar">
-            {getInitial()}
-          </div>
+      <main className="dashboard-main">
+        {/* HEADER */}
+        <header className="profile-header">
+          <h1>Mijn profiel</h1>
+          <p className="profile-subtitle">
+            Beheer je persoonlijke gegevens
+          </p>
+        </header>
 
-          <div className="admin-info">
-            <div className="info-group">
-              <span className="info-label">Naam</span>
-              <span className="info-value">{user.name || "Niet beschikbaar"}</span>
-            </div>
-            
-            <div className="info-group">
-              <span className="info-label">E-mail</span>
-              <span className="info-value">{user.email || "Niet beschikbaar"}</span>
-            </div>
-            
-            <div className="info-group">
-              <span className="info-label">Rol</span>
-              <span className="info-value">
-                <span className="role-badge">
-                  {user.role ? user.role.toUpperCase() : "ADMIN"}
-                </span>
-              </span>
-            </div>
-          </div>
-        </div>
+        {error && <p className="error">{error}</p>}
 
-        <div className="logout-container">
-          <button 
-            className="logout-btn" 
-            onClick={handleLogout}
-            disabled={isLoggingOut}
-          >
-            {isLoggingOut ? "Bezig met uitloggen..." : "Uitloggen"}
-          </button>
-        </div>
-      </div>
+        {admin && (
+          <section className="profile-wrapper">
+            <div className="profile-card">
+              <div className="profile-top">
+                <div className="profile-avatar" />
+                <div>
+                  <h2>{admin.name}</h2>
+                  <span className="profile-role">{admin.role}</span>
+                </div>
+              </div>
+
+              <div className="profile-info">
+                <div className="profile-row">
+                  <span>Naam</span>
+                  <strong>{admin.name}</strong>
+                </div>
+
+                <div className="profile-row">
+                  <span>E-mail</span>
+                  <strong>{admin.email}</strong>
+                </div>
+
+                <div className="profile-row">
+                  <span>Rol</span>
+                  <strong>{admin.role}</strong>
+                </div>
+              </div>
+
+              <div className="profile-actions">
+                <button>Wachtwoord wijzigen</button>
+                <button className="danger">Uitloggen</button>
+              </div>
+            </div>
+          </section>
+        )}
+      </main>
     </div>
   );
 }
