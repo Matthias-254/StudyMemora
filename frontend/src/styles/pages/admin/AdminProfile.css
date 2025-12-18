@@ -13,8 +13,9 @@
   /* wrapper om te centreren */
   .profile-wrapper {
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
   }
+  
   
   /* profielkaart */
   .profile-card {
