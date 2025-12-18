@@ -1,9 +1,39 @@
-import React from "react";
+import { useState, useEffect } from "react";
 import "../../styles/pages/general/Community.css";
 import Navbar from "../../components/Navbar.jsx";
 import Footer from "../../components/Footer.jsx";
 
+const API_URL = "http://localhost:3000/api/community/sets";
+
 export default function Community() {
+  // State
+  const [sets, setSets] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // Fetch sets bij laden pagina
+  useEffect(() => {
+    fetchSets();
+  }, []);
+
+  async function fetchSets() {
+    try {
+      setLoading(true);
+      const response = await fetch(API_URL);
+
+      if (!response.ok) {
+        throw new Error("Kon sets niet ophalen");
+      }
+
+      const data = await response.json();
+      setSets(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <div className="community-page">
 
@@ -14,7 +44,7 @@ export default function Community() {
         Vind de perfecte flashcardsets van medestudenten en verbeter je leerervaring.
       </p>
 
-    
+
       <div className="filter-row">
         <input className="search-input" placeholder="🔍 Zoek flashcards" />
 
@@ -42,6 +72,18 @@ export default function Community() {
         </select>
       </div>
 
+      {/* Loading state */}
+      {loading && <p className="community-loading">Laden...</p>}
+
+      {/* Error state */}
+      {error && <p className="community-error">{error}</p>}
+
+      {/* Geen sets gevonden */}
+      {!loading && !error && sets.length === 0 && (
+        <p className="community-empty">Geen flashcard sets gevonden.</p>
+      )}
+
+      {/* Set cards - nog hardcoded, wordt stap 4 */}
       <div className="set-grid">
 
         <div className="set-card">
