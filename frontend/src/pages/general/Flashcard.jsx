@@ -1,89 +1,122 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import "../../styles/pages/general/Flashcard.css";
 
 export default function Flashcard() {
-  
-  const cards = [
-    {
-      id: 1,
-      question: "Wat is het verschil tussen actief en passief?",
-      answer:
-        "In een actieve zin voert het onderwerp de handeling uit. In een passieve zin ondergaat het onderwerp de handeling.",
-    },
-    {
-      id: 2,
-      question: "Wat is een werkwoord?",
-      answer:
-        "Een werkwoord geeft een handeling, toestand of gebeuren weer in een zin.",
-    },
-  ];
+  const { setId } = useParams();
+  const navigate = useNavigate();
 
-  const [index, setIndex] = useState(0);
+  const [setInfo, setSetInfo] = useState(null);
+  const [cards, setCards] = useState([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const current = cards[index];
+  useEffect(() => {
+    fetchFlashcards();
+    // eslint-disable-next-line
+  }, [setId]);
+
+  async function fetchFlashcards() {
+    try {
+      const token = localStorage.getItem("token");
+
+      const res = await fetch(
+        `http://localhost:3000/api/flashcard-sets/${setId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (!res.ok) throw new Error("Kon flashcards niet laden");
+
+      const data = await res.json();
+      setSetInfo(data.set);
+      setCards(data.cards);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const currentCard = cards[currentIndex];
+
+  function nextCard() {
+    if (currentIndex < cards.length - 1) {
+      setCurrentIndex(currentIndex + 1);
+      setFlipped(false);
+    }
+  }
+
+  function prevCard() {
+    if (currentIndex > 0) {
+      setCurrentIndex(currentIndex - 1);
+      setFlipped(false);
+    }
+  }
+
+  if (loading) {
+    return <div className="flashcard-page">Laden...</div>;
+  }
+
+  if (error) {
+    return (
+      <div className="flashcard-page">
+        <button className="back-btn" onClick={() => navigate(-1)}>← Terug</button>
+        <p>{error}</p>
+      </div>
+    );
+  }
 
   return (
     <div className="flashcard-page">
-     
       <div className="flashcard-top">
-        <button className="back-btn">← Terug</button>
-        <span className="progress">
-          {index + 1} / {cards.length}
-        </span>
+        <button className="back-btn" onClick={() => navigate(-1)}>← Terug</button>
+        <div className="progress">
+          {currentIndex + 1} / {cards.length}
+        </div>
       </div>
 
-     
       <div className="flashcard-wrapper">
         <div
           className={`flashcard ${flipped ? "flipped" : ""}`}
           onClick={() => setFlipped(!flipped)}
         >
-          
           <button
             className="report-btn"
             onClick={(e) => {
               e.stopPropagation();
-              alert("Rapporteren (dummy)");
+              alert("Rapporteren (later koppelen)");
             }}
           >
             Rapporteren
           </button>
 
-          
           <div className="flashcard-face front">
-            <span className="label">Vraag</span>
-            <h2>{current.question}</h2>
-            <p className="hint">Klik om te draaien</p>
+            <div className="label">Vraag</div>
+            <h2>{currentCard?.question}</h2>
+            <div className="hint">Klik om te draaien</div>
           </div>
 
-          
           <div className="flashcard-face back">
-            <span className="label">Antwoord</span>
-            <p className="answer">{current.answer}</p>
-            <p className="hint">Klik om terug te draaien</p>
+            <div className="label">Antwoord</div>
+            <div className="answer">{currentCard?.answer}</div>
+            <div className="hint">Klik om te draaien</div>
           </div>
         </div>
       </div>
 
-      
       <div className="flashcard-nav">
-        <button
-          disabled={index === 0}
-          onClick={() => {
-            setIndex(index - 1);
-            setFlipped(false);
-          }}
-        >
+        <button onClick={prevCard} disabled={currentIndex === 0}>
           Vorige
         </button>
-
         <button
-          disabled={index === cards.length - 1}
-          onClick={() => {
-            setIndex(index + 1);
-            setFlipped(false);
-          }}
+          onClick={nextCard}
+          disabled={currentIndex === cards.length - 1}
         >
           Volgende
         </button>

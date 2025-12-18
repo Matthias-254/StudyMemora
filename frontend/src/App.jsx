@@ -7,6 +7,7 @@ import AboutUs from "./pages/general/AboutUs.jsx";
 import Contact from "./pages/general/Contact.jsx";
 import Login from "./pages/general/Login.jsx";
 import Signup from "./pages/general/Signup.jsx";
+import Flashcard from "./pages/general/Flashcard.jsx";
 
 import UserDashboard from "./pages/user/UserDashboard.jsx";
 import MakeSet from "./pages/user/MakeSet.jsx";
@@ -26,12 +27,13 @@ export default function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/flashcardset/:setId" element={<Flashcard />} />
 
             <Route path="/user/dashboard" element={<UserDashboard />} />
             <Route path="/user/makeset" element={<MakeSet />} />
             <Route path="/user/my-sets" element={<MySets />} />
             <Route path="/admin" element={<AdminDashboard />} />
-<Route path="/admin/users" element={<AdminUsers />} />
+            <Route path="/admin/users" element={<AdminUsers />} />
           </Routes>
         </main>
       </div>
