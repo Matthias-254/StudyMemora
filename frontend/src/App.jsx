@@ -8,6 +8,7 @@ import AboutUs from "./pages/general/AboutUs.jsx";
 import Contact from "./pages/general/Contact.jsx";
 import Login from "./pages/general/Login.jsx";
 import Signup from "./pages/general/Signup.jsx";
+import Flashcard from "./pages/general/Flashcard.jsx";
 
 /*User*/
 import UserDashboard from "./pages/user/UserDashboard.jsx";
@@ -35,6 +36,7 @@ export default function App() {
             <Route path="/contact" element={<Contact />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
+            <Route path="/flashcardset/:setId" element={<Flashcard />} />
 
             {/*User*/}
             <Route path="/user/dashboard" element={<UserDashboard />} />
