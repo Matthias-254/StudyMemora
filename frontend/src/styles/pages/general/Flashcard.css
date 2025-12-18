@@ -1,0 +1,210 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+
+.flashcard-page {
+  min-height: 100vh;
+  width: 100vw;
+  background: linear-gradient(180deg, #f7f5fb, #ede9f5);
+  padding: 32px;
+  font-family: "Inter", sans-serif;
+
+  display: flex;
+  flex-direction: column;
+}
+
+
+.flashcard-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+}
+
+.back-btn {
+  background: #e6def5;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.back-btn:hover {
+  background: #d6ccf0;
+}
+
+.progress {
+  font-weight: 500;
+  color: #555;
+}
+
+
+.flashcard-wrapper {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+
+.flashcard {
+  width: 100%;
+  max-width: 900px;
+  min-height: 420px;
+  position: relative;
+  perspective: 1200px;
+}
+
+
+.report-btn {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 5;
+
+  background: transparent;
+  border: 1.5px solid #e53935;
+  color: #e53935;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.report-btn:hover {
+  background: #e53935;
+  color: white;
+}
+
+
+.flashcard-face {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  border-radius: 24px;
+  padding: 56px;
+  backface-visibility: hidden;
+  transition: transform 0.6s ease;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12);
+}
+
+
+.front {
+  transform: rotateY(0deg);
+}
+
+.back {
+  transform: rotateY(180deg);
+}
+
+.flashcard.flipped .front {
+  transform: rotateY(-180deg);
+}
+
+.flashcard.flipped .back {
+  transform: rotateY(0deg);
+}
+
+
+.label {
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 1.2px;
+  color: #6f61c0;
+  margin-bottom: 18px;
+  font-weight: 600;
+}
+
+.flashcard h2 {
+  font-size: 2.2rem;
+  color: #1f1f1f;
+  margin-bottom: 18px;
+}
+
+.answer {
+  font-size: 1.2rem;
+  line-height: 1.7;
+  color: #2d2d2d;
+}
+
+.hint {
+  margin-top: 28px;
+  font-size: 0.85rem;
+  color: #777;
+}
+
+
+.flashcard-nav {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 32px;
+}
+
+.flashcard-nav button {
+  padding: 14px 30px;
+  border-radius: 14px;
+  border: none;
+  font-weight: 600;
+  font-size: 1rem;
+  background: #5b4bdb;
+  color: white;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.flashcard-nav button:hover {
+  background: #4736c7;
+}
+
+.flashcard-nav button:disabled {
+  background: #cfcfcf;
+  cursor: not-allowed;
+}
+
+
+@media (max-width: 900px) {
+  .flashcard-face {
+    padding: 36px;
+  }
+
+  .flashcard h2 {
+    font-size: 1.7rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .flashcard-page {
+    padding: 16px;
+  }
+
+  .flashcard {
+    min-height: 340px;
+  }
+
+  .flashcard h2 {
+    font-size: 1.3rem;
+  }
+
+  .answer {
+    font-size: 1rem;
+  }
+
+  .report-btn {
+    font-size: 0.7rem;
+    padding: 5px 12px;
+  }
+}

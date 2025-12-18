@@ -1,63 +1,64 @@
 /**
  * Database Initialization Script
  * Run this to create database tables
- *
- * Usage:
- *   node src/database/init.js           - Create tables
  */
 
-const fs = require('fs');
-const path = require('path');
-const mysql = require('mysql2/promise');
-require('dotenv').config();
+import fs from "fs";
+import path from "path";
+import mysql from "mysql2/promise";
+import dotenv from "dotenv";
+import { fileURLToPath } from "url";
+
+dotenv.config();
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const dbConfig = {
-    host: process.env.DB_HOST || 'localhost',
-    port: process.env.DB_PORT || 3306,
-    user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASS || '',
-    multipleStatements: true
+  host: process.env.DB_HOST || "127.0.0.1",
+  port: process.env.DB_PORT || 3306,
+  user: process.env.DB_USER || "root",
+  password: process.env.DB_PASS || "",
+  multipleStatements: true,
 };
 
+
 async function runMigration(connection, filePath) {
-    const sql = fs.readFileSync(filePath, 'utf8');
-    console.log(`Running migration: ${path.basename(filePath)}`);
-    await connection.query(sql);
-    console.log(`✓ Migration completed: ${path.basename(filePath)}`);
+  const sql = fs.readFileSync(filePath, "utf8");
+  console.log(`Running migration: ${path.basename(filePath)}`);
+  await connection.query(sql);
+  console.log(`✓ Migration completed: ${path.basename(filePath)}`);
 }
 
+
 async function initDatabase() {
-    let connection;
+  let connection;
 
-    try {
-        console.log('Connecting to MariaDB...');
-        connection = await mysql.createConnection(dbConfig);
-        console.log('✓ Connected to MariaDB\n');
+  try {
+    console.log("Connecting to MariaDB...");
+    connection = await mysql.createConnection(dbConfig);
+    console.log("✓ Connected to MariaDB\n");
 
-        // Run migrations
-        const migrationsDir = path.join(__dirname, 'migrations');
-        const migrationFiles = fs.readdirSync(migrationsDir)
-            .filter(f => f.endsWith('.sql'))
-            .sort();
+    const migrationsDir = path.join(__dirname, "migrations");
 
-        console.log('Running migrations...');
-        for (const file of migrationFiles) {
-            await runMigration(connection, path.join(migrationsDir, file));
-        }
+    const migrationFiles = fs
+      .readdirSync(migrationsDir)
+      .filter((f) => f.endsWith(".sql"))
+      .sort();
 
-        console.log('\n✓ Database initialization complete!');
-        console.log(`  Database: ${process.env.DB_NAME || 'studymemora'}`);
-        console.log(`  Host: ${dbConfig.host}:${dbConfig.port}`);
-
-    } catch (error) {
-        console.error('✗ Database initialization failed:', error.message);
-        process.exit(1);
-    } finally {
-        if (connection) {
-            await connection.end();
-        }
+    console.log("Running migrations...");
+    for (const file of migrationFiles) {
+      await runMigration(connection, path.join(migrationsDir, file));
     }
+
+    console.log("\n✓ Database initialization complete!");
+    console.log(`Database: ${process.env.DB_NAME || "studymemora"}`);
+  } catch (error) {
+    console.error("✗ Database initialization failed:", error.message);
+    process.exit(1);
+  } finally {
+    if (connection) await connection.end();
+  }
 }
 
 initDatabase();
-
