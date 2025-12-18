@@ -11,6 +11,8 @@ import Signup from "./pages/general/Signup.jsx";
 import UserDashboard from "./pages/user/UserDashboard.jsx";
 import MakeSet from "./pages/user/MakeSet.jsx";
 import MySets from "./pages/user/MySets.jsx";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminUsers from "./pages/admin/Users";
 
 export default function App() {
   return (
@@ -28,6 +30,8 @@ export default function App() {
             <Route path="/user/dashboard" element={<UserDashboard />} />
             <Route path="/user/makeset" element={<MakeSet />} />
             <Route path="/user/my-sets" element={<MySets />} />
+            <Route path="/admin" element={<AdminDashboard />} />
+<Route path="/admin/users" element={<AdminUsers />} />
           </Routes>
         </main>
       </div>
