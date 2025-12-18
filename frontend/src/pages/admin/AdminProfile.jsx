@@ -5,16 +5,43 @@ import "../../styles/pages/admin/AdminProfile.css";
 export default function AdminProfile() {
   const [admin, setAdmin] = useState(null);
   const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const user = localStorage.getItem("user");
+    const fetchProfile = async () => {
+      try {
+        const token = localStorage.getItem("token");
 
-    if (!user) {
-      setError("Niet ingelogd");
-      return;
-    }
+        if (!token) {
+          setError("Niet ingelogd");
+          setLoading(false);
+          return;
+        }
 
-    setAdmin(JSON.parse(user));
+        const response = await fetch(
+          "http://localhost:3000/api/admin/profile",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error("Kon profiel niet ophalen");
+        }
+
+        const data = await response.json();
+        setAdmin(data);
+      } catch (err) {
+        console.error(err);
+        setError("Fout bij laden van profiel");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProfile();
   }, []);
 
   return (
@@ -22,7 +49,6 @@ export default function AdminProfile() {
       <AdminSideNav />
 
       <main className="dashboard-main">
-        {/* HEADER */}
         <header className="profile-header">
           <h1>Mijn profiel</h1>
           <p className="profile-subtitle">
@@ -30,6 +56,7 @@ export default function AdminProfile() {
           </p>
         </header>
 
+        {loading && <p>Profiel laden...</p>}
         {error && <p className="error">{error}</p>}
 
         {admin && (
@@ -61,8 +88,16 @@ export default function AdminProfile() {
               </div>
 
               <div className="profile-actions">
-                <button>Wachtwoord wijzigen</button>
-                <button className="danger">Uitloggen</button>
+                <button disabled>Wachtwoord wijzigen</button>
+                <button
+                  className="danger"
+                  onClick={() => {
+                    localStorage.clear();
+                    window.location.href = "/login";
+                  }}
+                >
+                  Uitloggen
+                </button>
               </div>
             </div>
           </section>
