@@ -18,6 +18,9 @@ import MySets from "./pages/user/MySets.jsx";
 import AdminDashboard from "./pages/admin/AdminDashboard.jsx";
 import AdminUsers from "./pages/admin/Users.jsx";
 import AdminProfile from "./pages/admin/AdminProfile.jsx";
+import AdminReports from "./pages/admin/Reports.jsx";
+import AdminReportDetail from "./pages/admin/ReportsDetail.jsx";
+
 
 export default function App() {
   return (
@@ -42,6 +45,8 @@ export default function App() {
             <Route path="/admin/dashboard" element={<AdminDashboard />} />
             <Route path="/admin/users" element={<AdminUsers />} />
             <Route path="/admin/profile" element={<AdminProfile />} />
+            <Route path="/admin/reports" element={<AdminReports />} />
+            <Route path="/admin/reports/:id" element={<AdminReportDetail />} />
           </Routes>
         </main>
       </div>
