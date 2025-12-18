@@ -12,7 +12,7 @@ export default function MakeSet() {
   const [description, setDescription] = useState("");
 
   // 🔘 Deel van school
-  const [isSchoolSet, setIsSchoolSet] = useState(true);
+  const [isSchoolSet, setIsSchoolSet] = useState(false);
 
   // 🔒 Privé checkbox (checked = private, unchecked = community)
   const [isPrivate, setIsPrivate] = useState(true);
