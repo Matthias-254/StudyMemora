@@ -174,6 +174,75 @@ router.get('/db-test', async (req, res) => {
   }
 });
 
-  
+// GET /api/flashcard-sets/:setId
+router.get('/:setId', auth, async (req, res) => {
+  const userId = req.user.id;
+  const setId = Number(req.params.setId);
+
+  if (!setId) {
+    return res.status(400).json({ message: 'Ongeldige set id.' });
+  }
+
+  const connection = await db.getConnection();
+
+  try {
+    // 1. Set ophalen
+    const [setRows] = await connection.query(
+      `
+      SELECT
+        id,
+        owner_id,
+        title,
+        description,
+        course_name AS subject,
+        is_public,
+        cards_count
+      FROM flashcard_sets
+      WHERE id = ?
+      `,
+      [setId]
+    );
+
+    if (setRows.length === 0) {
+      return res.status(404).json({ message: 'Set niet gevonden.' });
+    }
+
+    const set = setRows[0];
+
+    // Alleen eigenaar of publieke set
+    if (set.owner_id !== userId && !set.is_public) {
+      return res.status(403).json({ message: 'Geen toegang tot deze set.' });
+    }
+
+    // 2. Flashcards ophalen
+    const [cards] = await connection.query(
+      `
+      SELECT id, question, answer, position
+      FROM flashcards
+      WHERE set_id = ?
+      ORDER BY position ASC
+      `,
+      [setId]
+    );
+
+    res.json({
+      set: {
+        id: set.id,
+        title: set.title,
+        description: set.description,
+        subject: set.subject,
+        visibility: set.is_public ? 'community' : 'private',
+        cardsCount: set.cards_count
+      },
+      cards
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Kon flashcards niet ophalen.' });
+  } finally {
+    connection.release();
+  }
+});
+
 
 export default router;

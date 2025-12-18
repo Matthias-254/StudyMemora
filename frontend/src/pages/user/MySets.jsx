@@ -78,9 +78,10 @@ export default function MySets() {
                 <p className="set-description">{set.description || "Geen beschrijving"}</p>
                 <div className="set-card-footer">
                   <span className="cards-count">📚 {set.cardsCount} kaarten</span>
-                  <button className="btn-study" onClick={() => navigate(`/user/study/${set.id}`)}>
+                  <button className="btn-study" onClick={() => navigate(`/flashcardset/${set.id}`)}>
                     Studeren →
                   </button>
+
                 </div>
               </div>
             ))}
