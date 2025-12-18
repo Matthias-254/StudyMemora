@@ -1,97 +1,130 @@
-import React from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import UserSideNav from "../../components/UserSideNav";
 import "../../styles/pages/user/UserDashboard.css";
 
-export default function UserDashboard() {
+const API_BASE = "http://localhost:3000";
 
+export default function UserDashboard() {
   const navigate = useNavigate();
+
+  const [user, setUser] = useState(null);
+  const [stats, setStats] = useState({
+    setsCreated: 0,
+    likesReceived: 0,
+  });
+  const [favorites, setFavorites] = useState([]);
+
+  // 👤 User ophalen
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+
+    fetch(`${API_BASE}/api/users/me`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then(res => {
+        if (res.status === 401) {
+          localStorage.removeItem("token");
+          navigate("/login");
+          return null;
+        }
+        return res.json();
+      })
+      .then(data => {
+        if (data) setUser(data);
+      })
+      .catch(err => console.error("User error:", err));
+  }, [navigate]);
+
+  // 📊 Stats ophalen
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+
+    fetch(`${API_BASE}/api/users/dashboard/stats`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then(res => res.json())
+      .then(data => setStats(data))
+      .catch(err => console.error("Stats error:", err));
+  }, []);
+
+  // ⭐ Favoriete community sets
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+
+    fetch(`${API_BASE}/api/users/dashboard/favorites`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then(res => res.json())
+      .then(data => setFavorites(data))
+      .catch(err => console.error("Favorites error:", err));
+  }, []);
 
   const goToManual = () => {
     navigate("/user/makeset");
   };
 
+  if (!user) return <p>Laden...</p>;
+
   return (
     <div className="dashboard-layout">
-      {/* Sidebar */}
-      <UserSideNav active="dashboard" username="Ibrahim" />
+      <UserSideNav active="dashboard" username={user.name} />
 
-      {/* Main content */}
       <main className="dashboard-main">
-        {/* Header */}
         <header className="dashboard-header">
-          <h1>Welkom terug, {user.name} </h1>
+          <h1>Welkom terug, {user.name}</h1>
           <p>Klaar om vandaag te studeren?</p>
         </header>
 
-        {/* Flashcards set maken */}
         <section className="dashboard-section">
           <h2>Flashcards set maken</h2>
 
           <div className="dashboard-actions">
             <button className="btn ai-btn">
-              <span style={{ marginRight: '8px' }}>📄</span>
-              AI Generator upload PDF
+              📄 AI Generator upload PDF
             </button>
 
             <button className="btn manual-btn" onClick={goToManual}>
-              <span style={{ marginRight: '8px' }}>✏️</span>
-              Handmatig
+              ✏️ Handmatig
             </button>
           </div>
 
-          {/* Stats */}
           <div className="dashboard-stats">
             <div className="stat-card">
-              <div className="stat-icon">
-                <span>🔥</span>
-              </div>
-              <div className="stat-content">
-                <p className="stat-number">12</p>
-                <p className="stat-label">Sets gemaakt</p>
-              </div>
+              <p className="stat-number">{stats.setsCreated}</p>
+              <p className="stat-label">Sets gemaakt</p>
             </div>
 
             <div className="stat-card">
-              <div className="stat-icon">
-                <span>❤️</span>
-              </div>
-              <div className="stat-content">
-                <p className="stat-number">47</p>
-                <p className="stat-label">Likes ontvangen</p>
-              </div>
+              <p className="stat-number">{stats.likesReceived}</p>
+              <p className="stat-label">Likes ontvangen</p>
             </div>
           </div>
         </section>
 
-        {/* Recent gestudeerd */}
         <section className="dashboard-section">
-          <div className="dashboard-section-header">
-            <h2>Recent gestudeerd</h2>
-            <button className="link-button">
-              Bekijk alles <span>→</span>
-            </button>
-          </div>
+          <h2>Favoriete sets uit community</h2>
 
-          <div className="recent-grid">
-            <div className="recent-card">
-              <span className="tag">Nederlands</span>
-              <h3>Nederlandse grammatica</h3>
-              <p>Werkwoorden en zinsconstructies</p>
+          {favorites.length === 0 ? (
+            <p>Je hebt nog geen sets geliket.</p>
+          ) : (
+            <div className="recent-grid">
+              {favorites.map(set => (
+                <div
+                  key={set.id}
+                  className="recent-card"
+                  onClick={() => navigate(`/sets/${set.id}`)}
+                >
+                  <span className="tag">{set.programme_name}</span>
+                  <h3>{set.title}</h3>
+                  <p>{set.description}</p>
+                  <small>
+                    {set.cards_count} kaarten • {set.owner_name}
+                  </small>
+                </div>
+              ))}
             </div>
-
-            <div className="recent-card">
-              <span className="tag">Biologie</span>
-              <h3>Celstructuur</h3>
-              <p>Mitose, meiose en organellen</p>
-            </div>
-            
-            <div className="recent-card">
-              <span className="tag">Wiskunde</span>
-              <h3>Algebra</h3>
-              <p>Vergelijkingen en functies</p>
-            </div>
-          </div>
+          )}
         </section>
       </main>
     </div>

@@ -3,7 +3,7 @@ import db from '../config/db.js';
 import auth from '../middleware/auth.js';
 
 console.log('✅ users router geladen');
-
+import bcrypt from "bcrypt";
 const router = express.Router();
 
 /**
@@ -170,5 +170,64 @@ router.delete("/me", auth, async (req, res) => {
   }
 });
 
+/**
+ * GET /api/users/dashboard/stats
+ * Haalt dashboard statistieken op voor ingelogde gebruiker
+ */
+router.get("/dashboard/stats", auth, async (req, res) => {
+  const userId = req.user.id;
+
+  // Aantal sets gemaakt
+  const [[sets]] = await db.query(
+    "SELECT COUNT(*) AS count FROM flashcard_sets WHERE owner_id = ?",
+    [userId]
+  );
+
+  // Aantal likes ontvangen op eigen sets
+  const [[likes]] = await db.query(
+    `
+    SELECT COUNT(sl.set_id) AS count
+    FROM set_likes sl
+    JOIN flashcard_sets fs ON fs.id = sl.set_id
+    WHERE fs.owner_id = ?
+    `,
+    [userId]
+  );
+
+  res.json({
+    setsCreated: sets.count,
+    likesReceived: likes.count,
+  });
+});
+
+/**
+ * GET /api/users/dashboard/favorites
+ * Haalt favoriete (gelikete) community sets op
+ */
+router.get("/dashboard/favorites", auth, async (req, res) => {
+  const userId = req.user.id;
+
+  const [rows] = await db.query(
+    `
+    SELECT 
+      fs.id,
+      fs.title,
+      fs.description,
+      fs.programme_name,
+      fs.cards_count,
+      u.name AS owner_name
+    FROM set_likes sl
+    JOIN flashcard_sets fs ON fs.id = sl.set_id
+    JOIN users u ON fs.owner_id = u.id
+    WHERE sl.user_id = ?
+      AND fs.is_public = 1
+    ORDER BY sl.created_at DESC
+    LIMIT 6
+    `,
+    [userId]
+  );
+
+  res.json(rows);
+});
 
 export default router;

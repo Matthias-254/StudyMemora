@@ -14,6 +14,8 @@ import Flashcard from "./pages/general/Flashcard.jsx";
 import UserDashboard from "./pages/user/UserDashboard.jsx";
 import MakeSet from "./pages/user/MakeSet.jsx";
 import MySets from "./pages/user/MySets.jsx";
+import UserProfile from "./pages/user/UserProfile.jsx";
+import UpdateProfile from "./pages/user/UpdateProfile.jsx";
 
 /*Admin*/
 import AdminDashboard from "./pages/admin/AdminDashboard.jsx";
@@ -42,7 +44,9 @@ export default function App() {
             <Route path="/user/dashboard" element={<UserDashboard />} />
             <Route path="/user/makeset" element={<MakeSet />} />
             <Route path="/user/my-sets" element={<MySets />} />
-
+            <Route path="/user/profile" element={<UserProfile />} />
+            <Route path="/user/profile/edit" element={<UpdateProfile />} />
+           
             {/*Admin*/}
             <Route path="/admin/dashboard" element={<AdminDashboard />} />
             <Route path="/admin/users" element={<AdminUsers />} />
