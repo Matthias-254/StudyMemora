@@ -21,6 +21,8 @@ import UpdateProfile from "./pages/user/UpdateProfile.jsx";
 import AdminDashboard from "./pages/admin/AdminDashboard.jsx";
 import AdminUsers from "./pages/admin/Users.jsx";
 import AdminProfile from "./pages/admin/AdminProfile.jsx";
+import Reports from "./pages/admin/Reports.jsx";
+
 
 
 
@@ -51,6 +53,7 @@ export default function App() {
             <Route path="/admin/dashboard" element={<AdminDashboard />} />
             <Route path="/admin/users" element={<AdminUsers />} />
             <Route path="/admin/profile" element={<AdminProfile />} />
+            <Route path="/admin/reports" element={<Reports />} />
             
           </Routes>
         </main>
