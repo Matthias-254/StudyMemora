@@ -39,6 +39,8 @@ router.get("/admin/reports/:id", async (req, res) => {
     const [rows] = await db.query(`
       SELECT
         r.id,
+        r.set_id,
+        r.reporter_id,
         f.title AS set_title,
         r.message AS reason,
         u.name AS reported_by,
