@@ -5,34 +5,63 @@ import "../../styles/pages/admin/ReportsDetail.css";
 
 export default function ReportsDetail() {
   const navigate = useNavigate();
-
-
   const { id } = useParams();
 
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [warningText, setWarningText] = useState("");
 
-  
   useEffect(() => {
+    setLoading(true);
     fetch(`http://localhost:3000/api/admin/reports/${id}`)
       .then(async (res) => {
-        if (!res.ok) throw new Error("Melding niet gevonden");
+        if (!res.ok) throw new Error(await res.text());
         return res.json();
       })
-      .then((data) => setReport(data))
-      .catch((err) => setError(err.message))
+      .then(setReport)
+      .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
   }, [id]);
+
+  const closeReport = async () => {
+    await fetch(`http://localhost:3000/api/admin/reports/${id}/close`, {
+      method: "PATCH",
+    });
+    navigate("/admin/reports");
+  };
+
+  const hideSet = async () => {
+    await fetch(`http://localhost:3000/api/admin/reports/${id}/hide-set`, {
+      method: "PATCH",
+    });
+    navigate("/admin/reports");
+  };
+
+  const deleteSet = async () => {
+    await fetch(`http://localhost:3000/api/admin/reports/${id}/delete-set`, {
+      method: "PATCH",
+    });
+    navigate("/admin/reports");
+  };
+
+  const sendWarning = async () => {
+    await fetch(`http://localhost:3000/api/admin/reports/${id}/warn`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: warningText }),
+    });
+    setWarningText("");
+    alert("Waarschuwing verstuurd!");
+  };
 
   return (
     <div className="admin-layout">
       <AdminSideNav />
 
       <main className="admin-content report-detail">
-        {/* 🔧 3.5 Loading & error tonen */}
-        {loading && <p>Laden...</p>}
-        {error && <p>Fout: {error}</p>}
+        {loading && <div className="no-reports">Laden...</div>}
+        {error && <div className="no-reports">Fout: {error}</div>}
 
         {report && (
           <>
@@ -92,15 +121,23 @@ export default function ReportsDetail() {
             <section className="actions">
               <div className="card action-card">
                 <h3>✕ Melding niet terecht</h3>
-                <button className="btn neutral">Melding sluiten</button>
+                <button className="btn neutral" onClick={closeReport}>
+                  Melding sluiten
+                </button>
               </div>
 
               <div className="card action-card danger">
                 <h3>✓ Melding terecht</h3>
 
-                <button className="btn warning">⚠ Waarschuwing sturen</button>
-                <button className="btn hide">🙈 Set verbergen</button>
-                <button className="btn delete">🗑 Set verwijderen</button>
+                <button className="btn warning" onClick={sendWarning}>
+                  ⚠ Waarschuwing sturen
+                </button>
+                <button className="btn hide" onClick={hideSet}>
+                  🙈 Set verbergen
+                </button>
+                <button className="btn delete" onClick={deleteSet}>
+                  🗑 Set verwijderen
+                </button>
 
                 <div className="warning-box">
                   <h4>Gebruiker waarschuwen</h4>
@@ -109,11 +146,17 @@ export default function ReportsDetail() {
                     Geef een duidelijke reden.
                   </p>
 
-                  <textarea placeholder="Reden voor waarschuwing..." />
+                  <textarea
+                    placeholder="Reden voor waarschuwing..."
+                    value={warningText}
+                    onChange={(e) => setWarningText(e.target.value)}
+                  />
 
                   <div className="warning-actions">
                     <button className="btn neutral">Annuleren</button>
-                    <button className="btn send">Versturen</button>
+                    <button className="btn send" onClick={sendWarning}>
+                      Versturen
+                    </button>
                   </div>
                 </div>
               </div>
