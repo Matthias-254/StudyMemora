@@ -31,20 +31,38 @@ export default function AdminReports() {
 
           <div className="reports-list">
             {reports.map(report => (
-              <div key={report.id} className="report-row">
+              <div
+                key={report.id}
+                className="report-row"
+                onClick={() => navigate(`/admin/reports/${report.id}`)}
+              >
                 <div className="report-info">
                   <h3>{report.set_title}</h3>
+
                   <p className="report-reason">
                     <strong>Reden:</strong> {report.reason}
                   </p>
+
                   <p className="report-meta">
                     Gerapporteerd door {report.reported_by}
                   </p>
                 </div>
 
-                <span className="report-date">
-                  {new Date(report.created_at).toLocaleDateString()}
-                </span>
+                <div className="report-actions">
+                  <span className="report-date">
+                    {new Date(report.created_at).toLocaleDateString()}
+                  </span>
+
+                  <button
+                    className="report-open"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      navigate(`/admin/reports/${report.id}`);
+                    }}
+                  >
+                    👁 Openen
+                  </button>
+                </div>
               </div>
             ))}
 
