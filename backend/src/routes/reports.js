@@ -1,13 +1,10 @@
-import express from "express";
-import db from "../config/db.js";
-
-const router = express.Router();
-
 /**
- * GET /api/admin/reports
- * Returns: id, set_title, reason, reported_by, status, created_at
+ * GET /api/admin/reports/:id
+ * Returns details of 1 report
  */
-router.get("/admin/reports", async (req, res) => {
+router.get("/admin/reports/:id", async (req, res) => {
+  const { id } = req.params;
+
   try {
     const [rows] = await db.query(`
       SELECT
@@ -20,15 +17,16 @@ router.get("/admin/reports", async (req, res) => {
       FROM reports r
       JOIN flashcard_sets f ON r.set_id = f.id
       JOIN users u ON r.reporter_id = u.id
-      ORDER BY r.created_at DESC
-    `);
+      WHERE r.id = ?
+    `, [id]);
 
-    res.json(rows);
+    if (rows.length === 0) {
+      return res.status(404).json({ error: "Melding niet gevonden" });
+    }
+
+    res.json(rows[0]); 
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: "Failed to fetch reports" });
+    res.status(500).json({ error: "Failed to fetch report detail" });
   }
 });
-
-
-export default router;
