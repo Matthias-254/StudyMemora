@@ -1,4 +1,5 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
 import AdminSideNav from "../../components/AdminSideNav";
 import "../../styles/pages/admin/ReportsDetail.css";
 
