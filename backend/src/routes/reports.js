@@ -14,7 +14,7 @@ router.get("/admin/reports", async (req, res) => {
         r.id,
         f.title AS set_title,
         r.message AS reason,
-        u.username AS reported_by,
+        u.name AS reported_by,
         r.status,
         r.created_at
       FROM reports r
@@ -25,9 +25,10 @@ router.get("/admin/reports", async (req, res) => {
 
     res.json(rows);
   } catch (err) {
-    console.error("GET /api/admin/reports error:", err);
+    console.error(err);
     res.status(500).json({ error: "Failed to fetch reports" });
   }
 });
+
 
 export default router;
