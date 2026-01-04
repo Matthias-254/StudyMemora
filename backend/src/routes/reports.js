@@ -88,4 +88,30 @@ router.patch("/admin/reports/:id/close", async (req, res) => {
   }
 });
 
+/**
+ * PATCH /api/admin/reports/:id/hide-set
+ */
+router.patch("/admin/reports/:id/hide-set", async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    // 1) haal set_id op uit report
+    const [rows] = await db.query(`SELECT set_id FROM reports WHERE id = ?`, [id]);
+    if (rows.length === 0) return res.status(404).json({ error: "Melding niet gevonden" });
+
+    const setId = rows[0].set_id;
+
+    // 2) hide set
+    await db.query(`UPDATE flashcard_sets SET is_hidden = 1 WHERE id = ?`, [setId]);
+
+    // 3) mark report as resolved
+    await db.query(`UPDATE reports SET status = 'resolved', handled_at = NOW() WHERE id = ?`, [id]);
+
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to hide set" });
+  }
+});
+
 export default router;
