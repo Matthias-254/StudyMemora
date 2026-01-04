@@ -43,19 +43,21 @@ export default function ReportsDetail() {
           <div className="info-grid">
             <div>
               <label>Gerapporteerde set</label>
-              <span>Organische chemie</span>
+              <span>{report?.set_title}</span>
             </div>
             <div>
               <label>Gerapporteerd door</label>
-              <span>Jan Kevin</span>
+              <span>{report?.reported_by}</span>
             </div>
             <div>
               <label>Reden</label>
-              <span>Bevat onjuiste informatie</span>
+              <span>{report?.reason}</span>
             </div>
             <div>
               <label>Datum</label>
-              <span>03-18-2025</span>
+             <span>
+  {new Date(report?.created_at).toLocaleDateString()}
+</span>
             </div>
           </div>
         </section>
