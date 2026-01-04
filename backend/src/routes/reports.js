@@ -82,7 +82,7 @@ router.patch("/admin/reports/:id/close", async (req, res) => {
   }
 });
 
-/* PATCH /api/admin/reports/:id/hide-set*/
+/*PATCH /api/admin/reports/:id/hide-set*/
 router.patch("/admin/reports/:id/hide-set", async (req, res) => {
   const { id } = req.params;
 
@@ -102,7 +102,7 @@ router.patch("/admin/reports/:id/hide-set", async (req, res) => {
   }
 });
 
-/* PATCH /api/admin/reports/:id/delete-set*/
+/*PATCH /api/admin/reports/:id/delete-set*/
 router.patch("/admin/reports/:id/delete-set", async (req, res) => {
   const { id } = req.params;
 
@@ -119,6 +119,35 @@ router.patch("/admin/reports/:id/delete-set", async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Failed to delete set" });
+  }
+});
+
+/*POST /api/admin/reports/:id/warn*/
+router.post("/admin/reports/:id/warn", async (req, res) => {
+  const { id } = req.params;
+  const { message } = req.body;
+
+  if (!message || !message.trim()) {
+    return res.status(400).json({ error: "Message is required" });
+  }
+
+  try {
+    const [rows] = await db.query(`SELECT reporter_id FROM reports WHERE id = ?`, [id]);
+    if (rows.length === 0) return res.status(404).json({ error: "Melding niet gevonden" });
+
+    const userId = rows[0].reporter_id;
+
+    await db.query(
+      `INSERT INTO warnings (report_id, user_id, message) VALUES (?, ?, ?)`,
+      [id, userId, message]
+    );
+
+    await db.query(`UPDATE reports SET status = 'in_review' WHERE id = ?`, [id]);
+
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to send warning" });
   }
 });
 
