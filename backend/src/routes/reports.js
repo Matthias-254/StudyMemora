@@ -3,9 +3,7 @@ import db from "../config/db.js";
 
 const router = express.Router();
 
-/**
- * GET /api/admin/reports
- */
+/*GET /api/admin/reports*/
 router.get("/admin/reports", async (req, res) => {
   try {
     const [rows] = await db.query(`
@@ -29,9 +27,7 @@ router.get("/admin/reports", async (req, res) => {
   }
 });
 
-/**
- * GET /api/admin/reports/:id
- */
+/*GET /api/admin/reports/:id*/
 router.get("/admin/reports/:id", async (req, res) => {
   const { id } = req.params;
 
@@ -63,9 +59,7 @@ router.get("/admin/reports/:id", async (req, res) => {
   }
 });
 
-/**
- * PATCH /api/admin/reports/:id/close
- */
+/*PATCH /api/admin/reports/:id/close*/
 router.patch("/admin/reports/:id/close", async (req, res) => {
   const { id } = req.params;
 
@@ -88,29 +82,43 @@ router.patch("/admin/reports/:id/close", async (req, res) => {
   }
 });
 
-/**
- * PATCH /api/admin/reports/:id/hide-set
- */
+/* PATCH /api/admin/reports/:id/hide-set*/
 router.patch("/admin/reports/:id/hide-set", async (req, res) => {
   const { id } = req.params;
 
   try {
-    // 1) haal set_id op uit report
     const [rows] = await db.query(`SELECT set_id FROM reports WHERE id = ?`, [id]);
     if (rows.length === 0) return res.status(404).json({ error: "Melding niet gevonden" });
 
     const setId = rows[0].set_id;
 
-    // 2) hide set
     await db.query(`UPDATE flashcard_sets SET is_hidden = 1 WHERE id = ?`, [setId]);
-
-    // 3) mark report as resolved
     await db.query(`UPDATE reports SET status = 'resolved', handled_at = NOW() WHERE id = ?`, [id]);
 
     res.json({ ok: true });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Failed to hide set" });
+  }
+});
+
+/* PATCH /api/admin/reports/:id/delete-set*/
+router.patch("/admin/reports/:id/delete-set", async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const [rows] = await db.query(`SELECT set_id FROM reports WHERE id = ?`, [id]);
+    if (rows.length === 0) return res.status(404).json({ error: "Melding niet gevonden" });
+
+    const setId = rows[0].set_id;
+
+    await db.query(`UPDATE flashcard_sets SET is_deleted = 1 WHERE id = ?`, [setId]);
+    await db.query(`UPDATE reports SET status = 'resolved', handled_at = NOW() WHERE id = ?`, [id]);
+
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to delete set" });
   }
 });
 
