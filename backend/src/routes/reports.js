@@ -63,4 +63,29 @@ router.get("/admin/reports/:id", async (req, res) => {
   }
 });
 
+/**
+ * PATCH /api/admin/reports/:id/close
+ */
+router.patch("/admin/reports/:id/close", async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const [result] = await db.query(`
+      UPDATE reports
+      SET status = 'dismissed',
+          handled_at = NOW()
+      WHERE id = ?
+    `, [id]);
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: "Melding niet gevonden" });
+    }
+
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to close report" });
+  }
+});
+
 export default router;
