@@ -6,21 +6,21 @@
 
 .admin-content {
   flex: 1;
-  width: 100%;
+  min-width: 0;
   padding: 40px 48px;
   background: #f7f9fc;
-  color: #111827;
 }
 
 .reports-header h1 {
   font-size: 28px;
   font-weight: 700;
+  color: #111827;
 }
 
 .reports-header p {
   margin-top: 6px;
   font-size: 15px;
-  color: #6b7280;
+  color: #374151;
 }
 
 .reports-card {
