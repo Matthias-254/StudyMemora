@@ -13,6 +13,18 @@ export default function ReportsDetail() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // 🔧 3.3 Data ophalen van backend
+  useEffect(() => {
+    fetch(`http://localhost:3000/api/admin/reports/${id}`)
+      .then(async (res) => {
+        if (!res.ok) throw new Error("Melding niet gevonden");
+        return res.json();
+      })
+      .then((data) => setReport(data))
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, [id]);
+
   return (
     <div className="admin-layout">
       <AdminSideNav />
