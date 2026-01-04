@@ -17,6 +17,7 @@ router.get("/admin/reports", async (req, res) => {
       FROM reports r
       JOIN flashcard_sets f ON r.set_id = f.id
       JOIN users u ON r.reporter_id = u.id
+      WHERE r.status = 'open'
       ORDER BY r.created_at DESC
     `);
 
