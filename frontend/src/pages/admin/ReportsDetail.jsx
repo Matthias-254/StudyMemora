@@ -6,6 +6,13 @@ import "../../styles/pages/admin/ReportsDetail.css";
 export default function ReportsDetail() {
   const navigate = useNavigate();
 
+  // 🔧 3.2 States + id toevoegen
+  const { id } = useParams();
+
+  const [report, setReport] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
   return (
     <div className="admin-layout">
       <AdminSideNav />
