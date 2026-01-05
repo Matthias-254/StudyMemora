@@ -1,7 +1,7 @@
 // routes/flashcardSets.js
 import express from 'express';
 import db from '../config/db.js';
-import auth from '../middleware/auth.js';
+import auth, { optionalAuth } from '../middleware/auth.js';
 
 console.log('✅ flashcardSets router geladen');
 
@@ -192,8 +192,9 @@ router.get('/schools', auth, async (req, res) => {
 });
 
 // GET /api/flashcard-sets/:setId
-router.get('/:setId', auth, async (req, res) => {
-  const userId = req.user.id;
+// Gebruikt optionalAuth zodat publieke sets ook door niet-ingelogde users bekeken kunnen worden
+router.get('/:setId', optionalAuth, async (req, res) => {
+  const userId = req.user?.id || null;
   const setId = Number(req.params.setId);
 
   if (!setId) {
@@ -227,8 +228,9 @@ router.get('/:setId', auth, async (req, res) => {
 
     const set = setRows[0];
 
-    // Alleen eigenaar of publieke set
-    if (set.owner_id !== userId && !set.is_public) {
+    // Publieke sets zijn voor iedereen toegankelijk
+    // Private sets alleen voor de eigenaar
+    if (!set.is_public && set.owner_id !== userId) {
       return res.status(403).json({ message: 'Geen toegang tot deze set.' });
     }
 

@@ -26,6 +26,35 @@ export default function auth(req, res, next) {
     }
 }
 
+// Middleware voor optionele authenticatie (voor publieke routes)
+export function optionalAuth(req, res, next) {
+    const authHeader = req.headers.authorization;
+
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        // Geen token = niet ingelogd, maar wel doorgaan
+        req.user = null;
+        return next();
+    }
+
+    const token = authHeader.split(' ')[1];
+
+    try {
+        const decoded = jwt.verify(
+            token,
+            process.env.JWT_SECRET || 'fallback_secret_change_me'
+        );
+        req.user = {
+            id: decoded.userId,
+            email: decoded.email,
+            role: decoded.role
+        };
+    } catch (error) {
+        // Ongeldige token = niet ingelogd, maar wel doorgaan
+        req.user = null;
+    }
+    next();
+}
+
 // Middleware voor admin-only routes
 export function adminOnly(req, res, next) {
     if (req.user?.role !== 'admin') {
