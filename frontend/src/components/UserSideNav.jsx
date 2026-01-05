@@ -1,8 +1,7 @@
 import "../styles/components/UserSidenav.css";
 import { useNavigate } from "react-router-dom";
 
-export default function UserSidenav() {
-
+export default function UserSidenav({ active = "dashboard" }) {
   const navigate = useNavigate();
 
   return (
@@ -13,11 +12,11 @@ export default function UserSidenav() {
         </div>
 
         <nav className="user-sidenav-menu">
-          <a href="/user/dashboard" className="active">Dashboard</a>
-          <a href="/user/my-sets">Mijn Sets</a>
-          <a href="/community">Community</a>
-          <a href="/saved-searches">Opgeslagen zoekopdrachten</a>
-          <a href="/profile">Profiel</a>
+          <a href="/user/dashboard" className={active === "dashboard" ? "active" : ""}>Dashboard</a>
+          <a href="/user/my-sets" className={active === "my-sets" ? "active" : ""}>Mijn Sets</a>
+          <a href="/community" className={active === "community" ? "active" : ""}>Community</a>
+          <a href="/saved-searches" className={active === "saved-searches" ? "active" : ""}>Opgeslagen zoekopdrachten</a>
+          <a href="/profile" className={active === "profile" ? "active" : ""}>Profiel</a>
         </nav>
       </div>
 
