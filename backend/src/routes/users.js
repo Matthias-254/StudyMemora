@@ -130,33 +130,71 @@ router.get("/profile-options", auth, async (req, res) => {
  * Update profiel na wachtwoord verificatie
  */
 router.put("/me", auth, async (req, res) => {
-  const { name, email, school_id, study_program, password } = req.body;
+  const { name, email, school, study_program, password } = req.body;
 
   if (!password) {
     return res.status(400).json({ message: "Wachtwoord is verplicht" });
   }
 
-  const [rows] = await db.query(
+  /* =========================
+     🔐 Wachtwoord controleren
+     ========================= */
+  const [userRows] = await db.query(
     "SELECT password_hash FROM users WHERE id = ?",
     [req.user.id]
   );
 
-  const valid = await bcrypt.compare(password, rows[0].password_hash);
+  const valid = await bcrypt.compare(password, userRows[0].password_hash);
   if (!valid) {
     return res.status(403).json({ message: "Wachtwoord incorrect" });
   }
 
+  /* =========================
+     🏫 School ophalen of aanmaken
+     ========================= */
+  let schoolId = null;
+
+  if (school && school.trim() !== "") {
+    // 1. Zoek school
+    const [rows] = await db.query(
+      "SELECT id FROM schools WHERE name = ?",
+      [school.trim()]
+    );
+
+    if (rows.length > 0) {
+      // ✔️ School bestaat
+      schoolId = rows[0].id;
+    } else {
+      // ➕ School bestaat niet → toevoegen
+      const [result] = await db.query(
+        "INSERT INTO schools (name) VALUES (?)",
+        [school.trim()]
+      );
+      schoolId = result.insertId;
+    }
+  }
+
+  /* =========================
+     💾 Profiel updaten
+     ========================= */
   await db.query(
     `
     UPDATE users 
     SET name = ?, email = ?, school_id = ?, study_program = ?
     WHERE id = ?
     `,
-    [name, email, school_id || null, study_program || null, req.user.id]
+    [
+      name,
+      email,
+      schoolId,
+      study_program || null,
+      req.user.id
+    ]
   );
 
-  res.json({ message: "Profiel bijgewerkt" });
+  res.json({ message: "Profiel succesvol bijgewerkt" });
 });
+
 
 
 /**

@@ -22,9 +22,7 @@ export default function UpdateProfile() {
 
   const [error, setError] = useState("");
 
-  /* =========================
-     👤 User ophalen
-     ========================= */
+  /* User ophalen */
   useEffect(() => {
     const token = localStorage.getItem("token");
 
@@ -38,14 +36,13 @@ export default function UpdateProfile() {
           ...f,
           name: data.name,
           email: data.email,
+          school: data.school_name || "",
           study_program: data.study_program || "",
         }));
       });
   }, []);
 
-  /* =========================
-     📋 Autocomplete data
-     ========================= */
+  /* Autocomplete data */
   useEffect(() => {
     const token = localStorage.getItem("token");
 
@@ -59,9 +56,7 @@ export default function UpdateProfile() {
       });
   }, []);
 
-  /* =========================
-     💾 Opslaan
-     ========================= */
+  /* Opslaan */
   const submit = async () => {
     if (!form.password) {
       setError("Wachtwoord is verplicht");
@@ -90,9 +85,7 @@ export default function UpdateProfile() {
 
   if (!user) return <p>Laden...</p>;
 
-  /* =========================
-     🔍 Suggestie filters
-     ========================= */
+  /* Suggestie filters */
   const filteredSchools = schools.filter(s =>
     s.toLowerCase().includes(form.school.toLowerCase())
   );
