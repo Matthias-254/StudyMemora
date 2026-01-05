@@ -17,6 +17,7 @@ ON DUPLICATE KEY UPDATE name = VALUES(name);
 -- =============================================
 INSERT INTO users (name, email, password_hash, role, school_id, study_program) VALUES
     ('Admin User', 'admin@studymemora.be', '$2b$10$th4sPE5G28RIP5kyWKGkE.G5UiHSG.T7YACLy8TKj8ChMqhBs68JS', 'admin', 1, NULL),
+    ('Test Student', 'student@studymemora.be', '$2b$10$th4sPE5G28RIP5kyWKGkE.G5UiHSG.T7YACLy8TKj8ChMqhBs68JS', 'student', 1, 'Toegepaste Informatica'),
     ('Jan Peeters', 'jan@ehb.be', '$2b$10$th4sPE5G28RIP5kyWKGkE.G5UiHSG.T7YACLy8TKj8ChMqhBs68JS', 'student', 1, 'Toegepaste Informatica'),
     ('Lisa Van den Berg', 'lisa@kuleuven.be', '$2b$10$th4sPE5G28RIP5kyWKGkE.G5UiHSG.T7YACLy8TKj8ChMqhBs68JS', 'student', 2, 'Informatica'),
     ('Mohammed El Amrani', 'mohammed@ugent.be', '$2b$10$th4sPE5G28RIP5kyWKGkE.G5UiHSG.T7YACLy8TKj8ChMqhBs68JS', 'student', 3, 'Rechten'),
