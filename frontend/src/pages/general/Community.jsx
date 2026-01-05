@@ -3,11 +3,25 @@ import { useNavigate } from "react-router-dom";
 import "../../styles/pages/general/Community.css";
 import Navbar from "../../components/Navbar.jsx";
 import Footer from "../../components/Footer.jsx";
+import UserSideNav from "../../components/UserSideNav.jsx";
 
 const API_URL = "http://localhost:3000/api/community/sets";
 
 export default function Community() {
   const navigate = useNavigate();
+
+  // Check of user ingelogd is
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    const userData = localStorage.getItem("user");
+    if (token && userData) {
+      setIsLoggedIn(true);
+      setUser(JSON.parse(userData));
+    }
+  }, []);
 
   // State
   const [sets, setSets] = useState([]);
@@ -53,9 +67,9 @@ export default function Community() {
     fetchSets();
   }
 
-  return (
-    <div className="community-page">
-      <Navbar />
+  // Shared content voor beide layouts
+  const communityContent = (
+    <>
       <h1>Ontdek Flashcards</h1>
       <p className="subtitle">
         Vind de perfecte flashcardsets van medestudenten en verbeter je leerervaring.
@@ -125,7 +139,26 @@ export default function Community() {
           ))}
         </div>
       )}
+    </>
+  );
 
+  // Ingelogde user layout (met sidebar)
+  if (isLoggedIn) {
+    return (
+      <div className="dashboard-layout">
+        <UserSideNav active="community" />
+        <main className="dashboard-main community-content">
+          {communityContent}
+        </main>
+      </div>
+    );
+  }
+
+  // Niet ingelogde layout (met navbar en footer)
+  return (
+    <div className="community-page">
+      <Navbar />
+      {communityContent}
       <Footer />
     </div>
   );
