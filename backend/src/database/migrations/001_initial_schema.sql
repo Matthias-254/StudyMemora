@@ -171,3 +171,16 @@ CREATE TABLE IF NOT EXISTS favorite_searches (
 
 CREATE INDEX idx_favorite_searches_user ON favorite_searches(user_id);
 
+-- =============================================
+-- Table: contact_messages
+-- =============================================
+CREATE TABLE IF NOT EXISTS contact_messages (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    subject VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    message TEXT NOT NULL,
+    status ENUM('new','read','archived') NOT NULL DEFAULT 'new',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+
