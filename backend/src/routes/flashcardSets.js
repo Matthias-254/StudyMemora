@@ -127,6 +127,7 @@ router.get('/my', auth, async (req, res) => {
                is_public, cards_count, created_at
         FROM flashcard_sets
         WHERE owner_id = ?
+        AND is_deleted = 0
         ORDER BY created_at DESC
         `,
         [userId]
@@ -215,6 +216,7 @@ router.get('/:setId', auth, async (req, res) => {
         cards_count
       FROM flashcard_sets
       WHERE id = ?
+      AND is_deleted = 0
       `,
       [setId]
     );
