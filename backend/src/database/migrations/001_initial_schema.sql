@@ -56,6 +56,7 @@ CREATE TABLE IF NOT EXISTS flashcard_sets (
     programme_name VARCHAR(255) NULL,
     course_name VARCHAR(255) NULL,
     is_public BOOLEAN NOT NULL DEFAULT TRUE,
+    is_deleted TINYINT(1) NOT NULL DEFAULT 0,
     like_count INT NOT NULL DEFAULT 0,
     cards_count INT NOT NULL DEFAULT 0,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
