@@ -5,24 +5,21 @@ import "../styles/components/Navbar.css";
 export default function Navbar() {
   const navigate = useNavigate();
 
-  // We lezen token uit localStorage
   const [isLoggedIn, setIsLoggedIn] = useState(() => {
     return Boolean(localStorage.getItem("token"));
   });
 
-  // Luister naar storage changes (werkt ook tussen tabs)
   useEffect(() => {
-    const onStorage = () => {
+    const updateAuth = () => {
       setIsLoggedIn(Boolean(localStorage.getItem("token")));
     };
-    window.addEventListener("storage", onStorage);
 
-    // Handig: ook custom event zodat het in dezelfde tab meteen werkt
-    window.addEventListener("auth-changed", onStorage);
+    window.addEventListener("storage", updateAuth);
+    window.addEventListener("auth-changed", updateAuth);
 
     return () => {
-      window.removeEventListener("storage", onStorage);
-      window.removeEventListener("auth-changed", onStorage);
+      window.removeEventListener("storage", updateAuth);
+      window.removeEventListener("auth-changed", updateAuth);
     };
   }, []);
 
@@ -48,7 +45,11 @@ export default function Navbar() {
           {!isLoggedIn ? (
             <>
               <li><Link to="/login">Inloggen</Link></li>
-              <li><Link to="/signup" className="start-btn">Gratis Starten</Link></li>
+              <li>
+                <Link to="/signup" className="start-btn">
+                  Gratis Starten
+                </Link>
+              </li>
             </>
           ) : (
             <>
@@ -57,14 +58,7 @@ export default function Navbar() {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="navbar-logout-btn"
-                  style={{
-                    background: "transparent",
-                    border: "none",
-                    cursor: "pointer",
-                    padding: 0,
-                    font: "inherit",
-                  }}
+                  className="navbar-logout"
                 >
                   Uitloggen
                 </button>
