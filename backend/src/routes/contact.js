@@ -1,20 +1,20 @@
 import express from "express";
-
 import db from "../config/db.js";
 
 const router = express.Router();
 
-// iemand verstuurt contactform deze route aangesproken //
+/*Deze route wordt gebruikt wanneer een gebruiker het contactformulier verstuurt*/
 router.post("/contact", async (req, res) => {
-  // We halen de waarden uit de request body
+  // Gegevens uit de body halen
   const { subject, email, message } = req.body;
 
+  // Simpele validatie: alle velden moeten ingevuld zijn
   if (!subject?.trim() || !email?.trim() || !message?.trim()) {
-    // 1 van velden weg = 400 (Bad Request)
     return res.status(400).json({ error: "Alle velden zijn verplicht." });
   }
 
   try {
+    // Bericht opslaan in de database
     await db.query(
       `
       INSERT INTO contact_messages (subject, email, message)
@@ -27,20 +27,17 @@ router.post("/contact", async (req, res) => {
       ]
     );
 
-    // success response terug als alles goe
+    // Alles is gelukt
     res.status(201).json({ ok: true });
   } catch (err) {
     console.error("POST /api/contact error:", err);
 
-    // 500 (Internal Server Error) naar de frontend
+    // Algemene foutmelding voor de frontend
     res.status(500).json({ error: "Contactformulier opslaan mislukt." });
   }
 });
 
-/**
- * GET /api/admin/contact
- * Returns all contact messages (new first)
- */
+/*Haalt contactberichten op voor de admin (eerst nieuws) */
 router.get("/admin/contact", async (req, res) => {
   try {
     const [rows] = await db.query(`
@@ -58,10 +55,7 @@ router.get("/admin/contact", async (req, res) => {
   }
 });
 
-/**
- * GET /api/admin/contact/:id
- * Returns 1 contact message
- */
+/*Haalt één specifiek contactbericht op*/
 router.get("/admin/contact/:id", async (req, res) => {
   const { id } = req.params;
 
@@ -79,7 +73,7 @@ router.get("/admin/contact/:id", async (req, res) => {
       return res.status(404).json({ error: "Contactbericht niet gevonden." });
     }
 
-    // markeer automatisch als read wanneer admin opent
+    // Zodra de admin het bericht opent, markeren we het als gelezen
     await db.query(
       `UPDATE contact_messages SET status = 'read' WHERE id = ? AND status = 'new'`,
       [id]
@@ -92,10 +86,7 @@ router.get("/admin/contact/:id", async (req, res) => {
   }
 });
 
-/**
- * PATCH /api/admin/contact/:id/unread
- * Mark contact message as unread
- */
+/*Admin - markeren als ongelezen */
 router.patch("/admin/contact/:id/unread", async (req, res) => {
   const { id } = req.params;
 
@@ -116,10 +107,8 @@ router.patch("/admin/contact/:id/unread", async (req, res) => {
   }
 });
 
-/**
- * DELETE /api/admin/contact/:id
- * Delete contact message
- */
+/*Admin – Verwijderen*/
+
 router.delete("/admin/contact/:id", async (req, res) => {
   const { id } = req.params;
 
@@ -139,7 +128,5 @@ router.delete("/admin/contact/:id", async (req, res) => {
     res.status(500).json({ error: "Kon contactbericht niet verwijderen." });
   }
 });
-
-
 
 export default router;
