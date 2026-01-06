@@ -71,13 +71,6 @@ export default function UserSideNav({ active, username }) {
 
       {/* Onderkant */}
       <div className="user-sidenav-bottom">
-        <div className="user-sidenav-user">
-          <div className="user-avatar-circle">
-            {username?.charAt(0).toUpperCase()}
-          </div>
-          <span>{username}</span>
-        </div>
-
         <a
           href="/logout"
           className="user-sidenav-logout"
