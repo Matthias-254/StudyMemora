@@ -1,11 +1,17 @@
-/* Contact detail page */
+
 .contact-detail {
   padding: 32px;
   max-width: 100%;
   background: #f7f9fc;
+  
+  min-height: 100vh;
+}
+.contact-center {
+  display: flex;
+  justify-content: center;
 }
 
-/* Terug knop */
+
 .contact-back {
   background: none;
   border: none;
@@ -13,63 +19,158 @@
   font-size: 14px;
   cursor: pointer;
   margin-bottom: 20px;
+  padding-left: 20px;
+  align-self: flex-start;
 }
 
-/* Kaart met bericht */
+
 .contact-card {
+  width: 100%;
   max-width: 900px;
-  margin-top: 24px;
   background: #ffffff;
   border-radius: 16px;
-  padding: 28px 32px;
+  padding: 40px;
   border: 1px solid #eef2f7;
   box-shadow: 0 12px 32px rgba(17, 24, 39, 0.06);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
-/* Header */
+
 .contact-header {
-  margin-bottom: 20px;
+  margin-bottom: 30px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  
 }
 
-/* Onderwerp */
+
+.contact-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b7280;
+  margin-top: 20px;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  width: 100%;
+  max-width: 800px;
+}
+
+
 .contact-title,
 .contact-subject {
   font-size: 24px;
   font-weight: 700;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   color: #111827;
+  width: 100%;
+  max-width: 800px;
+  text-align: left;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #f3f4f6;
 }
 
-/* Meta info (email, status, datum) */
+
 .contact-meta {
-  font-size: 14px;
-  color: #6b7280;
-  margin-bottom: 4px;
+  font-size: 15px;
+  color: #374151;
+  margin-bottom: 6px;
+  width: 100%;
+  max-width: 800px;
+  padding: 8px 0;
+  border-bottom: 1px solid #f9fafb;
 }
 
-/* Bericht zelf */
+.contact-message-wrapper {
+  margin-top: 30px;
+  width: 100%;
+  max-width: 800px;
+}
+
 .contact-message {
   background: #f9fafb;
   border: 1px solid #e5e7eb;
   border-radius: 12px;
-  padding: 16px;
-  white-space: pre-wrap;
-  margin-top: 18px;
-  margin-bottom: 24px;
+  padding: 24px;
+  min-height: 160px;
   font-size: 15px;
-  line-height: 1.6;
+  line-height: 1.7;
   color: #111827;
+  white-space: pre-wrap;
+  width: 100%;
 }
 
-/* Actieknoppen */
+
 .contact-actions {
   display: flex;
-  gap: 12px;
+  gap: 16px;
+  margin-top: 40px;
+  justify-content: center;
+  width: 100%;
+  max-width: 800px;
 }
 
-/* Loading / error */
+
 .contact-state {
   text-align: center;
   padding: 48px 0;
   color: #6b7280;
+  width: 100%;
+  max-width: 900px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+
+@media (max-width: 768px) {
+  .contact-detail {
+    padding: 16px;
+  }
+  
+  .contact-card {
+    padding: 24px;
+  }
+  
+  .contact-actions {
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .contact-title {
+    font-size: 20px;
+  }
+}
+
+
+.btn {
+  padding: 12px 24px;
+  border-radius: 8px;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn.neutral {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.btn.neutral:hover {
+  background: #d1d5db;
+}
+
+.btn.delete {
+  background: #ef4444;
+  color: white;
+}
+
+.btn.delete:hover {
+  background: #dc2626;
 }

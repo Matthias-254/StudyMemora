@@ -35,70 +35,74 @@ export default function ContactDetail() {
 
       <main className="admin-content contact-detail">
         <button
-          className="contact-back"
-          onClick={() => navigate("/admin/reports")}
+          className="back-link contact-back"
+          onClick={() => navigate("/admin/contact")}
         >
           ← Terug
         </button>
 
-        {loading && (
-          <div className="contact-state">Laden...</div>
-        )}
+        <div className="contact-center">
+          {loading && <div className="contact-state">Laden...</div>}
 
-        {error && (
-          <div className="contact-state">Fout: {error}</div>
-        )}
+          {error && <div className="contact-state">Fout: {error}</div>}
 
-        {data && (
-          <section className="card contact-card">
-            <header className="contact-header">
-              <div>
-                <h1 className="contact-subject">{data.subject}</h1>
-                <p className="contact-meta">{data.email}</p>
-                <p className="contact-meta">
-                  Status: <strong>{data.status}</strong>
-                </p>
-                <p className="contact-meta">
-                  {new Date(data.created_at).toLocaleString()}
-                </p>
+          {data && (
+            <div className="reports-card contact-card">
+              <div className="contact-header">
+                <div>
+                  <span className="contact-label">Titel</span>
+                  <h2 className="contact-title">{data.subject}</h2>
+
+                  <span className="contact-label">E-mailadres</span>
+                  <p className="contact-meta">{data.email}</p>
+
+                  <span className="contact-label">Status</span>
+                  <p className="contact-meta">{data.status}</p>
+
+                  <span className="contact-label">Ontvangen op</span>
+                  <p className="contact-meta">
+                    {new Date(data.created_at).toLocaleString()}
+                  </p>
+                </div>
               </div>
-            </header>
 
-            <div className="contact-message">
-              {data.message}
+              <div className="contact-message-wrapper">
+                <span className="contact-label">Inhoud</span>
+                <div className="contact-message">{data.message}</div>
+              </div>
+
+              <div className="contact-actions">
+                <button
+                  className="btn neutral"
+                  onClick={async () => {
+                    await fetch(
+                      `http://localhost:3000/api/admin/contact/${id}/unread`,
+                      { method: "PATCH" }
+                    );
+                    navigate("/admin/reports");
+                  }}
+                >
+                  Markeer als ongelezen
+                </button>
+
+                <button
+                  className="btn delete"
+                  onClick={async () => {
+                    if (!confirm("Zeker verwijderen?")) return;
+
+                    await fetch(
+                      `http://localhost:3000/api/admin/contact/${id}`,
+                      { method: "DELETE" }
+                    );
+                    navigate("/admin/reports");
+                  }}
+                >
+                  Verwijderen
+                </button>
+              </div>
             </div>
-
-            <div className="contact-actions">
-              <button
-                className="btn neutral"
-                onClick={async () => {
-                  await fetch(
-                    `http://localhost:3000/api/admin/contact/${id}/unread`,
-                    { method: "PATCH" }
-                  );
-                  navigate("/admin/reports");
-                }}
-              >
-                Markeer als ongelezen
-              </button>
-
-              <button
-                className="btn delete"
-                onClick={async () => {
-                  if (!confirm("Zeker verwijderen?")) return;
-
-                  await fetch(
-                    `http://localhost:3000/api/admin/contact/${id}`,
-                    { method: "DELETE" }
-                  );
-                  navigate("/admin/reports");
-                }}
-              >
-                Verwijderen
-              </button>
-            </div>
-          </section>
-        )}
+          )}
+        </div>
       </main>
     </div>
   );
