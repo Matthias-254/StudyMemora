@@ -116,4 +116,28 @@ router.patch("/admin/contact/:id/unread", async (req, res) => {
   }
 });
 
+/**
+ * DELETE /api/admin/contact/:id
+ * Delete contact message
+ */
+router.delete("/admin/contact/:id", async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const [result] = await db.query(
+      `DELETE FROM contact_messages WHERE id = ?`,
+      [id]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: "Contactbericht niet gevonden." });
+    }
+
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("DELETE contact error:", err);
+    res.status(500).json({ error: "Kon contactbericht niet verwijderen." });
+  }
+});
+
 export default router;
