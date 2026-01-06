@@ -26,6 +26,10 @@ export default function AdminReports() {
       .catch(console.error);
   }, []);
 
+  // ✅ STAP 1
+  const isReports = tab === "reports";
+  const items = isReports ? reports : contacts;
+
   return (
     <div className="admin-layout">
       <AdminSideNav />
@@ -63,92 +67,67 @@ export default function AdminReports() {
           </div>
 
           <div className="reports-list">
-            {/* REPORTS */}
-            {tab === "reports" &&
-              reports.map((report) => (
-                <div
-                  key={report.id}
-                  className="report-row"
-                  onClick={() =>
-                    navigate(`/admin/reports/${report.id}`)
-                  }
-                >
-                  <div className="report-info">
-                    <h3>{report.set_title}</h3>
+            {/* ✅ STAP 3 — ENIGE map-blok */}
+            {items.map((item) => (
+              <div
+                key={item.id}
+                className="report-row"
+                onClick={() =>
+                  navigate(
+                    isReports
+                      ? `/admin/reports/${item.id}`
+                      : `/admin/contact/${item.id}`
+                  )
+                }
+              >
+                <div className="report-info">
+                  <h3>{isReports ? item.set_title : item.subject}</h3>
 
-                    <p className="report-reason">
-                      <strong>Reden:</strong> {report.reason}
-                    </p>
-
-                    <p className="report-meta">
-                      Gerapporteerd door {report.reported_by}
-                    </p>
-                  </div>
-
-                  <div className="report-actions">
-                    <span className="report-date">
-                      {new Date(report.created_at).toLocaleDateString()}
-                    </span>
-
-                    <button
-                      className="report-open"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        navigate(`/admin/reports/${report.id}`);
-                      }}
-                    >
-                      👁 Openen
-                    </button>
-                  </div>
+                  {isReports ? (
+                    <>
+                      <p className="report-reason">
+                        <strong>Reden:</strong> {item.reason}
+                      </p>
+                      <p className="report-meta">
+                        Gerapporteerd door {item.reported_by}
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="report-meta">{item.email}</p>
+                      <p className="report-meta">Status: {item.status}</p>
+                    </>
+                  )}
                 </div>
-              ))}
 
-            {/* CONTACT */}
-            {tab === "contact" &&
-              contacts.map((c) => (
-                <div
-                  key={c.id}
-                  className="report-row"
-                  onClick={() =>
-                    navigate(`/admin/contact/${c.id}`)
-                  }
-                >
-                  <div className="report-info">
-                    <h3>{c.subject}</h3>
-                    <p className="report-meta">{c.email}</p>
-                    <p className="report-meta">
-                      Status: {c.status}
-                    </p>
-                  </div>
+                <div className="report-actions">
+                  <span className="report-date">
+                    {new Date(item.created_at).toLocaleDateString()}
+                  </span>
 
-                  <div className="report-actions">
-                    <span className="report-date">
-                      {new Date(c.created_at).toLocaleDateString()}
-                    </span>
-
-                    <button
-                      className="report-open"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        navigate(`/admin/contact/${c.id}`);
-                      }}
-                    >
-                      👁 Openen
-                    </button>
-                  </div>
+                  <button
+                    className="report-open"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      navigate(
+                        isReports
+                          ? `/admin/reports/${item.id}`
+                          : `/admin/contact/${item.id}`
+                      );
+                    }}
+                  >
+                    👁 Openen
+                  </button>
                 </div>
-              ))}
-
-            {/* EMPTY STATES */}
-            {tab === "reports" && reports.length === 0 && (
-              <div className="no-reports">
-                Geen meldingen gevonden
               </div>
-            )}
+            ))}
 
-            {tab === "contact" && contacts.length === 0 && (
+            {/* ✅ STAP 4 — Vereenvoudigde empty state */}
+            {items.length === 0 && (
               <div className="no-reports">
-                Geen contactberichten gevonden
+                {isReports
+                  ? "Geen meldingen gevonden"
+                  : "Geen contactberichten gevonden"}
               </div>
             )}
           </div>

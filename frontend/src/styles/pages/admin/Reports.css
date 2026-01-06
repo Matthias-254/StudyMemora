@@ -123,9 +123,7 @@
   font-size: 15px;
 }
 
-/* =========================
-   Tabs styling (Stap 6)
-   ========================= */
+
 
 .reports-tabs {
   display: flex;
@@ -138,12 +136,13 @@
   border-radius: 10px;
   border: 1px solid #e5e7eb;
   background: #ffffff;
+  color: #111827;       
   cursor: pointer;
   font-weight: 600;
 }
 
 .tab-btn.active {
-  background: #111827;
-  color: white;
+  background: #111827;  
+  color: #ffffff;       
   border-color: #111827;
 }
