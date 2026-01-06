@@ -9,6 +9,8 @@ import usersRouter from "./src/routes/users.js";
 import adminProfileRouter from "./src/routes/adminProfile.js";
 import reportsRoutes from "./src/routes/reports.js";
 import savedSearchesRouter from "./src/routes/savedSearches.js";
+import changePasswordRouter from "./src/routes/change-password.js";
+
 
 dotenv.config();
 
@@ -25,6 +27,8 @@ app.use("/api/users", usersRouter);
 app.use("/api/admin", adminProfileRouter);
 app.use("/api", reportsRoutes);
 app.use("/api/saved-searches", savedSearchesRouter);
+app.use("/api/change-password", changePasswordRouter);
+
 
 // TEST
 app.get("/ping", (req, res) => res.send("pong"));

@@ -11,7 +11,6 @@
   background: linear-gradient(180deg, #f7f5fb, #ede9f5);
   padding: 32px;
   font-family: "Inter", sans-serif;
-
   display: flex;
   flex-direction: column;
 }
@@ -25,18 +24,19 @@
 }
 
 .back-btn {
-  background: #e6def5;
+  background: #6b46c1;
   border: none;
   padding: 10px 18px;
   border-radius: 10px;
   font-weight: 600;
   cursor: pointer;
-  transition: 0.2s;
+  transition: transform 0.2s ease, background 0.2s ease;
 }
 
 .back-btn:hover {
-  background: #d6ccf0;
+  transform: scale(1.08);
 }
+
 
 .progress {
   font-weight: 500;

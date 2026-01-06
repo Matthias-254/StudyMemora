@@ -5,6 +5,10 @@
   padding-top: 10vh;
 }
 
+h1{
+  color: black;
+}
+
 .community-page h1 {
   text-align: center;
   font-size: 36px;
