@@ -6,6 +6,7 @@ import Footer from "../../components/Footer.jsx";
 import UserSideNav from "../../components/UserSideNav.jsx";
 
 const API_URL = "http://localhost:3000/api/community/sets";
+const SAVED_SEARCHES_URL = "http://localhost:3000/api/saved-searches";
 
 export default function Community() {
   const navigate = useNavigate();
@@ -34,6 +35,12 @@ export default function Community() {
   const [studyYear, setStudyYear] = useState("");
   const [programmeName, setProgrammeName] = useState("");
   const [courseName, setCourseName] = useState("");
+
+  // Save search states
+  const [showSaveModal, setShowSaveModal] = useState(false);
+  const [saveSearchName, setSaveSearchName] = useState("");
+  const [saveError, setSaveError] = useState("");
+  const [saveSuccess, setSaveSuccess] = useState("");
 
   // Fetch sets bij laden pagina
   useEffect(() => {
@@ -65,6 +72,56 @@ export default function Community() {
   function handleSearch(e) {
     e.preventDefault();
     fetchSets();
+  }
+
+  // Check of er filters actief zijn
+  function hasActiveFilters() {
+    return searchQuery.trim() || schoolId || studyYear || programmeName.trim() || courseName.trim();
+  }
+
+  // Zoekopdracht opslaan
+  async function handleSaveSearch(e) {
+    e.preventDefault();
+    setSaveError("");
+    setSaveSuccess("");
+
+    if (!saveSearchName.trim()) {
+      setSaveError("Geef je zoekopdracht een naam.");
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem("token");
+      const response = await fetch(SAVED_SEARCHES_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          name: saveSearchName.trim(),
+          school_id: schoolId || null,
+          study_year: studyYear || null,
+          programme_name: programmeName.trim() || null,
+          course_name: courseName.trim() || null,
+          title_query: searchQuery.trim() || null,
+        }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || "Kon niet opslaan");
+      }
+
+      setSaveSuccess("Zoekopdracht opgeslagen!");
+      setSaveSearchName("");
+      setTimeout(() => {
+        setShowSaveModal(false);
+        setSaveSuccess("");
+      }, 1500);
+    } catch (err) {
+      setSaveError(err.message);
+    }
   }
 
   // Shared content voor beide layouts
@@ -109,7 +166,45 @@ export default function Community() {
           onChange={(e) => setCourseName(e.target.value)}
         />
         <button type="submit" className="search-btn">Zoeken</button>
+        {isLoggedIn && hasActiveFilters() && (
+          <button
+            type="button"
+            className="save-search-btn"
+            onClick={() => setShowSaveModal(true)}
+            title="Zoekopdracht opslaan"
+          >
+            💾
+          </button>
+        )}
       </form>
+
+      {/* Save Search Modal */}
+      {showSaveModal && (
+        <div className="modal-overlay" onClick={() => setShowSaveModal(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <h2>Zoekopdracht opslaan</h2>
+            <form onSubmit={handleSaveSearch}>
+              <input
+                type="text"
+                placeholder="Naam voor deze zoekopdracht"
+                value={saveSearchName}
+                onChange={(e) => setSaveSearchName(e.target.value)}
+                autoFocus
+              />
+              {saveError && <p className="modal-error">{saveError}</p>}
+              {saveSuccess && <p className="modal-success">{saveSuccess}</p>}
+              <div className="modal-buttons">
+                <button type="button" onClick={() => setShowSaveModal(false)}>
+                  Annuleren
+                </button>
+                <button type="submit" className="primary">
+                  Opslaan
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {loading && <p className="community-loading">Laden...</p>}
       {error && <p className="community-error">{error}</p>}
