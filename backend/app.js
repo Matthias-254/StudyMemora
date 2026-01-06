@@ -7,7 +7,8 @@ import flashcardSetsRouter from "./src/routes/flashcardSets.js";
 import communityRouter from "./src/routes/community.js";
 import usersRouter from "./src/routes/users.js";
 import adminProfileRouter from "./src/routes/adminProfile.js";
-import reportsRoutes from "./src/routes/reports.js"; 
+import reportsRoutes from "./src/routes/reports.js";
+import savedSearchesRouter from "./src/routes/savedSearches.js";
 
 dotenv.config();
 
@@ -22,7 +23,8 @@ app.use("/api/flashcard-sets", flashcardSetsRouter);
 app.use("/api/community", communityRouter);
 app.use("/api/users", usersRouter);
 app.use("/api/admin", adminProfileRouter);
-app.use("/api", reportsRoutes); 
+app.use("/api", reportsRoutes);
+app.use("/api/saved-searches", savedSearchesRouter);
 
 // TEST
 app.get("/ping", (req, res) => res.send("pong"));
