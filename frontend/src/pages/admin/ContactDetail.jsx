@@ -50,40 +50,75 @@ export default function ContactDetail() {
         )}
 
         {data && (
-  <section className="card contact-card">
-    <header className="contact-header">
-      <div>
-        <h1 className="contact-subject">{data.subject}</h1>
-        <p className="contact-meta">{data.email}</p>
-        <p className="contact-meta">
-          Status: <strong>{data.status}</strong>
-        </p>
-        <p className="contact-meta">
-          {new Date(data.created_at).toLocaleString()}
-        </p>
-      </div>
-    </header>
+          <section className="card contact-card">
+            <header className="contact-header">
+              <div>
+                <h1 className="contact-subject">{data.subject}</h1>
+                <p className="contact-meta">{data.email}</p>
+                <p className="contact-meta">
+                  Status: <strong>{data.status}</strong>
+                </p>
+                <p className="contact-meta">
+                  {new Date(data.created_at).toLocaleString()}
+                </p>
+              </div>
+            </header>
 
-    <div className="contact-message">
-      {data.message}
-    </div>
+            <div className="contact-message">
+              {data.message}
+            </div>
 
-    <div className="contact-actions">
-      <button className="btn neutral">
-        Markeer als ongelezen
-      </button>
+            <div className="contact-actions">
+              <button
+                className="btn neutral"
+                onClick={async () => {
+                  await fetch(
+                    `http://localhost:3000/api/admin/contact/${id}/unread`,
+                    { method: "PATCH" }
+                  );
+                  navigate("/admin/reports");
+                }}
+              >
+                Markeer als ongelezen
+              </button>
 
-      <button className="btn warning">
-        Beantwoorden
-      </button>
+              <button
+                className="btn warning"
+                onClick={async () => {
+                  const reply = prompt("Antwoord:");
+                  if (!reply) return;
 
-      <button className="btn delete">
-        Verwijderen
-      </button>
-    </div>
-  </section>
-)}
+                  await fetch(
+                    `http://localhost:3000/api/admin/contact/${id}/reply`,
+                    {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ reply })
+                    }
+                  );
+                  alert("Antwoord verzonden (gelogd)");
+                }}
+              >
+                Beantwoorden
+              </button>
 
+              <button
+                className="btn delete"
+                onClick={async () => {
+                  if (!confirm("Zeker verwijderen?")) return;
+
+                  await fetch(
+                    `http://localhost:3000/api/admin/contact/${id}`,
+                    { method: "DELETE" }
+                  );
+                  navigate("/admin/reports");
+                }}
+              >
+                Verwijderen
+              </button>
+            </div>
+          </section>
+        )}
       </main>
     </div>
   );
