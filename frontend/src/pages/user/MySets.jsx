@@ -122,25 +122,36 @@ export default function MySets() {
                   {openMenuId === set.id && (
                     <div className="menu-dropdown">
                       <button
-                        onClick={() =>
-                          navigate(`/user/sets/${set.id}/edit`)
-                        }
+                        onClick={() => {
+                          setOpenMenuId(null);
+                          navigate(`/user/sets/${set.id}/edit`);
+                        }}
                       >
                         Bewerken
                       </button>
 
-                      <button onClick={() => toggleVisibility(set.id)}>
-                        {set.visibility === "community"
-                          ? "Privé maken"
-                          : "Delen"}
+
+                      <button
+                        onClick={async () => {
+                          setOpenMenuId(null);
+                          await toggleVisibility(set.id);
+                        }}
+                      >
+                        {set.visibility === "community" ? "Privé maken" : "Delen"}
                       </button>
+
 
                       <button
                         className="danger"
-                        onClick={() => deleteSet(set.id)}
+                        onClick={async () => {
+                          setOpenMenuId(null);
+                          await deleteSet(set.id);
+                        }}
                       >
                         Verwijderen
                       </button>
+
+
                     </div>
                   )}
                 </div>
