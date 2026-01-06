@@ -27,6 +27,10 @@ body {
 /* Pagina container */
 .flashcard-page {
   min-height: 100vh;
+  width: 100vw;
+  background: linear-gradient(180deg, #f7f5fb, #ede9f5);
+  padding: 32px;
+  font-family: "Inter", sans-serif;
   display: flex;
   flex-direction: column;
   padding: 24px;
@@ -45,23 +49,20 @@ body {
 }
 
 .back-btn {
-  padding: 10px 20px;
-  background: var(--primary-light);
-  color: var(--primary);
+  background: #6b46c1;
   border: none;
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: transform 0.2s ease, background 0.2s ease;
 }
 
 .back-btn:hover {
-  background: #ddd6fe;
+  transform: scale(1.08);
 }
 
-.progress-indicator {
-  font-size: 14px;
-  color: var(--text-light);
+
+.progress {
   font-weight: 500;
 }
 

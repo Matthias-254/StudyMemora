@@ -21,7 +21,7 @@ export default function UserSideNav({ active, username }) {
       <div className="user-sidenav-top">
         <div
           className="user-sidenav-logo"
-          onClick={() => navigate("/user/dashboard")}
+          onClick={() => navigate("/")}
         >
           StudyMemora
         </div>
@@ -84,7 +84,7 @@ export default function UserSideNav({ active, username }) {
           onClick={handleLogout}
         >
           <span className="logout-icon">→</span>
-          <span>Uitloggen</span>
+          <span className="logout-icon">Uitloggen</span>
         </a>
       </div>
     </aside>

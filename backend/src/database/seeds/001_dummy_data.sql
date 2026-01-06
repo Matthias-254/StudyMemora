@@ -155,3 +155,34 @@ SET cards_count = (
 SELECT '✅ Dummy data succesvol geladen!' AS status;
 SELECT CONCAT('📚 ', COUNT(*), ' flashcard sets aangemaakt') AS info FROM flashcard_sets;
 SELECT CONCAT('🎴 ', COUNT(*), ' flashcards aangemaakt') AS info FROM flashcards;
+
+-- =============================================
+-- Dummy data: contact_messages
+-- =============================================
+INSERT INTO contact_messages (subject, email, message, status)
+VALUES
+    (
+        'Probleem met inloggen',
+        'student1@ehb.be',
+        'Ik kan niet meer inloggen met mijn account sinds gisteren. Kunnen jullie dit nakijken?',
+        'new'
+    ),
+    (
+        'Vraag over flashcards',
+        'lisa@kuleuven.be',
+        'Is het mogelijk om flashcards te delen met vrienden die geen account hebben?',
+        'read'
+    ),
+    (
+        'Bug gevonden',
+        'jan@ehb.be',
+        'Bij het liken van een flashcard set loopt de pagina soms vast.',
+        'new'
+    ),
+    (
+        'Account verwijderen',
+        'thomas@uantwerpen.be',
+        'Ik zou graag mijn account laten verwijderen. Wat is de procedure?',
+        'archived'
+    );
+
