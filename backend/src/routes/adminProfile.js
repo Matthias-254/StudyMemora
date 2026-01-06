@@ -4,15 +4,15 @@ import auth from "../middleware/auth.js";
 
 const router = express.Router();
 
-/**
- * GET /api/admin/dashboard
- */
+// admin dashboard
 router.get("/dashboard", auth, async (req, res) => {
   try {
+    // totaal aantal gebruikers
     const [[{ totalUsers }]] = await db.query(
       "SELECT COUNT(*) AS totalUsers FROM users"
     );
 
+    // aantal admins
     const [[{ adminCount }]] = await db.query(
       "SELECT COUNT(*) AS adminCount FROM users WHERE role = 'admin'"
     );
@@ -29,13 +29,13 @@ router.get("/dashboard", auth, async (req, res) => {
   }
 });
 
-/**
- * GET /api/admin/profile
- */
+// admin profiel
 router.get("/profile", auth, async (req, res) => {
   try {
+    // id van ingelogde gebruiker
     const userId = req.user.id;
 
+    // profielgegevens ophalen
     const [rows] = await db.query(
       "SELECT id, name, email, role FROM users WHERE id = ?",
       [userId]

@@ -3,16 +3,19 @@ import AdminSideNav from "../../components/AdminSideNav";
 import "../../styles/pages/admin/AdminProfile.css";
 
 export default function AdminProfile() {
+  // profielgegevens
   const [admin, setAdmin] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  // wachtwoord wijzigen
   const [showPasswordForm, setShowPasswordForm] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [message, setMessage] = useState(null);
 
+  // profiel ophalen
   useEffect(() => {
     const fetchProfile = async () => {
       try {
@@ -42,6 +45,7 @@ export default function AdminProfile() {
     fetchProfile();
   }, []);
 
+  // wachtwoord wijzigen
   const changePassword = async () => {
     setMessage(null);
 
@@ -53,21 +57,18 @@ export default function AdminProfile() {
     try {
       const token = localStorage.getItem("token");
 
-      const res = await fetch(
-        "http://localhost:3000/api/change-password",
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            currentPassword,
-            newPassword,
-            confirmPassword,
-          }),
-        }
-      );
+      const res = await fetch("http://localhost:3000/api/change-password", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          currentPassword,
+          newPassword,
+          confirmPassword,
+        }),
+      });
 
       const data = await res.json();
 
@@ -89,22 +90,27 @@ export default function AdminProfile() {
 
   return (
     <div className="dashboard-layout">
+      {/* zijmenu */}
       <AdminSideNav />
 
       <main className="dashboard-main">
+        {/* titel */}
         <header className="profile-header">
           <h1>Mijn profiel</h1>
           <p className="profile-subtitle">Beheer je persoonlijke gegevens</p>
         </header>
 
+        {/* meldingen */}
         {loading && <p>Profiel laden...</p>}
         {error && <p className="error">{error}</p>}
         {message && <p className="info-message">{message}</p>}
 
+        {/* profiel */}
         {admin && (
           <section className="profile-wrapper">
             <div className="profile-card">
 
+              {/* bovenkant */}
               <div className="profile-top">
                 <div className="profile-avatar" />
                 <div>
@@ -113,6 +119,7 @@ export default function AdminProfile() {
                 </div>
               </div>
 
+              {/* gegevens */}
               <div className="profile-info">
                 <div className="profile-row">
                   <span>Naam</span>
@@ -128,6 +135,7 @@ export default function AdminProfile() {
                 </div>
               </div>
 
+              {/* wachtwoord formulier */}
               {showPasswordForm && (
                 <div className="password-form">
                   <input
@@ -152,6 +160,7 @@ export default function AdminProfile() {
                 </div>
               )}
 
+              {/* acties */}
               <div className="profile-actions">
                 <button onClick={() => setShowPasswordForm(!showPasswordForm)}>
                   Wachtwoord wijzigen
@@ -160,6 +169,7 @@ export default function AdminProfile() {
                 <button
                   className="danger"
                   onClick={() => {
+                    // uitloggen
                     localStorage.clear();
                     window.location.href = "/login";
                   }}
