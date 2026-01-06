@@ -1,0 +1,153 @@
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import UserSideNav from "../../components/UserSideNav.jsx";
+import "../../styles/pages/user/SavedSearches.css";
+
+const API_URL = "http://localhost:3000/api/saved-searches";
+
+export default function SavedSearches() {
+  const navigate = useNavigate();
+  const [searches, setSearches] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const user = JSON.parse(localStorage.getItem("user") || "{}");
+
+  useEffect(() => {
+    fetchSavedSearches();
+  }, []);
+
+  async function fetchSavedSearches() {
+    try {
+      const token = localStorage.getItem("token");
+      const response = await fetch(API_URL, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error("Kon opgeslagen zoekopdrachten niet ophalen");
+      }
+
+      const data = await response.json();
+      setSearches(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleDelete(id) {
+    if (!confirm("Weet je zeker dat je deze zoekopdracht wilt verwijderen?")) {
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem("token");
+      const response = await fetch(`${API_URL}/${id}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error("Kon niet verwijderen");
+      }
+
+      setSearches(searches.filter((s) => s.id !== id));
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  function handleApply(search) {
+    // Navigeer naar community met query parameters
+    const params = new URLSearchParams();
+    if (search.school_id) params.append("school_id", search.school_id);
+    if (search.study_year) params.append("study_year", search.study_year);
+    if (search.programme_name) params.append("programme_name", search.programme_name);
+    if (search.course_name) params.append("course_name", search.course_name);
+    if (search.title_query) params.append("search", search.title_query);
+
+    navigate(`/community?${params.toString()}`);
+  }
+
+  return (
+    <div className="dashboard-layout">
+      <UserSideNav active="saved-searches" username={user.name} />
+
+      <main className="dashboard-main">
+        <header className="dashboard-header">
+          <h1>Opgeslagen Zoekopdrachten</h1>
+          <p>Snel toegang tot je favoriete zoekopdrachten</p>
+        </header>
+
+        <section className="saved-searches-section">
+          {loading && <p className="loading">Laden...</p>}
+          {error && <p className="error">{error}</p>}
+
+          {!loading && !error && searches.length === 0 && (
+            <div className="empty-state">
+              <span className="empty-icon">⭐</span>
+              <h3>Nog geen opgeslagen zoekopdrachten</h3>
+              <p>Ga naar de Community pagina, zoek met filters en klik op 💾 om een zoekopdracht op te slaan.</p>
+              <button onClick={() => navigate("/community")}>
+                Naar Community
+              </button>
+            </div>
+          )}
+
+          {!loading && !error && searches.length > 0 && (
+            <div className="searches-grid">
+              {searches.map((search) => (
+                <div key={search.id} className="search-card">
+                  <div className="search-card-header">
+                    <h3>{search.name}</h3>
+                    <button
+                      className="delete-btn"
+                      onClick={() => handleDelete(search.id)}
+                      title="Verwijderen"
+                    >
+                      🗑️
+                    </button>
+                  </div>
+
+                  <div className="search-filters">
+                    {search.school_name && (
+                      <span className="filter-tag">🏫 {search.school_name}</span>
+                    )}
+                    {search.programme_name && (
+                      <span className="filter-tag">📚 {search.programme_name}</span>
+                    )}
+                    {search.study_year && (
+                      <span className="filter-tag">📅 Jaar {search.study_year}</span>
+                    )}
+                    {search.course_name && (
+                      <span className="filter-tag">📖 {search.course_name}</span>
+                    )}
+                    {search.title_query && (
+                      <span className="filter-tag">🔍 "{search.title_query}"</span>
+                    )}
+                    {!search.school_name && !search.programme_name && !search.study_year && !search.course_name && !search.title_query && (
+                      <span className="filter-tag muted">Geen filters</span>
+                    )}
+                  </div>
+
+                  <button
+                    className="apply-btn"
+                    onClick={() => handleApply(search)}
+                  >
+                    Zoeken →
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </main>
+    </div>
+  );
+}

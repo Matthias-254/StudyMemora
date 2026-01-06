@@ -1,5 +1,7 @@
 import express from "express";
 import db from "../config/db.js";
+import auth from "../middleware/auth.js";
+
 
 const router = express.Router();
 
@@ -151,5 +153,28 @@ router.post("/admin/reports/:id/warn", async (req, res) => {
     res.status(500).json({ error: "Failed to send warning" });
   }
 });
+// student rapporteert een set
+router.post("/reports", auth, async (req, res) => {
+  const { setId, message } = req.body;
+  const reporterId = req.user.id;
+
+  if (!setId || !message || !message.trim()) {
+    return res.status(400).json({ error: "Vul een reden in" });
+  }
+
+  try {
+    await db.query(
+      `INSERT INTO reports (set_id, reporter_id, message, status, created_at)
+       VALUES (?, ?, ?, 'open', NOW())`,
+      [setId, reporterId, message.trim()]
+    );
+
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Rapporteren mislukt" });
+  }
+});
+
 
 export default router;

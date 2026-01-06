@@ -150,6 +150,10 @@
   color: #111827;
 }
 
+.profiel{
+  color: black;
+}
+
 /* Responsive (klein scherm) */
 @media (max-width: 768px) {
   .user-sidenav {

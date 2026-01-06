@@ -32,6 +32,7 @@ html, body {
 }
 
 .sm-eyebrow {
+  margin-top: 2rem;;
   font-size: 0.875rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;

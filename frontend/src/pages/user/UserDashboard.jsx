@@ -73,8 +73,9 @@ export default function UserDashboard() {
       <main className="dashboard-main">
         <header className="dashboard-header">
           <h1>Welkom terug, {user.name}</h1>
-          <p>Klaar om vandaag te studeren?</p>
         </header>
+
+        <p className="info">Klaar om vandaag te studeren?</p>
 
         <section className="dashboard-section">
           <h2>Flashcards set maken</h2>
