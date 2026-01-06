@@ -8,6 +8,8 @@ import communityRouter from "./src/routes/community.js";
 import usersRouter from "./src/routes/users.js";
 import adminProfileRouter from "./src/routes/adminProfile.js";
 import reportsRoutes from "./src/routes/reports.js"; 
+import changePasswordRouter from "./src/routes/change-password.js";
+
 
 dotenv.config();
 
@@ -23,6 +25,8 @@ app.use("/api/community", communityRouter);
 app.use("/api/users", usersRouter);
 app.use("/api/admin", adminProfileRouter);
 app.use("/api", reportsRoutes); 
+app.use("/api/change-password", changePasswordRouter);
+
 
 // TEST
 app.get("/ping", (req, res) => res.send("pong"));
