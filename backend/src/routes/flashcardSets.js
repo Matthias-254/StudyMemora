@@ -1,4 +1,3 @@
-// routes/flashcardSets.js
 import express from 'express';
 import db from '../config/db.js';
 import auth, { optionalAuth } from '../middleware/auth.js';
@@ -6,23 +5,30 @@ import auth, { optionalAuth } from '../middleware/auth.js';
 console.log('✅ flashcardSets router geladen');
 
 const router = express.Router();
-// POST /api/flashcard-sets
-// Body:
-// {
-//   title: string,
-//   description: string,
-//   subject: string,        // dropdown of 'Andere' tekst
-//   visibility: "private" | "community",
-//   cards: [{ question, answer }, ...]
-// }
+
+/* ======================================================
+   POST /api/flashcard-sets
+   NIEUW + BESTAAND
+   → Set aanmaken (met school auto-aanmaak)
+====================================================== */
 router.post('/', auth, async (req, res) => {
   const userId = req.user.id;
-  const { title, description, subject, visibility, cards, school, year, opleiding } = req.body;
-  console.log('POST /api/flashcard-sets body:', req.body);
+
+  const {
+    title,
+    description,
+    subject,
+    visibility,
+    cards,
+    school,      // 🆕 NIEUW
+    year,        // 🆕 NIEUW
+    opleiding    // 🆕 NIEUW
+  } = req.body;
+
   if (!title || !Array.isArray(cards) || cards.length === 0) {
-    return res
-      .status(400)
-      .json({ message: 'Titel en minstens één kaart zijn verplicht.' });
+    return res.status(400).json({
+      message: 'Titel en minstens één kaart zijn verplicht.'
+    });
   }
 
   const isPublic = visibility === 'community';
@@ -33,31 +39,45 @@ router.post('/', auth, async (req, res) => {
   try {
     await connection.beginTransaction();
 
-    // 1. School opslaan of ophalen (als ingevuld)
+    /* ---------- 🆕 School ophalen of aanmaken ---------- */
     let schoolId = null;
+
     if (hasSchool) {
-      const [existingSchool] = await connection.query(
+      const [existing] = await connection.query(
         'SELECT id FROM schools WHERE name = ?',
         [school.trim()]
       );
-      if (existingSchool.length > 0) {
-        schoolId = existingSchool[0].id;
+
+      if (existing.length > 0) {
+        schoolId = existing[0].id;
       } else {
-        const [schoolResult] = await connection.query(
+        const [result] = await connection.query(
           'INSERT INTO schools (name) VALUES (?)',
           [school.trim()]
         );
-        schoolId = schoolResult.insertId;
+        schoolId = result.insertId;
       }
     }
 
-    // 2. Set opslaan
+    /* ---------- Set opslaan ---------- */
     const [setResult] = await connection.query(
       `
       INSERT INTO flashcard_sets
-      (owner_id, title, description, course_name, is_public,
-       has_school, school_id, study_year, programme_name,
-       like_count, cards_count, created_at, updated_at)
+      (
+        owner_id,
+        title,
+        description,
+        course_name,
+        is_public,
+        has_school,
+        school_id,
+        study_year,
+        programme_name,
+        like_count,
+        cards_count,
+        created_at,
+        updated_at
+      )
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, NOW(), NOW())
       `,
       [
@@ -76,7 +96,7 @@ router.post('/', auth, async (req, res) => {
 
     const setId = setResult.insertId;
 
-    // 2. Kaarten opslaan
+    /* ---------- Flashcards opslaan ---------- */
     for (let i = 0; i < cards.length; i++) {
       const card = cards[i];
       if (!card.question && !card.answer) continue;
@@ -87,12 +107,7 @@ router.post('/', auth, async (req, res) => {
         (set_id, question, answer, position, created_at, updated_at)
         VALUES (?, ?, ?, ?, NOW(), NOW())
         `,
-        [
-          setId,
-          card.question || '',
-          card.answer || '',
-          i + 1
-        ]
+        [setId, card.question || '', card.answer || '', i + 1]
       );
     }
 
@@ -101,10 +116,7 @@ router.post('/', auth, async (req, res) => {
     res.status(201).json({
       id: setId,
       title,
-      description,
-      subject,
-      visibility: isPublic ? 'community' : 'private',
-      cardsCount: cards.length
+      visibility: isPublic ? 'community' : 'private'
     });
   } catch (err) {
     await connection.rollback();
@@ -115,153 +127,190 @@ router.post('/', auth, async (req, res) => {
   }
 });
 
-// GET /api/flashcard-sets/my
+/* ======================================================
+   GET /api/flashcard-sets/my
+   🆕 LIKE COUNT toegevoegd
+====================================================== */
 router.get('/my', auth, async (req, res) => {
-    const userId = req.user.id;
-    const connection = await db.getConnection();
-  
-    try {
-      const [rows] = await connection.query(
-        `
-        SELECT id, title, description, course_name AS subject,
-               is_public, cards_count, created_at
-        FROM flashcard_sets
-        WHERE owner_id = ?
-        AND is_deleted = 0
-        ORDER BY created_at DESC
-        `,
-        [userId]
-      );
-  
-      res.json(
-        rows.map((row) => ({
-          id: row.id,
-          title: row.title,
-          description: row.description,
-          subject: row.subject,
-          visibility: row.is_public ? 'community' : 'private',
-          cardsCount: row.cards_count,
-          createdAt: row.created_at
-        }))
-      );
-    } catch (err) {
-      console.error(err);
-      res.status(500).json({ message: 'Kon sets niet ophalen.' });
-    } finally {
-      connection.release();
-    }
-  });
-  
-router.get('/test', (req, res) => {
-  res.json({ ok: true, message: 'flashcardSets router werkt ✅' });
-});
+  const userId = req.user.id;
 
-// 2) DB test route (optioneel)
-router.get('/db-test', async (req, res) => {
-  try {
-    const [rows] = await db.query('SELECT 1 + 1 AS result');
-    res.json({
-      ok: true,
-      message: 'DB connectie werkt ✅',
-      result: rows[0].result
-    });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      ok: false,
-      message: 'Fout bij verbinden met database',
-      error: err.message
-    });
-  }
-});
-
-// GET /api/flashcard-sets/schools
-router.get('/schools', auth, async (req, res) => {
-  const connection = await db.getConnection();
-  try {
-    const [rows] = await connection.query(
-      'SELECT id, name FROM schools ORDER BY name ASC'
-    );
-    res.json(rows);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: 'Kon scholen niet ophalen.' });
-  } finally {
-    connection.release();
-  }
-});
-
-// GET /api/flashcard-sets/:setId
-// Gebruikt optionalAuth zodat publieke sets ook door niet-ingelogde users bekeken kunnen worden
-router.get('/:setId', optionalAuth, async (req, res) => {
-  const userId = req.user?.id || null;
-  const setId = Number(req.params.setId);
-
-  if (!setId) {
-    return res.status(400).json({ message: 'Ongeldige set id.' });
-  }
-
-  const connection = await db.getConnection();
-
-  try {
-    // 1. Set ophalen
-    const [setRows] = await connection.query(
-      `
-      SELECT
-        id,
-        owner_id,
-        title,
-        description,
-        course_name AS subject,
-        is_public,
-        cards_count
-      FROM flashcard_sets
-      WHERE id = ?
+  const [rows] = await db.query(
+    `
+    SELECT
+      id,
+      title,
+      description,
+      course_name AS subject,
+      is_public,
+      cards_count,
+      like_count,        -- 🆕 NIEUW
+      created_at
+    FROM flashcard_sets
+    WHERE owner_id = ?
       AND is_deleted = 0
-      `,
-      [setId]
-    );
+    ORDER BY created_at DESC
+    `,
+    [userId]
+  );
 
-    if (setRows.length === 0) {
-      return res.status(404).json({ message: 'Set niet gevonden.' });
-    }
+  res.json(
+    rows.map(row => ({
+      id: row.id,
+      title: row.title,
+      description: row.description,
+      subject: row.subject,
+      visibility: row.is_public ? 'community' : 'private',
+      cardsCount: row.cards_count,
+      likes: row.like_count,     // 🆕 NIEUW
+      createdAt: row.created_at
+    }))
+  );
+});
 
-    const set = setRows[0];
+/* ======================================================
+   GET /api/flashcard-sets/:id
+   (publiek + privé check)
+====================================================== */
+router.get('/:id', optionalAuth, async (req, res) => {
+  const setId = Number(req.params.id);
+  const userId = req.user?.id || null;
 
-    // Publieke sets zijn voor iedereen toegankelijk
-    // Private sets alleen voor de eigenaar
-    if (!set.is_public && set.owner_id !== userId) {
-      return res.status(403).json({ message: 'Geen toegang tot deze set.' });
-    }
+  const [[set]] = await db.query(
+    `
+    SELECT
+      id,
+      owner_id,
+      title,
+      description,
+      course_name AS subject,
+      is_public,
+      cards_count
+    FROM flashcard_sets
+    WHERE id = ?
+      AND is_deleted = 0
+    `,
+    [setId]
+  );
 
-    // 2. Flashcards ophalen
-    const [cards] = await connection.query(
-      `
-      SELECT id, question, answer, position
-      FROM flashcards
-      WHERE set_id = ?
-      ORDER BY position ASC
-      `,
-      [setId]
-    );
-
-    res.json({
-      set: {
-        id: set.id,
-        title: set.title,
-        description: set.description,
-        subject: set.subject,
-        visibility: set.is_public ? 'community' : 'private',
-        cardsCount: set.cards_count
-      },
-      cards
-    });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: 'Kon flashcards niet ophalen.' });
-  } finally {
-    connection.release();
+  if (!set) {
+    return res.status(404).json({ message: 'Set niet gevonden.' });
   }
+
+  if (!set.is_public && set.owner_id !== userId) {
+    return res.status(403).json({ message: 'Geen toegang.' });
+  }
+
+  const [cards] = await db.query(
+    `
+    SELECT id, question, answer, position
+    FROM flashcards
+    WHERE set_id = ?
+    ORDER BY position ASC
+    `,
+    [setId]
+  );
+
+  res.json({
+    set: {
+      id: set.id,
+      title: set.title,
+      description: set.description,
+      subject: set.subject,
+      visibility: set.is_public ? 'community' : 'private',
+      cardsCount: set.cards_count
+    },
+    cards
+  });
+});
+
+/* ======================================================
+   🆕 PATCH /visibility
+   → Delen / Privé maken
+====================================================== */
+router.patch('/:id/visibility', auth, async (req, res) => {
+  const setId = req.params.id;
+  const userId = req.user.id;
+
+  await db.query(
+    `
+    UPDATE flashcard_sets
+    SET is_public = NOT is_public
+    WHERE id = ? AND owner_id = ?
+    `,
+    [setId, userId]
+  );
+
+  res.json({ message: 'Zichtbaarheid aangepast' });
+});
+
+/* ======================================================
+   🆕 PUT /:id
+   → Set bewerken (update)
+====================================================== */
+router.put('/:id', auth, async (req, res) => {
+  const setId = req.params.id;
+  const userId = req.user.id;
+
+  const { title, description, subject, visibility, cards } = req.body;
+
+  await db.query(
+    `
+    UPDATE flashcard_sets
+    SET
+      title = ?,
+      description = ?,
+      course_name = ?,
+      is_public = ?,
+      cards_count = ?,
+      updated_at = NOW()
+    WHERE id = ? AND owner_id = ?
+    `,
+    [
+      title,
+      description,
+      subject,
+      visibility === 'community',
+      cards.length,
+      setId,
+      userId
+    ]
+  );
+
+  // 🆕 kaarten vervangen
+  await db.query('DELETE FROM flashcards WHERE set_id = ?', [setId]);
+
+  for (let i = 0; i < cards.length; i++) {
+    await db.query(
+      `
+      INSERT INTO flashcards
+      (set_id, question, answer, position, created_at, updated_at)
+      VALUES (?, ?, ?, ?, NOW(), NOW())
+      `,
+      [setId, cards[i].question, cards[i].answer, i + 1]
+    );
+  }
+
+  res.json({ message: 'Set bijgewerkt' });
+});
+
+/* ======================================================
+   🆕 DELETE /:id
+   → Soft delete
+====================================================== */
+router.delete('/:id', auth, async (req, res) => {
+  const setId = req.params.id;
+  const userId = req.user.id;
+
+  await db.query(
+    `
+    UPDATE flashcard_sets
+    SET is_deleted = 1
+    WHERE id = ? AND owner_id = ?
+    `,
+    [setId, userId]
+  );
+
+  res.json({ message: 'Set verwijderd' });
 });
 
 export default router;
