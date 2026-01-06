@@ -16,6 +16,7 @@ import MakeSet from "./pages/user/MakeSet.jsx";
 import MySets from "./pages/user/MySets.jsx";
 import UserProfile from "./pages/user/UserProfile.jsx";
 import UpdateProfile from "./pages/user/UpdateProfile.jsx";
+import SavedSearches from "./pages/user/SavedSearches.jsx";
 
 /*Admin*/
 import AdminDashboard from "./pages/admin/AdminDashboard.jsx";
@@ -49,6 +50,7 @@ export default function App() {
             <Route path="/user/my-sets" element={<MySets />} />
             <Route path="/user/profile" element={<UserProfile />} />
             <Route path="/user/profile/edit" element={<UpdateProfile />} />
+            <Route path="/saved-searches" element={<SavedSearches />} />
            
             {/*Admin*/}
             <Route path="/admin/dashboard" element={<AdminDashboard />} />

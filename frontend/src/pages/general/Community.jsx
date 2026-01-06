@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import "../../styles/pages/general/Community.css";
 import Navbar from "../../components/Navbar.jsx";
 import Footer from "../../components/Footer.jsx";
@@ -10,6 +10,7 @@ const SAVED_SEARCHES_URL = "http://localhost:3000/api/saved-searches";
 
 export default function Community() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   // Check of user ingelogd is
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -28,13 +29,13 @@ export default function Community() {
   const [sets, setSets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "");
 
-  // Filter states
-  const [schoolId, setSchoolId] = useState("");
-  const [studyYear, setStudyYear] = useState("");
-  const [programmeName, setProgrammeName] = useState("");
-  const [courseName, setCourseName] = useState("");
+  // Filter states - lees uit URL query params
+  const [schoolId, setSchoolId] = useState(searchParams.get("school_id") || "");
+  const [studyYear, setStudyYear] = useState(searchParams.get("study_year") || "");
+  const [programmeName, setProgrammeName] = useState(searchParams.get("programme_name") || "");
+  const [courseName, setCourseName] = useState(searchParams.get("course_name") || "");
 
   // Save search states
   const [showSaveModal, setShowSaveModal] = useState(false);
@@ -42,10 +43,10 @@ export default function Community() {
   const [saveError, setSaveError] = useState("");
   const [saveSuccess, setSaveSuccess] = useState("");
 
-  // Fetch sets bij laden pagina
+  // Fetch sets bij laden pagina (en bij URL params change)
   useEffect(() => {
     fetchSets();
-  }, []);
+  }, [searchParams]);
 
   async function fetchSets() {
     try {
