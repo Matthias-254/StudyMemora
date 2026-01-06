@@ -83,26 +83,6 @@ export default function ContactDetail() {
               </button>
 
               <button
-                className="btn warning"
-                onClick={async () => {
-                  const reply = prompt("Antwoord:");
-                  if (!reply) return;
-
-                  await fetch(
-                    `http://localhost:3000/api/admin/contact/${id}/reply`,
-                    {
-                      method: "POST",
-                      headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({ reply })
-                    }
-                  );
-                  alert("Antwoord verzonden (gelogd)");
-                }}
-              >
-                Beantwoorden
-              </button>
-
-              <button
                 className="btn delete"
                 onClick={async () => {
                   if (!confirm("Zeker verwijderen?")) return;
