@@ -4,8 +4,7 @@ import db from "../config/db.js";
 
 const router = express.Router();
 
-//iemand verstuurt contactform deze route aangesproken //
- 
+// iemand verstuurt contactform deze route aangesproken //
 router.post("/contact", async (req, res) => {
   // We halen de waarden uit de request body
   const { subject, email, message } = req.body;
@@ -22,13 +21,13 @@ router.post("/contact", async (req, res) => {
       VALUES (?, ?, ?)
       `,
       [
-        subject.trim(), 
-        email.trim(),   
-        message.trim()  
+        subject.trim(),
+        email.trim(),
+        message.trim()
       ]
     );
 
-    //  success response terug als alles goe
+    // success response terug als alles goe
     res.status(201).json({ ok: true });
   } catch (err) {
     console.error("POST /api/contact error:", err);
@@ -90,6 +89,30 @@ router.get("/admin/contact/:id", async (req, res) => {
   } catch (err) {
     console.error("GET /api/admin/contact/:id error:", err);
     res.status(500).json({ error: "Kon contactbericht niet ophalen." });
+  }
+});
+
+/**
+ * PATCH /api/admin/contact/:id/unread
+ * Mark contact message as unread
+ */
+router.patch("/admin/contact/:id/unread", async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const [result] = await db.query(
+      `UPDATE contact_messages SET status = 'new' WHERE id = ?`,
+      [id]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: "Contactbericht niet gevonden." });
+    }
+
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("PATCH unread error:", err);
+    res.status(500).json({ error: "Kon status niet aanpassen." });
   }
 });
 

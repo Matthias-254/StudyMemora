@@ -36,7 +36,7 @@ export default function ContactDetail() {
       <main className="admin-content contact-detail">
         <button
           className="contact-back"
-          onClick={() => navigate("/admin/contact")}
+          onClick={() => navigate("/admin/reports")}
         >
           ← Terug
         </button>
