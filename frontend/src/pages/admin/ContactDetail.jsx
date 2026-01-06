@@ -2,50 +2,88 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import AdminSideNav from "../../components/AdminSideNav";
 
+import "../../styles/pages/admin/Reports.css";
+import "../../styles/pages/admin/ContactDetail.css";
+
 export default function ContactDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
     setLoading(true);
+
     fetch(`http://localhost:3000/api/admin/contact/${id}`)
       .then(async (res) => {
-        if (!res.ok) throw new Error(await res.text());
+        if (!res.ok) {
+          const text = await res.text();
+          throw new Error(text || `HTTP ${res.status}`);
+        }
         return res.json();
       })
-      .then(setData)
-      .catch((e) => setError(e.message))
+      .then((json) => setData(json))
+      .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, [id]);
 
   return (
     <div className="admin-layout">
       <AdminSideNav />
-      <main className="admin-content">
-        <button className="back-link" onClick={() => navigate("/admin/reports")}>
+
+      <main className="admin-content contact-detail">
+        <button
+          className="contact-back"
+          onClick={() => navigate("/admin/contact")}
+        >
           ← Terug
         </button>
 
-        {loading && <div className="no-reports">Laden...</div>}
-        {error && <div className="no-reports">Fout: {error}</div>}
+        {loading && (
+          <div className="contact-state">Laden...</div>
+        )}
+
+        {error && (
+          <div className="contact-state">Fout: {error}</div>
+        )}
 
         {data && (
-          <div className="reports-card">
-            <h2>{data.subject}</h2>
-            <p className="report-meta">{data.email}</p>
-            <p className="report-meta">Status: {data.status}</p>
-            <p className="report-meta">
-              {new Date(data.created_at).toLocaleString()}
-            </p>
+  <section className="card contact-card">
+    <header className="contact-header">
+      <div>
+        <h1 className="contact-subject">{data.subject}</h1>
+        <p className="contact-meta">{data.email}</p>
+        <p className="contact-meta">
+          Status: <strong>{data.status}</strong>
+        </p>
+        <p className="contact-meta">
+          {new Date(data.created_at).toLocaleString()}
+        </p>
+      </div>
+    </header>
 
-            <div style={{ marginTop: 16, whiteSpace: "pre-wrap" }}>
-              {data.message}
-            </div>
-          </div>
-        )}
+    <div className="contact-message">
+      {data.message}
+    </div>
+
+    <div className="contact-actions">
+      <button className="btn neutral">
+        Markeer als ongelezen
+      </button>
+
+      <button className="btn warning">
+        Beantwoorden
+      </button>
+
+      <button className="btn delete">
+        Verwijderen
+      </button>
+    </div>
+  </section>
+)}
+
       </main>
     </div>
   );

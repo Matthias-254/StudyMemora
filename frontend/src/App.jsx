@@ -23,6 +23,7 @@ import AdminUsers from "./pages/admin/Users.jsx";
 import AdminProfile from "./pages/admin/AdminProfile.jsx";
 import Reports from "./pages/admin/Reports.jsx";
 import ReportsDetail from "./pages/admin/ReportsDetail.jsx";
+import ContactDetail from "./pages/admin/ContactDetail.jsx";
 
 
 
@@ -56,6 +57,8 @@ export default function App() {
             <Route path="/admin/profile" element={<AdminProfile />} />
             <Route path="/admin/reports" element={<Reports />} />
             <Route path="/admin/reports/:id" element={<ReportsDetail />} />
+            <Route path="/admin/contact/:id" element={<ContactDetail />} />
+
             
           </Routes>
         </main>
