@@ -10,6 +10,7 @@ export default function AdminProfile() {
   const [showPasswordForm, setShowPasswordForm] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [message, setMessage] = useState(null);
 
   useEffect(() => {
@@ -19,27 +20,19 @@ export default function AdminProfile() {
 
         if (!token) {
           setError("Niet ingelogd");
-          setLoading(false);
           return;
         }
 
-        const response = await fetch(
-          "http://localhost:3000/api/admin/profile",
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
+        const res = await fetch("http://localhost:3000/api/admin/profile", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
-        if (!response.ok) {
-          throw new Error("Kon profiel niet ophalen");
-        }
+        if (!res.ok) throw new Error();
 
-        const data = await response.json();
-        setAdmin(data);
-      } catch (err) {
-        console.error(err);
+        setAdmin(await res.json());
+      } catch {
         setError("Fout bij laden van profiel");
       } finally {
         setLoading(false);
@@ -50,11 +43,18 @@ export default function AdminProfile() {
   }, []);
 
   const changePassword = async () => {
+    setMessage(null);
+
+    if (newPassword !== confirmPassword) {
+      setMessage("Nieuwe wachtwoorden komen niet overeen");
+      return;
+    }
+
     try {
       const token = localStorage.getItem("token");
 
       const res = await fetch(
-        "http://localhost:3000/api/admin/change-password",
+        "http://localhost:3000/api/change-password",
         {
           method: "PUT",
           headers: {
@@ -64,6 +64,7 @@ export default function AdminProfile() {
           body: JSON.stringify({
             currentPassword,
             newPassword,
+            confirmPassword,
           }),
         }
       );
@@ -78,8 +79,10 @@ export default function AdminProfile() {
       setMessage("Wachtwoord succesvol gewijzigd");
       setCurrentPassword("");
       setNewPassword("");
+      setConfirmPassword("");
       setShowPasswordForm(false);
-    } catch (err) {
+
+    } catch {
       setMessage("Fout bij wijzigen van wachtwoord");
     }
   };
@@ -91,9 +94,7 @@ export default function AdminProfile() {
       <main className="dashboard-main">
         <header className="profile-header">
           <h1>Mijn profiel</h1>
-          <p className="profile-subtitle">
-            Beheer je persoonlijke gegevens
-          </p>
+          <p className="profile-subtitle">Beheer je persoonlijke gegevens</p>
         </header>
 
         {loading && <p>Profiel laden...</p>}
@@ -103,6 +104,7 @@ export default function AdminProfile() {
         {admin && (
           <section className="profile-wrapper">
             <div className="profile-card">
+
               <div className="profile-top">
                 <div className="profile-avatar" />
                 <div>
@@ -116,12 +118,10 @@ export default function AdminProfile() {
                   <span>Naam</span>
                   <strong>{admin.name}</strong>
                 </div>
-
                 <div className="profile-row">
                   <span>E-mail</span>
                   <strong>{admin.email}</strong>
                 </div>
-
                 <div className="profile-row">
                   <span>Rol</span>
                   <strong>{admin.role}</strong>
@@ -142,6 +142,12 @@ export default function AdminProfile() {
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                   />
+                  <input
+                    type="password"
+                    placeholder="Nieuw wachtwoord bevestigen"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                  />
                   <button onClick={changePassword}>Opslaan</button>
                 </div>
               )}
@@ -161,6 +167,7 @@ export default function AdminProfile() {
                   Uitloggen
                 </button>
               </div>
+
             </div>
           </section>
         )}
