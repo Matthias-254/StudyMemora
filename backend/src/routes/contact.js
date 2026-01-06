@@ -140,4 +140,36 @@ router.delete("/admin/contact/:id", async (req, res) => {
   }
 });
 
+/**
+ * POST /api/admin/contact/:id/reply
+ * Reply to contact message (logged only)
+ */
+router.post("/admin/contact/:id/reply", async (req, res) => {
+  const { id } = req.params;
+  const { reply } = req.body;
+
+  if (!reply?.trim()) {
+    return res.status(400).json({ error: "Reply mag niet leeg zijn." });
+  }
+
+  try {
+    const [rows] = await db.query(
+      `SELECT email FROM contact_messages WHERE id = ?`,
+      [id]
+    );
+
+    if (rows.length === 0) {
+      return res.status(404).json({ error: "Contactbericht niet gevonden." });
+    }
+
+    console.log("📧 REPLY SENT TO:", rows[0].email);
+    console.log("💬 MESSAGE:", reply);
+
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("POST reply error:", err);
+    res.status(500).json({ error: "Reply mislukt." });
+  }
+});
+
 export default router;
