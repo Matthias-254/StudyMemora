@@ -4,12 +4,13 @@ import Navbar from "../../components/Navbar.jsx";
 import Footer from "../../components/Footer.jsx";
 
 export default function Contact() {
+  // States voor de invoervelden
   const [subject, setSubject] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [agreed, setAgreed] = useState(false);
 
-  // alles moet ingevuld zijn + akkoord privacybeleid
+  // Controle: alles ingevuld + privacy aangevinkt
   const isFormValid =
     subject.trim() !== "" &&
     email.trim() !== "" &&
@@ -24,17 +25,43 @@ export default function Contact() {
       <div className="contact-form-container">
         <form
           className="contact-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!isFormValid) return;
-            alert("Formulier succesvol verzonden!");
+          onSubmit={async (e) => {
+            e.preventDefault(); // voorkomt refresh
+            if (!isFormValid) return; // stop als formulier ongeldig is
+
+            try {
+              // Verstuur gegevens naar backend
+              const res = await fetch("http://localhost:3000/api/contact", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ subject, email, message }),
+              });
+
+              // Controleer of verzenden gelukt is
+              if (!res.ok) {
+                const txt = await res.text();
+                throw new Error(txt || "Verzenden mislukt");
+              }
+
+              // Succesbericht + formulier leegmaken
+              alert("Formulier succesvol verzonden!");
+              setSubject("");
+              setEmail("");
+              setMessage("");
+              setAgreed(false);
+            } catch (err) {
+              // Foutmelding tonen
+              alert("Fout: " + err.message);
+            }
           }}
         >
           <label>Onderwerp:</label>
           <input
             type="text"
             value={subject}
-            onChange={(e) => setSubject(e.target.value)}
+            onChange={(e) => setSubject(e.target.value)} // update subject
             placeholder="Vul het onderwerp in..."
             required
           />
@@ -43,7 +70,7 @@ export default function Contact() {
           <input
             type="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => setEmail(e.target.value)} // update email
             placeholder="Vul je e-mailadres in..."
             required
           />
@@ -52,18 +79,18 @@ export default function Contact() {
           <textarea
             rows="5"
             value={message}
-            onChange={(e) => setMessage(e.target.value)}
+            onChange={(e) => setMessage(e.target.value)} // update bericht
             placeholder="Typ hier je bericht..."
             required
           />
 
-          {/* Privacybeleid checkbox + link naar PDF */}
+          {/* Privacybeleid checkbox */}
           <div className="privacy-row">
             <input
               type="checkbox"
               id="privacy"
               checked={agreed}
-              onChange={(e) => setAgreed(e.target.checked)}
+              onChange={(e) => setAgreed(e.target.checked)} // akkoord ja/nee
             />
             <label htmlFor="privacy">
               Ik ga akkoord met het{" "}
@@ -78,6 +105,7 @@ export default function Contact() {
             </label>
           </div>
 
+          {/* Knop is uitgeschakeld als formulier niet geldig is */}
           <button
             className="contact-btn"
             disabled={!isFormValid}

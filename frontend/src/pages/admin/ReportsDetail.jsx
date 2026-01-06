@@ -4,53 +4,77 @@ import AdminSideNav from "../../components/AdminSideNav";
 import "../../styles/pages/admin/ReportsDetail.css";
 
 export default function ReportsDetail() {
+  // Navigatie gebruiken om terug te gaan naar de lijst
   const navigate = useNavigate();
+
+  // Het id van de melding ophalen uit de URL
   const { id } = useParams();
 
+  // De geselecteerde melding
   const [report, setReport] = useState(null);
+
+  // States om de laadstatus en fouten te beheren
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  // Tekst voor de waarschuwing die de admin kan sturen
   const [warningText, setWarningText] = useState("");
 
+  // Melding ophalen zodra de pagina opent of het id verandert
   useEffect(() => {
     setLoading(true);
+
     fetch(`http://localhost:3000/api/admin/reports/${id}`)
       .then(async (res) => {
+        // Als de API faalt, tonen we een foutmelding
         if (!res.ok) throw new Error(await res.text());
         return res.json();
       })
+      // De opgehaalde melding opslaan
       .then(setReport)
+      // Eventuele fout opslaan
       .catch((e) => setError(e.message))
+      // Laden stoppen, ongeacht succes of fout
       .finally(() => setLoading(false));
   }, [id]);
 
+  // Actie: melding sluiten (niet terecht)
   const closeReport = async () => {
     await fetch(`http://localhost:3000/api/admin/reports/${id}/close`, {
       method: "PATCH",
     });
+
+    // Na actie terug naar overzicht
     navigate("/admin/reports");
   };
 
+  // Actie: de volledige flashcard set verbergen
   const hideSet = async () => {
     await fetch(`http://localhost:3000/api/admin/reports/${id}/hide-set`, {
       method: "PATCH",
     });
+
     navigate("/admin/reports");
   };
 
+  // Actie: de volledige flashcard set verwijderen
   const deleteSet = async () => {
     await fetch(`http://localhost:3000/api/admin/reports/${id}/delete-set`, {
       method: "PATCH",
     });
+
     navigate("/admin/reports");
   };
 
+  // Actie: waarschuwing sturen naar de gebruiker
   const sendWarning = async () => {
     await fetch(`http://localhost:3000/api/admin/reports/${id}/warn`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ message: warningText }),
     });
+
+    // Tekstveld leegmaken na verzenden
     setWarningText("");
     alert("Waarschuwing verstuurd!");
   };
@@ -60,11 +84,16 @@ export default function ReportsDetail() {
       <AdminSideNav />
 
       <main className="admin-content report-detail">
+        {/* Tijdens het laden tonen we een simpele boodschap */}
         {loading && <div className="no-reports">Laden...</div>}
+
+        {/* Als er iets misgaat met de API */}
         {error && <div className="no-reports">Fout: {error}</div>}
 
+        {/* De inhoud wordt pas getoond als de melding is opgehaald */}
         {report && (
           <>
+            {/* Terugknop naar het overzicht */}
             <button
               className="back-link"
               onClick={() => navigate("/admin/reports")}
@@ -77,6 +106,7 @@ export default function ReportsDetail() {
               Beoordeel of deze melding terecht is
             </p>
 
+            {/* Algemene info over de melding */}
             <section className="card report-info">
               <div className="info-grid">
                 <div>
@@ -100,6 +130,7 @@ export default function ReportsDetail() {
               </div>
             </section>
 
+            {/* Voorbeeld van flashcards uit de gerapporteerde set */}
             <section className="card flashcards">
               <h2>Flashcards set</h2>
 
@@ -118,7 +149,9 @@ export default function ReportsDetail() {
               ))}
             </section>
 
+            {/* Acties die de admin kan uitvoeren */}
             <section className="actions">
+              {/* Als de melding niet terecht is */}
               <div className="card action-card">
                 <h3>✕ Melding niet terecht</h3>
                 <button className="btn neutral" onClick={closeReport}>
@@ -126,6 +159,7 @@ export default function ReportsDetail() {
                 </button>
               </div>
 
+              {/* Als de melding wel terecht is */}
               <div className="card action-card danger">
                 <h3>✓ Melding terecht</h3>
 
@@ -139,6 +173,7 @@ export default function ReportsDetail() {
                   🗑 Set verwijderen
                 </button>
 
+                {/* Extra uitleg en invoer voor waarschuwing */}
                 <div className="warning-box">
                   <h4>Gebruiker waarschuwen</h4>
                   <p>
