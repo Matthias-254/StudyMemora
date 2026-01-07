@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { FiInfo, FiX, FiUser, FiLayers, FiBook, FiCalendar, FiHeart } from "react-icons/fi";
+import { FiX, FiUser, FiLayers, FiBook, FiCalendar, FiHeart } from "react-icons/fi";
 import "../../styles/pages/general/Community.css";
 import Navbar from "../../components/Navbar.jsx";
 import Footer from "../../components/Footer.jsx";
@@ -49,14 +49,20 @@ export default function Community() {
   const [infoSet, setInfoSet] = useState(null);
   const [infoLoading, setInfoLoading] = useState(false);
 
+  // Like busy state (om spam klikken te vermijden)
+  const [likingIds, setLikingIds] = useState(new Set());
+
   // Fetch sets bij laden pagina (en bij URL params change)
   useEffect(() => {
     fetchSets();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
   async function fetchSets() {
     try {
       setLoading(true);
+      setError("");
+
       const params = new URLSearchParams();
       if (searchQuery.trim()) params.append("search", searchQuery.trim());
       if (schoolId) params.append("school_id", schoolId);
@@ -65,12 +71,18 @@ export default function Community() {
       if (courseName.trim()) params.append("course_name", courseName.trim());
 
       const url = params.toString() ? `${API_URL}?${params}` : API_URL;
-      const response = await fetch(url);
+
+      // ✅ Token meesturen als ingelogd => backend kan is_liked meegeven
+      const token = localStorage.getItem("token");
+      const response = await fetch(url, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+
       if (!response.ok) throw new Error("Kon sets niet ophalen");
       const data = await response.json();
       setSets(data);
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Er is iets misgelopen");
     } finally {
       setLoading(false);
     }
@@ -151,6 +163,64 @@ export default function Community() {
     }
   }
 
+  // ✅ LIKE TOGGLE
+  async function toggleLike(setId) {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+
+    if (likingIds.has(setId)) return;
+
+    const current = sets.find((s) => s.id === setId);
+    if (!current) return;
+
+    const wasLiked = !!current.is_liked;
+
+    // mark busy
+    setLikingIds((prev) => new Set(prev).add(setId));
+
+    // optimistic update
+    setSets((prev) =>
+      prev.map((s) => {
+        if (s.id !== setId) return s;
+        return {
+          ...s,
+          is_liked: wasLiked ? 0 : 1,
+          like_count: Math.max(0, (s.like_count || 0) + (wasLiked ? -1 : 1)),
+        };
+      })
+    );
+
+    try {
+      const res = await fetch(`${API_URL}/${setId}/like`, {
+        method: wasLiked ? "DELETE" : "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (!res.ok) throw new Error("Like actie mislukt");
+    } catch (e) {
+      // rollback
+      setSets((prev) =>
+        prev.map((s) => {
+          if (s.id !== setId) return s;
+          return {
+            ...s,
+            is_liked: wasLiked ? 1 : 0,
+            like_count: Math.max(0, (s.like_count || 0) + (wasLiked ? +1 : -1)),
+          };
+        })
+      );
+    } finally {
+      setLikingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(setId);
+        return next;
+      });
+    }
+  }
+
   // Shared content voor beide layouts
   const communityContent = (
     <>
@@ -192,7 +262,9 @@ export default function Community() {
           value={courseName}
           onChange={(e) => setCourseName(e.target.value)}
         />
-        <button type="submit" className="search-btn">Zoeken</button>
+        <button type="submit" className="search-btn">
+          Zoeken
+        </button>
         {isLoggedIn && hasActiveFilters() && (
           <button
             type="button"
@@ -243,25 +315,37 @@ export default function Community() {
         <div className="set-grid">
           {sets.map((set) => (
             <div key={set.id} className="set-card">
-              <button
-                className="info-btn"
-                onClick={() => fetchSetInfo(set.id)}
-                title="Meer info"
-              >
+              <button className="info-btn" onClick={() => fetchSetInfo(set.id)} title="Meer info">
                 i
               </button>
+
               <span className="tag">{set.course_name || "Algemeen"}</span>
               <h3>{set.title}</h3>
               <p>{set.description || "Geen beschrijving"}</p>
+
               <div className="set-card-meta">
                 <span>📚 {set.cards_count || 0} kaarten</span>
-                <span>❤️ {set.like_count || 0}</span>
+
+                <button
+                  type="button"
+                  className={`like-btn ${set.is_liked ? "liked" : ""}`}
+                  onClick={() => toggleLike(set.id)}
+                  disabled={likingIds.has(set.id)}
+                  title={
+                    !isLoggedIn
+                      ? "Log in om te liken"
+                      : set.is_liked
+                      ? "Unlike"
+                      : "Like"
+                  }
+                >
+                  <span className="heart">{set.is_liked ? "❤️" : "🤍"}</span>
+                  <span>{set.like_count || 0}</span>
+                </button>
               </div>
+
               <p className="set-owner">Door: {set.owner_name}</p>
-              <button
-                className="open-btn"
-                onClick={() => navigate(`/flashcardset/${set.id}`)}
-              >
+              <button className="open-btn" onClick={() => navigate(`/flashcardset/${set.id}`)}>
                 Openen
               </button>
             </div>
@@ -276,6 +360,7 @@ export default function Community() {
             <button className="modal-close" onClick={() => setShowInfoModal(false)}>
               <FiX />
             </button>
+
             {infoLoading ? (
               <div className="info-loading">
                 <div className="spinner"></div>
@@ -303,7 +388,8 @@ export default function Community() {
                   </div>
                   {infoSet.createdAt && (
                     <div className="info-item">
-                      <FiCalendar /> <span>{new Date(infoSet.createdAt).toLocaleDateString("nl-BE")}</span>
+                      <FiCalendar />{" "}
+                      <span>{new Date(infoSet.createdAt).toLocaleDateString("nl-BE")}</span>
                     </div>
                   )}
                 </div>
@@ -311,7 +397,9 @@ export default function Community() {
                 {(infoSet.schoolName || infoSet.programmeName || infoSet.studyYear) && (
                   <div className="info-tags">
                     {infoSet.schoolName && <span className="tag school">{infoSet.schoolName}</span>}
-                    {infoSet.programmeName && <span className="tag programme">{infoSet.programmeName}</span>}
+                    {infoSet.programmeName && (
+                      <span className="tag programme">{infoSet.programmeName}</span>
+                    )}
                     {infoSet.studyYear && <span className="tag year">Jaar {infoSet.studyYear}</span>}
                   </div>
                 )}
@@ -334,9 +422,7 @@ export default function Community() {
     return (
       <div className="dashboard-layout">
         <UserSideNav active="community" />
-        <main className="dashboard-main community-content">
-          {communityContent}
-        </main>
+        <main className="dashboard-main community-content">{communityContent}</main>
       </div>
     );
   }
