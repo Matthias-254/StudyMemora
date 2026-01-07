@@ -13,6 +13,7 @@ import savedSearchesRouter from "./src/routes/savedSearches.js";
 import changePasswordRouter from "./src/routes/change-password.js";
 
 import contactRouter from "./src/routes/contact.js";
+import aiRouter from "./src/routes/ai.js";
 
 
 dotenv.config();
@@ -32,6 +33,7 @@ app.use("/api", reportsRoutes);
 
 app.use("/api/saved-searches", savedSearchesRouter);
 app.use("/api/change-password", changePasswordRouter);
+app.use("/api/ai", aiRouter);
 
 
 app.use("/api", contactRouter);
