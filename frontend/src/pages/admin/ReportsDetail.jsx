@@ -20,7 +20,7 @@ export default function ReportsDetail() {
   // Tekst voor de waarschuwing die de admin kan sturen
   const [warningText, setWarningText] = useState("");
 
-  // 🔹 NIEUW — flashcards state
+  //flashcards state
   const [flashcards, setFlashcards] = useState([]);
   const [flashcardsLoading, setFlashcardsLoading] = useState(false);
   const [flashcardsError, setFlashcardsError] = useState(null);
@@ -39,7 +39,7 @@ export default function ReportsDetail() {
       .finally(() => setLoading(false));
   }, [id]);
 
-  //flashcards ophalen voor deze melding
+  //Flashcards ophalen voor deze melding
   useEffect(() => {
     if (!id) return;
 
@@ -56,7 +56,7 @@ export default function ReportsDetail() {
       .finally(() => setFlashcardsLoading(false));
   }, [id]);
 
-  //  melding sluiten (niet terecht)
+  //melding sluiten (niet terecht)
   const closeReport = async () => {
     await fetch(`http://localhost:3000/api/admin/reports/${id}/close`, {
       method: "PATCH",
@@ -65,7 +65,7 @@ export default function ReportsDetail() {
     navigate("/admin/reports");
   };
 
-  // de volledige flashcard set verbergen
+  //de volledige flashcard set verbergen
   const hideSet = async () => {
     await fetch(`http://localhost:3000/api/admin/reports/${id}/hide-set`, {
       method: "PATCH",
@@ -74,7 +74,7 @@ export default function ReportsDetail() {
     navigate("/admin/reports");
   };
 
-  // de volledige flashcard set verwijderen
+  //de volledige flashcard set verwijderen
   const deleteSet = async () => {
     await fetch(`http://localhost:3000/api/admin/reports/${id}/delete-set`, {
       method: "PATCH",
@@ -83,7 +83,7 @@ export default function ReportsDetail() {
     navigate("/admin/reports");
   };
 
-  // waarschuwing sturen naar de gebruiker
+  //waarschuwing sturen naar de gebruiker
   const sendWarning = async () => {
     await fetch(`http://localhost:3000/api/admin/reports/${id}/warn`, {
       method: "POST",
@@ -140,28 +140,56 @@ export default function ReportsDetail() {
               </div>
             </section>
 
+            {/*compacte flashcards preview */}
             <section className="card flashcards">
-              <h2>Flashcards set</h2>
+              <div className="flashcards-header">
+                <h2>Flashcards set</h2>
+                <span className="flashcards-meta">
+                  {flashcardsLoading
+                    ? "Laden..."
+                    : flashcardsError
+                    ? "Kon flashcards niet laden"
+                    : `${flashcards.length} kaart(en) getoond`}
+                </span>
+              </div>
 
-              {flashcardsLoading && <p>Laden van flashcards...</p>}
-              {flashcardsError && <p>Fout: {flashcardsError}</p>}
-              {!flashcardsLoading && flashcards.length === 0 && (
-                <p>Geen flashcards gevonden</p>
+              {flashcardsError && (
+                <div className="flashcards-empty">
+                  Fout: {flashcardsError}
+                </div>
               )}
 
-              {flashcards.map((card) => (
-                <div key={card.id} className="flashcard">
-                  <div className="flashcard-col">
-                    <label>Vraag</label>
-                    <div className="flashcard-box">{card.question}</div>
+              {!flashcardsLoading &&
+                !flashcardsError &&
+                flashcards.length === 0 && (
+                  <div className="flashcards-empty">
+                    Geen flashcards gevonden voor deze set.
                   </div>
+                )}
 
-                  <div className="flashcard-col">
-                    <label>Antwoord</label>
-                    <div className="flashcard-box">{card.answer}</div>
+              {!flashcardsLoading &&
+                !flashcardsError &&
+                flashcards.length > 0 && (
+                  <div className="flashcards-list">
+                    {flashcards.map((card) => (
+                      <div key={card.id} className="flashcard-row">
+                        <div className="flashcard-cell">
+                          <label>Vraag</label>
+                          <p className="flashcard-text">
+                            {card.question}
+                          </p>
+                        </div>
+
+                        <div className="flashcard-cell">
+                          <label>Antwoord</label>
+                          <p className="flashcard-text">
+                            {card.answer}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                </div>
-              ))}
+                )}
             </section>
 
             <section className="actions">
