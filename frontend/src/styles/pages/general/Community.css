@@ -353,3 +353,47 @@ h1{
 .set-card-meta{
   color: black;
 }
+
+/* --- LIKE BUTTON (community cards) --- */
+.set-card-meta {
+  color: black;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.like-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  background: white;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.like-btn:hover {
+  transform: translateY(-1px);
+}
+
+.like-btn.liked {
+  border-color: rgba(255, 0, 80, 0.35);
+}
+
+.like-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.like-btn .heart {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.like-btn{
+  color: black;
+}
