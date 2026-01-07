@@ -6,58 +6,44 @@ import Footer from "../../components/Footer.jsx";
 import UserSideNav from "../../components/UserSideNav.jsx";
 
 const API_URL = "http://localhost:3000/api/community/sets";
-const SCHOOL_AUTOCOMPLETE_URL =
-  "http://localhost:3000/api/community/autocomplete/schools";
 const SAVED_SEARCHES_URL = "http://localhost:3000/api/saved-searches";
 
 export default function Community() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  // Auth
+  // Check of user ingelogd is
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [user, setUser] = useState(null);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
     const userData = localStorage.getItem("user");
     if (token && userData) {
       setIsLoggedIn(true);
+      setUser(JSON.parse(userData));
     }
   }, []);
 
-  // Data
+  // State
   const [sets, setSets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "");
 
-  // Search & filters
-  const [searchQuery, setSearchQuery] = useState(
-    searchParams.get("search") || ""
-  );
+  // Filter states - lees uit URL query params
+  const [schoolId, setSchoolId] = useState(searchParams.get("school_id") || "");
+  const [studyYear, setStudyYear] = useState(searchParams.get("study_year") || "");
+  const [programmeName, setProgrammeName] = useState(searchParams.get("programme_name") || "");
+  const [courseName, setCourseName] = useState(searchParams.get("course_name") || "");
 
-  const [schoolId, setSchoolId] = useState(
-    searchParams.get("school_id") || ""
-  );
-  const [schoolQuery, setSchoolQuery] = useState("");
-  const [schoolSuggestions, setSchoolSuggestions] = useState([]);
-  const [showSchoolDropdown, setShowSchoolDropdown] = useState(false);
-
-  const [studyYear, setStudyYear] = useState(
-    searchParams.get("study_year") || ""
-  );
-  const [programmeName, setProgrammeName] = useState(
-    searchParams.get("programme_name") || ""
-  );
-  const [courseName, setCourseName] = useState(
-    searchParams.get("course_name") || ""
-  );
-
-  // Save search
+  // Save search states
   const [showSaveModal, setShowSaveModal] = useState(false);
   const [saveSearchName, setSaveSearchName] = useState("");
   const [saveError, setSaveError] = useState("");
   const [saveSuccess, setSaveSuccess] = useState("");
 
+  // Fetch sets bij laden pagina (en bij URL params change)
   useEffect(() => {
     fetchSets();
   }, [searchParams]);
@@ -66,14 +52,11 @@ export default function Community() {
     try {
       setLoading(true);
       const params = new URLSearchParams();
-
       if (searchQuery.trim()) params.append("search", searchQuery.trim());
       if (schoolId) params.append("school_id", schoolId);
       if (studyYear) params.append("study_year", studyYear);
-      if (programmeName.trim())
-        params.append("programme_name", programmeName.trim());
-      if (courseName.trim())
-        params.append("course_name", courseName.trim());
+      if (programmeName.trim()) params.append("programme_name", programmeName.trim());
+      if (courseName.trim()) params.append("course_name", courseName.trim());
 
       const url = params.toString() ? `${API_URL}?${params}` : API_URL;
       const response = await fetch(url);
@@ -87,40 +70,17 @@ export default function Community() {
     }
   }
 
-  // ✅ SCHOOL AUTOCOMPLETE – verschijnt zodra je typt
-  useEffect(() => {
-    if (!schoolQuery.trim()) {
-      setSchoolSuggestions([]);
-      setShowSchoolDropdown(false);
-      return;
-    }
-
-    setShowSchoolDropdown(true);
-
-    fetch(
-      `${SCHOOL_AUTOCOMPLETE_URL}?q=${encodeURIComponent(schoolQuery)}`
-    )
-      .then((res) => res.json())
-      .then((data) => setSchoolSuggestions(data))
-      .catch(() => setSchoolSuggestions([]));
-  }, [schoolQuery]);
-
   function handleSearch(e) {
     e.preventDefault();
-    setShowSchoolDropdown(false);
     fetchSets();
   }
 
+  // Check of er filters actief zijn
   function hasActiveFilters() {
-    return (
-      searchQuery.trim() ||
-      schoolId ||
-      studyYear ||
-      programmeName.trim() ||
-      courseName.trim()
-    );
+    return searchQuery.trim() || schoolId || studyYear || programmeName.trim() || courseName.trim();
   }
 
+  // Zoekopdracht opslaan
   async function handleSaveSearch(e) {
     e.preventDefault();
     setSaveError("");
@@ -165,11 +125,12 @@ export default function Community() {
     }
   }
 
+  // Shared content voor beide layouts
   const communityContent = (
     <>
       <h1>Ontdek Flashcards</h1>
       <p className="subtitle">
-        Vind de perfecte flashcardsets van medestudenten.
+        Vind de perfecte flashcardsets van medestudenten en verbeter je leerervaring.
       </p>
 
       <form className="filter-row" onSubmit={handleSearch}>
@@ -179,91 +140,77 @@ export default function Community() {
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
         />
-
-        {/* SCHOOL AUTOCOMPLETE */}
-        <div className="autocomplete-wrapper">
-          <input
-            className="filter-input"
-            placeholder="School / Universiteit"
-            value={schoolQuery}
-            onChange={(e) => {
-              setSchoolQuery(e.target.value);
-              setSchoolId("");
-              setShowSchoolDropdown(true);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                setShowSchoolDropdown(false);
-              }
-            }}
-            onBlur={() => {
-              setTimeout(() => setShowSchoolDropdown(false), 150);
-            }}
-          />
-
-          {showSchoolDropdown && (
-            <ul className="autocomplete-list">
-              {schoolSuggestions.length === 0 ? (
-                <li className="autocomplete-empty">Geen resultaten</li>
-              ) : (
-                schoolSuggestions.map((school) => (
-                  <li
-                    key={school.id}
-                    onClick={() => {
-                      setSchoolId(school.id);
-                      setSchoolQuery(school.name);
-                      setSchoolSuggestions([]);
-                      setShowSchoolDropdown(false);
-                    }}
-                  >
-                    {school.name}
-                  </li>
-                ))
-              )}
-            </ul>
-          )}
-        </div>
-
+        <select value={schoolId} onChange={(e) => setSchoolId(e.target.value)}>
+          <option value="">School/Universiteit</option>
+          <option value="1">EHB</option>
+          <option value="2">KU Leuven</option>
+          <option value="3">UGent</option>
+          <option value="4">VUB</option>
+          <option value="5">UAntwerpen</option>
+        </select>
         <input
           className="filter-input"
           placeholder="Opleiding"
           value={programmeName}
           onChange={(e) => setProgrammeName(e.target.value)}
         />
-
         <select value={studyYear} onChange={(e) => setStudyYear(e.target.value)}>
           <option value="">Jaar</option>
           <option value="1">1e jaar</option>
           <option value="2">2e jaar</option>
           <option value="3">3e jaar</option>
         </select>
-
         <input
           className="filter-input"
           placeholder="Vaknaam"
           value={courseName}
           onChange={(e) => setCourseName(e.target.value)}
         />
-
-        <button type="submit" className="search-btn">
-          Zoeken
-        </button>
-
+        <button type="submit" className="search-btn">Zoeken</button>
         {isLoggedIn && hasActiveFilters() && (
           <button
             type="button"
             className="save-search-btn"
             onClick={() => setShowSaveModal(true)}
+            title="Zoekopdracht opslaan"
           >
             💾
           </button>
         )}
       </form>
 
-      {loading && <p>Laden...</p>}
-      {error && <p>{error}</p>}
+      {/* Save Search Modal */}
+      {showSaveModal && (
+        <div className="modal-overlay" onClick={() => setShowSaveModal(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <h2>Zoekopdracht opslaan</h2>
+            <form onSubmit={handleSaveSearch}>
+              <input
+                type="text"
+                placeholder="Naam voor deze zoekopdracht"
+                value={saveSearchName}
+                onChange={(e) => setSaveSearchName(e.target.value)}
+                autoFocus
+              />
+              {saveError && <p className="modal-error">{saveError}</p>}
+              {saveSuccess && <p className="modal-success">{saveSuccess}</p>}
+              <div className="modal-buttons">
+                <button type="button" onClick={() => setShowSaveModal(false)}>
+                  Annuleren
+                </button>
+                <button type="submit" className="primary">
+                  Opslaan
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {loading && <p className="community-loading">Laden...</p>}
+      {error && <p className="community-error">{error}</p>}
       {!loading && !error && sets.length === 0 && (
-        <p>Geen flashcard sets gevonden.</p>
+        <p className="community-empty">Geen flashcard sets gevonden.</p>
       )}
 
       {!loading && !error && sets.length > 0 && (
@@ -273,6 +220,11 @@ export default function Community() {
               <span className="tag">{set.course_name || "Algemeen"}</span>
               <h3>{set.title}</h3>
               <p>{set.description || "Geen beschrijving"}</p>
+              <div className="set-card-meta">
+                <span>📚 {set.cards_count || 0} kaarten</span>
+                <span>❤️ {set.like_count || 0}</span>
+              </div>
+              <p className="set-owner">Door: {set.owner_name}</p>
               <button
                 className="open-btn"
                 onClick={() => navigate(`/flashcardset/${set.id}`)}
@@ -286,6 +238,7 @@ export default function Community() {
     </>
   );
 
+  // Ingelogde user layout (met sidebar)
   if (isLoggedIn) {
     return (
       <div className="dashboard-layout">
@@ -297,6 +250,7 @@ export default function Community() {
     );
   }
 
+  // Niet ingelogde layout (met navbar en footer)
   return (
     <div className="community-page">
       <Navbar />
