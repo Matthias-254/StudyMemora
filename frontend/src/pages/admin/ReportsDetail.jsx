@@ -4,16 +4,31 @@ import AdminSideNav from "../../components/AdminSideNav";
 import "../../styles/pages/admin/ReportsDetail.css";
 
 export default function ReportsDetail() {
+  // Navigatie gebruiken om terug te gaan naar de lijst
   const navigate = useNavigate();
+
+  // Het id van de melding ophalen uit de URL
   const { id } = useParams();
 
+  // De geselecteerde melding
   const [report, setReport] = useState(null);
+
+  // States om de laadstatus en fouten te beheren
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  // Tekst voor de waarschuwing die de admin kan sturen
   const [warningText, setWarningText] = useState("");
 
+  //flashcards state
+  const [flashcards, setFlashcards] = useState([]);
+  const [flashcardsLoading, setFlashcardsLoading] = useState(false);
+  const [flashcardsError, setFlashcardsError] = useState(null);
+
+  // Melding ophalen zodra de pagina opent of het id verandert
   useEffect(() => {
     setLoading(true);
+
     fetch(`http://localhost:3000/api/admin/reports/${id}`)
       .then(async (res) => {
         if (!res.ok) throw new Error(await res.text());
@@ -24,33 +39,58 @@ export default function ReportsDetail() {
       .finally(() => setLoading(false));
   }, [id]);
 
+  //Flashcards ophalen voor deze melding
+  useEffect(() => {
+    if (!id) return;
+
+    setFlashcardsLoading(true);
+    setFlashcardsError(null);
+
+    fetch(`http://localhost:3000/api/admin/reports/${id}/flashcards`)
+      .then(async (res) => {
+        if (!res.ok) throw new Error(await res.text());
+        return res.json();
+      })
+      .then(setFlashcards)
+      .catch((e) => setFlashcardsError(e.message))
+      .finally(() => setFlashcardsLoading(false));
+  }, [id]);
+
+  //melding sluiten (niet terecht)
   const closeReport = async () => {
     await fetch(`http://localhost:3000/api/admin/reports/${id}/close`, {
       method: "PATCH",
     });
+
     navigate("/admin/reports");
   };
 
+  //de volledige flashcard set verbergen
   const hideSet = async () => {
     await fetch(`http://localhost:3000/api/admin/reports/${id}/hide-set`, {
       method: "PATCH",
     });
+
     navigate("/admin/reports");
   };
 
+  //de volledige flashcard set verwijderen
   const deleteSet = async () => {
     await fetch(`http://localhost:3000/api/admin/reports/${id}/delete-set`, {
       method: "PATCH",
     });
+
     navigate("/admin/reports");
   };
 
+  //waarschuwing sturen naar de gebruiker
   const sendWarning = async () => {
     await fetch(`http://localhost:3000/api/admin/reports/${id}/warn`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ message: warningText }),
     });
+
     setWarningText("");
     alert("Waarschuwing verstuurd!");
   };
@@ -100,22 +140,56 @@ export default function ReportsDetail() {
               </div>
             </section>
 
+            {/*compacte flashcards preview */}
             <section className="card flashcards">
-              <h2>Flashcards set</h2>
+              <div className="flashcards-header">
+                <h2>Flashcards set</h2>
+                <span className="flashcards-meta">
+                  {flashcardsLoading
+                    ? "Laden..."
+                    : flashcardsError
+                    ? "Kon flashcards niet laden"
+                    : `${flashcards.length} kaart(en) getoond`}
+                </span>
+              </div>
 
-              {[1, 2].map((i) => (
-                <div key={i} className="flashcard">
-                  <div className="flashcard-col">
-                    <label>Vraag</label>
-                    <div className="flashcard-box">Een vieze woord</div>
-                  </div>
-
-                  <div className="flashcard-col">
-                    <label>Antwoord</label>
-                    <div className="flashcard-box">Een vieze woord</div>
-                  </div>
+              {flashcardsError && (
+                <div className="flashcards-empty">
+                  Fout: {flashcardsError}
                 </div>
-              ))}
+              )}
+
+              {!flashcardsLoading &&
+                !flashcardsError &&
+                flashcards.length === 0 && (
+                  <div className="flashcards-empty">
+                    Geen flashcards gevonden voor deze set.
+                  </div>
+                )}
+
+              {!flashcardsLoading &&
+                !flashcardsError &&
+                flashcards.length > 0 && (
+                  <div className="flashcards-list">
+                    {flashcards.map((card) => (
+                      <div key={card.id} className="flashcard-row">
+                        <div className="flashcard-cell">
+                          <label>Vraag</label>
+                          <p className="flashcard-text">
+                            {card.question}
+                          </p>
+                        </div>
+
+                        <div className="flashcard-cell">
+                          <label>Antwoord</label>
+                          <p className="flashcard-text">
+                            {card.answer}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
             </section>
 
             <section className="actions">

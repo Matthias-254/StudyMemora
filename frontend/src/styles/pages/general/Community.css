@@ -7,6 +7,7 @@
 
 h1{
   color: black;
+  text-align: center;
 }
 
 .community-page h1 {
@@ -25,6 +26,7 @@ h1{
   text-align: center;
   color: #666;
   margin-bottom: 35px;
+  padding-bottom: 20px;
 }
 
 /* FILTERS */
@@ -346,4 +348,6 @@ h1{
 .info-modal .open-btn {
   width: 100%;
   margin-top: 1rem;
+.set-card-meta{
+  color: black;
 }

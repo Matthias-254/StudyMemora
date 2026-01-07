@@ -8,41 +8,67 @@ const SCHOOLS_URL = "http://localhost:3000/api/flashcard-sets/schools";
 export default function MakeSet() {
   const navigate = useNavigate();
 
+  /* =========================
+     Basis set info
+     ========================= */
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
 
-  // 🔘 Deel van school
-  const [isSchoolSet, setIsSchoolSet] = useState(false);
-
-  // 🔒 Privé checkbox (checked = private, unchecked = community)
+  /* =========================
+     Privé / Community
+     ========================= */
   const [isPrivate, setIsPrivate] = useState(true);
 
-  // School dropdown data
+  /* =========================
+     Deel van school
+     ========================= */
+  const [isSchoolSet, setIsSchoolSet] = useState(false);
+
+  /* =========================
+     🆕 School (1 veld voor alles)
+     ========================= */
+  const [schoolText, setSchoolText] = useState(""); // 🆕 input voor bestaande + nieuwe school
+
+  /* =========================
+     Scholen ophalen (voor suggesties)
+     ========================= */
   const [schools, setSchools] = useState([]);
   const [schoolsLoading, setSchoolsLoading] = useState(false);
   const [schoolsError, setSchoolsError] = useState("");
 
-  // School selectie (dropdown value = id)
-  const [selectedSchoolId, setSelectedSchoolId] = useState("");
-
-  // School info
+  /* =========================
+     School extra info
+     ========================= */
   const [year, setYear] = useState("");
   const [opleiding, setOpleiding] = useState("");
-
-  // ✅ Vak is nu een gewone input
   const [subjectText, setSubjectText] = useState("");
 
+  /* =========================
+     Flashcards
+     ========================= */
   const [cards, setCards] = useState([
     { question: "", answer: "" },
     { question: "", answer: "" },
   ]);
 
-  // Alleen opslaan als schoolset aan staat
+  /* =========================
+     Vak alleen bij schoolset
+     ========================= */
   const subjectFinal = useMemo(() => {
-    if (!isSchoolSet) return "";
-    return subjectText.trim();
+    return isSchoolSet ? subjectText.trim() : "";
   }, [subjectText, isSchoolSet]);
 
+  /* =========================
+     🆕 Schoolnaam naar backend
+     (altijd STRING)
+     ========================= */
+  const schoolName = useMemo(() => {
+    return isSchoolSet ? schoolText.trim() : "";
+  }, [schoolText, isSchoolSet]);
+
+  /* =========================
+     Scholen ophalen
+     ========================= */
   useEffect(() => {
     fetchSchools();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -58,14 +84,7 @@ export default function MakeSet() {
         headers: { Authorization: `Bearer ${token}` },
       });
 
-      if (!res.ok) {
-        let msg = "Kon scholen niet ophalen";
-        try {
-          const j = await res.json();
-          if (j?.message) msg = j.message;
-        } catch {}
-        throw new Error(msg);
-      }
+      if (!res.ok) throw new Error("Kon scholen niet ophalen");
 
       const data = await res.json();
       setSchools(Array.isArray(data) ? data : []);
@@ -76,6 +95,9 @@ export default function MakeSet() {
     }
   }
 
+  /* =========================
+     Kaarten helpers
+     ========================= */
   const updateCard = (i, field, value) => {
     setCards((prev) => {
       const copy = [...prev];
@@ -94,7 +116,7 @@ export default function MakeSet() {
     setIsSchoolSet((prev) => {
       const next = !prev;
       if (!next) {
-        setSelectedSchoolId("");
+        setSchoolText("");   // 🆕 reset school
         setYear("");
         setOpleiding("");
         setSubjectText("");
@@ -103,6 +125,9 @@ export default function MakeSet() {
     });
   };
 
+  /* =========================
+     Opslaan
+     ========================= */
   const handleSave = async () => {
     const cleanedCards = cards
       .map((c) => ({
@@ -116,25 +141,19 @@ export default function MakeSet() {
       return alert("Minstens één kaart is verplicht");
 
     if (isSchoolSet) {
-      if (!selectedSchoolId) return alert("Selecteer een school");
+      if (!schoolName) return alert("School is verplicht");
       if (!subjectText.trim()) return alert("Vak is verplicht");
     }
 
     const token = localStorage.getItem("token");
 
-    // 🔑 backend verwacht school als NAME string
-    const selectedSchoolName =
-      isSchoolSet && selectedSchoolId
-        ? schools.find((s) => String(s.id) === String(selectedSchoolId))?.name || ""
-        : "";
-
     const payload = {
       title: title.trim(),
       description: description.trim(),
-
       visibility: isPrivate ? "private" : "community",
 
-      school: isSchoolSet ? selectedSchoolName : "",
+      // 🆕 altijd string → backend maakt school aan indien nodig
+      school: schoolName,
       year: isSchoolSet ? year.trim() : "",
       opleiding: isSchoolSet ? opleiding.trim() : "",
       subject: subjectFinal,
@@ -159,6 +178,9 @@ export default function MakeSet() {
     }
   };
 
+  /* =========================
+     Render
+     ========================= */
   return (
     <div className="makeset-page">
       <header className="makeset-topbar">
@@ -190,7 +212,7 @@ export default function MakeSet() {
             />
           </div>
 
-          {/* 🔒 Privé checkbox */}
+          {/* Privé */}
           <div className="form-row checkbox-row">
             <label className="checkbox-label">
               Privé
@@ -202,7 +224,7 @@ export default function MakeSet() {
             </label>
           </div>
 
-          {/* 🎓 Deel van School */}
+          {/* Deel van school */}
           <div className="form-row checkbox-row">
             <label className="checkbox-label">
               Deel van School
@@ -214,42 +236,29 @@ export default function MakeSet() {
             </label>
           </div>
 
-          {/* 🎓 School fields */}
+          {/* 🆕 School (1 veld) */}
           {isSchoolSet && (
             <>
-              <div className="grid-2">
-                <div className="form-row">
-                  <label>School</label>
-                  <select
-                    value={selectedSchoolId}
-                    onChange={(e) => setSelectedSchoolId(e.target.value)}
-                    disabled={schoolsLoading}
-                  >
-                    <option value="">
-                      {schoolsLoading ? "Scholen laden..." : "Selecteer school"}
-                    </option>
-                    {schools.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name}
-                      </option>
-                    ))}
-                  </select>
+              <div className="form-row">
+                <label>School</label>
+                <input
+                  list="schools-list"
+                  placeholder="Typ of kies je school"
+                  value={schoolText}
+                  onChange={(e) => setSchoolText(e.target.value)}
+                />
 
-                  {schoolsError && (
-                    <div style={{ color: "crimson", fontSize: 13 }}>
-                      {schoolsError}
-                    </div>
-                  )}
-                </div>
+                <datalist id="schools-list">
+                  {schools.map((s) => (
+                    <option key={s.id} value={s.name} />
+                  ))}
+                </datalist>
 
-                <div className="form-row">
-                  <label>Opleiding</label>
-                  <input
-                    placeholder="Bijv. Wetenschappen"
-                    value={opleiding}
-                    onChange={(e) => setOpleiding(e.target.value)}
-                  />
-                </div>
+                {schoolsError && (
+                  <div style={{ color: "crimson", fontSize: 13 }}>
+                    {schoolsError}
+                  </div>
+                )}
               </div>
 
               <div className="grid-2">
@@ -272,6 +281,15 @@ export default function MakeSet() {
                   />
                 </div>
               </div>
+
+              <div className="form-row">
+                <label>Opleiding</label>
+                <input
+                  placeholder="Bijv. Wetenschappen"
+                  value={opleiding}
+                  onChange={(e) => setOpleiding(e.target.value)}
+                />
+              </div>
             </>
           )}
         </section>
@@ -282,11 +300,7 @@ export default function MakeSet() {
           <section className="card" key={i}>
             <div className="card-header">
               <h3>Kaart {i + 1}</h3>
-              <button
-                className="delete"
-                type="button"
-                onClick={() => removeCard(i)}
-              >
+              <button className="delete" onClick={() => removeCard(i)}>
                 Wissen
               </button>
             </div>
@@ -295,33 +309,33 @@ export default function MakeSet() {
               <div className="form-row">
                 <label>Vraag</label>
                 <input
-                  placeholder="Typ hier de vraag"
                   value={card.question}
-                  onChange={(e) => updateCard(i, "question", e.target.value)}
+                  onChange={(e) =>
+                    updateCard(i, "question", e.target.value)
+                  }
                 />
               </div>
 
               <div className="form-row">
                 <label>Antwoord</label>
                 <input
-                  placeholder="Typ hier het antwoord"
                   value={card.answer}
-                  onChange={(e) => updateCard(i, "answer", e.target.value)}
+                  onChange={(e) =>
+                    updateCard(i, "answer", e.target.value)
+                  }
                 />
               </div>
             </div>
           </section>
         ))}
 
-        <button className="add-btn" type="button" onClick={addCard}>
+        <button className="add-btn" onClick={addCard}>
           + Kaart toevoegen
         </button>
 
         <div className="actions">
-          <button type="button" onClick={() => navigate("/dashboard")}>
-            Annuleren
-          </button>
-          <button className="primary" type="button" onClick={handleSave}>
+          <button onClick={() => navigate("/dashboard")}>Annuleren</button>
+          <button className="primary" onClick={handleSave}>
             Set Opslaan
           </button>
         </div>

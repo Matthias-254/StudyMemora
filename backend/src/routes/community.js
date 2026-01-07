@@ -3,7 +3,6 @@ import db from '../config/db.js';
 import { query, body, validationResult } from 'express-validator';
 import auth from '../middleware/auth.js';
 
-
 const router = express.Router();
 
 /* HELPER: VALIDATIE RESULTAAT */

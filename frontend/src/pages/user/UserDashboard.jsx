@@ -86,7 +86,7 @@ export default function UserDashboard() {
             </button>
 
             <button className="btn manual-btn" onClick={goToManual}>
-              ✏️ Handmatig
+              ✏️ Handmatig aanmaken
             </button>
           </div>
 
