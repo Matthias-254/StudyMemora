@@ -1,0 +1,82 @@
+.ai-generate-page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px;
+  }
+  
+  .ai-title {
+    font-size: 32px;
+    margin-bottom: 30px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  
+  .ai-upload {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 30px;
+  }
+  
+  .ai-upload input {
+    padding: 8px;
+  }
+  
+  .ai-upload button {
+    padding: 10px 18px;
+    background: #111;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  
+  .ai-upload button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  
+  .ai-error {
+    color: crimson;
+    font-weight: 600;
+    margin-bottom: 20px;
+  }
+  
+  .ai-subtitle {
+    margin: 30px 0 15px;
+  }
+  
+  .ai-results {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  
+  .ai-card {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    border: 1px solid #e5e7eb;
+  }
+  
+  .ai-card strong {
+    color: #111;
+  }
+  
+  .ai-card p {
+    margin: 6px 0 12px;
+    color: #333;
+  }
+  
+  .ai-use-btn {
+    margin-top: 30px;
+    padding: 12px 20px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  

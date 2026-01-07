@@ -81,9 +81,12 @@ export default function UserDashboard() {
           <h2>Flashcards set maken</h2>
 
           <div className="dashboard-actions">
-            <button className="btn ai-btn">
-              📄 AI Generator upload PDF
-            </button>
+          <button
+  className="btn ai-btn"
+  onClick={() => navigate("/user/ai-generate")}
+>
+  📄 AI Generator upload PDF
+</button>
 
             <button className="btn manual-btn" onClick={goToManual}>
               ✏️ Handmatig

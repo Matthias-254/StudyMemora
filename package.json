@@ -2,6 +2,8 @@
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "dotenv": "^17.2.3",
-    "openai": "^6.15.0"
+    "multer": "^2.0.2",
+    "openai": "^6.15.0",
+    "pdf-parse": "^1.1.1"
   }
 }
