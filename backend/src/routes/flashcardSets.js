@@ -275,34 +275,10 @@ router.patch("/:id/visibility", auth, async (req, res) => {
   res.json({ message: "Zichtbaarheid aangepast" });
 });
 
-  try {
-    // 1. Set ophalen met owner info en school
-    const [setRows] = await connection.query(
-      `
-      SELECT
-        fs.id,
-        fs.owner_id,
-        fs.title,
-        fs.description,
-        fs.course_name AS subject,
-        fs.is_public,
-        fs.cards_count,
-        fs.like_count,
-        fs.study_year,
-        fs.programme_name,
-        fs.created_at,
-        u.name AS owner_name,
-        s.name AS school_name
-      FROM flashcard_sets fs
-      JOIN users u ON fs.owner_id = u.id
-      LEFT JOIN schools s ON fs.school_id = s.id
-      WHERE fs.id = ?
-      AND fs.is_deleted = 0
-      `,
-      [setId]
 /* ======================================================
    PUT /api/flashcard-sets/:id
    💬 Set bewerken (zelfde logica als aanmaken)
+====================================================== */
 router.put("/:id", auth, async (req, res) => {
   const setId = req.params.id;
   const userId = req.user.id;
@@ -355,18 +331,6 @@ router.put("/:id", auth, async (req, res) => {
 
   await db.query("DELETE FROM flashcards WHERE set_id = ?", [setId]);
 
-    // 2. Check of user deze set heeft geliket
-    let isLiked = false;
-    if (userId) {
-      const [likeRows] = await connection.query(
-        'SELECT 1 FROM set_likes WHERE user_id = ? AND set_id = ?',
-        [userId, setId]
-      );
-      isLiked = likeRows.length > 0;
-    }
-
-    // 3. Flashcards ophalen
-    const [cards] = await connection.query(
   for (let i = 0; i < cards.length; i++) {
     await db.query(
       `
@@ -376,32 +340,6 @@ router.put("/:id", auth, async (req, res) => {
       `,
       [setId, cards[i].question, cards[i].answer, i + 1]
     );
-
-    res.json({
-      set: {
-        id: set.id,
-        title: set.title,
-        description: set.description,
-        subject: set.subject,
-        visibility: set.is_public ? 'community' : 'private',
-        cardsCount: set.cards_count,
-        likeCount: set.like_count,
-        studyYear: set.study_year,
-        programmeName: set.programme_name,
-        schoolName: set.school_name,
-        ownerName: set.owner_name,
-        ownerId: set.owner_id,
-        isOwner: set.owner_id === userId,
-        isLiked,
-        createdAt: set.created_at
-      },
-      cards
-    });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: 'Kon flashcards niet ophalen.' });
-  } finally {
-    connection.release();
   }
 
   res.json({ message: "Set bijgewerkt" });
