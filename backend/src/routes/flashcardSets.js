@@ -204,20 +204,28 @@ router.get('/:setId', optionalAuth, async (req, res) => {
   const connection = await db.getConnection();
 
   try {
-    // 1. Set ophalen
+    // 1. Set ophalen met owner info en school
     const [setRows] = await connection.query(
       `
       SELECT
-        id,
-        owner_id,
-        title,
-        description,
-        course_name AS subject,
-        is_public,
-        cards_count
-      FROM flashcard_sets
-      WHERE id = ?
-      AND is_deleted = 0
+        fs.id,
+        fs.owner_id,
+        fs.title,
+        fs.description,
+        fs.course_name AS subject,
+        fs.is_public,
+        fs.cards_count,
+        fs.like_count,
+        fs.study_year,
+        fs.programme_name,
+        fs.created_at,
+        u.name AS owner_name,
+        s.name AS school_name
+      FROM flashcard_sets fs
+      JOIN users u ON fs.owner_id = u.id
+      LEFT JOIN schools s ON fs.school_id = s.id
+      WHERE fs.id = ?
+      AND fs.is_deleted = 0
       `,
       [setId]
     );
@@ -234,7 +242,17 @@ router.get('/:setId', optionalAuth, async (req, res) => {
       return res.status(403).json({ message: 'Geen toegang tot deze set.' });
     }
 
-    // 2. Flashcards ophalen
+    // 2. Check of user deze set heeft geliket
+    let isLiked = false;
+    if (userId) {
+      const [likeRows] = await connection.query(
+        'SELECT 1 FROM set_likes WHERE user_id = ? AND set_id = ?',
+        [userId, setId]
+      );
+      isLiked = likeRows.length > 0;
+    }
+
+    // 3. Flashcards ophalen
     const [cards] = await connection.query(
       `
       SELECT id, question, answer, position
@@ -252,7 +270,16 @@ router.get('/:setId', optionalAuth, async (req, res) => {
         description: set.description,
         subject: set.subject,
         visibility: set.is_public ? 'community' : 'private',
-        cardsCount: set.cards_count
+        cardsCount: set.cards_count,
+        likeCount: set.like_count,
+        studyYear: set.study_year,
+        programmeName: set.programme_name,
+        schoolName: set.school_name,
+        ownerName: set.owner_name,
+        ownerId: set.owner_id,
+        isOwner: set.owner_id === userId,
+        isLiked,
+        createdAt: set.created_at
       },
       cards
     });
