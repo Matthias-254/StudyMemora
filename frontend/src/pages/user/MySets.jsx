@@ -99,7 +99,7 @@ export default function MySets() {
               className="btn manual-btn"
               onClick={() => navigate("/user/makeset")}
             >
-              + Nieuwe Set
+              Nieuwe Set maken 
             </button>
           </div>
 
