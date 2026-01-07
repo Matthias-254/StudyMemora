@@ -1,9 +1,14 @@
-/* PAGE */
+
 .report-detail {
   padding: 32px;
   max-width: 100%;
   background: #f7f8fa;
   color: #111;
+}
+
+
+.admin-content {
+  margin-left: 260px; 
 }
 
 /* Back */
@@ -56,7 +61,7 @@
   color: #111;
 }
 
-/* Flashcards */
+
 .flashcards h2 {
   margin-bottom: 20px;
   font-size: 18px;
@@ -182,4 +187,63 @@
   display: flex;
   gap: 12px;
   margin-top: 14px;
+}
+
+
+/* Compacte flashcards preview  */
+
+
+.card.flashcards {
+  max-width: 900px;
+}
+
+.flashcards-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.flashcards-meta {
+  font-size: 0.9rem;
+  opacity: 0.7;
+}
+
+.flashcards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.flashcard-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding: 12px;
+  border: 1px solid #eee;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.flashcard-cell label {
+  display: block;
+  font-size: 0.8rem;
+  opacity: 0.65;
+  margin-bottom: 6px;
+}
+
+.flashcard-text {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.flashcards-empty {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f7f7f7;
+  font-size: 0.95rem;
 }
