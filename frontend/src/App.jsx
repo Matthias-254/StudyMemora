@@ -18,6 +18,7 @@ import UserProfile from "./pages/user/UserProfile.jsx";
 import UpdateProfile from "./pages/user/UpdateProfile.jsx";
 import MySetUpdate from "./pages/user/MySetUpdate";
 import SavedSearches from "./pages/user/SavedSearches.jsx";
+import AIGenerateSet from "./pages/user/AIGenerateSet.jsx";
 
 
 /*Admin*/
@@ -56,6 +57,8 @@ export default function App() {
             <Route path="/user/sets/:id/edit" element={<MySetUpdate />} />
             
             <Route path="/saved-searches" element={<SavedSearches />} />
+            <Route path="/user/ai-generate" element={<AIGenerateSet />} />
+
            
             {/*Admin*/}
             <Route path="/admin/dashboard" element={<AdminDashboard />} />
