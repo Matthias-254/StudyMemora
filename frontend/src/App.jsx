@@ -43,8 +43,7 @@ export default function App() {
             <Route path="/contact" element={<Contact />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
-            <Route path="/flashcardset/:setId" element={<FlashcardSetDetail />} />
-            <Route path="/flashcardset/:setId/study" element={<Flashcard />} />
+            <Route path="/flashcardset/:setId" element={<Flashcard />} />
 
             {/*User*/}
             <Route path="/user/dashboard" element={<UserDashboard />} />

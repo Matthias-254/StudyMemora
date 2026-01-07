@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { FiInfo, FiX, FiUser, FiLayers, FiBook, FiCalendar, FiHeart } from "react-icons/fi";
 import "../../styles/pages/general/Community.css";
 import Navbar from "../../components/Navbar.jsx";
 import Footer from "../../components/Footer.jsx";
@@ -43,6 +44,11 @@ export default function Community() {
   const [saveError, setSaveError] = useState("");
   const [saveSuccess, setSaveSuccess] = useState("");
 
+  // Info modal states
+  const [showInfoModal, setShowInfoModal] = useState(false);
+  const [infoSet, setInfoSet] = useState(null);
+  const [infoLoading, setInfoLoading] = useState(false);
+
   // Fetch sets bij laden pagina (en bij URL params change)
   useEffect(() => {
     fetchSets();
@@ -73,6 +79,26 @@ export default function Community() {
   function handleSearch(e) {
     e.preventDefault();
     fetchSets();
+  }
+
+  // Fetch set info voor modal
+  async function fetchSetInfo(setId) {
+    setInfoLoading(true);
+    setShowInfoModal(true);
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`http://localhost:3000/api/flashcard-sets/${setId}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) throw new Error("Kon info niet laden");
+      const data = await res.json();
+      setInfoSet(data.set);
+    } catch (err) {
+      console.error(err);
+      setInfoSet(null);
+    } finally {
+      setInfoLoading(false);
+    }
   }
 
   // Check of er filters actief zijn
@@ -217,6 +243,13 @@ export default function Community() {
         <div className="set-grid">
           {sets.map((set) => (
             <div key={set.id} className="set-card">
+              <button
+                className="info-btn"
+                onClick={() => fetchSetInfo(set.id)}
+                title="Meer info"
+              >
+                i
+              </button>
               <span className="tag">{set.course_name || "Algemeen"}</span>
               <h3>{set.title}</h3>
               <p>{set.description || "Geen beschrijving"}</p>
@@ -233,6 +266,64 @@ export default function Community() {
               </button>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Info Modal */}
+      {showInfoModal && (
+        <div className="modal-overlay" onClick={() => setShowInfoModal(false)}>
+          <div className="modal-content info-modal" onClick={(e) => e.stopPropagation()}>
+            <button className="modal-close" onClick={() => setShowInfoModal(false)}>
+              <FiX />
+            </button>
+            {infoLoading ? (
+              <div className="info-loading">
+                <div className="spinner"></div>
+                <p>Laden...</p>
+              </div>
+            ) : infoSet ? (
+              <>
+                <h2>{infoSet.title}</h2>
+                {infoSet.description && <p className="info-desc">{infoSet.description}</p>}
+
+                <div className="info-meta">
+                  <div className="info-item">
+                    <FiUser /> <span>{infoSet.ownerName}</span>
+                  </div>
+                  <div className="info-item">
+                    <FiLayers /> <span>{infoSet.cardsCount} kaarten</span>
+                  </div>
+                  {infoSet.subject && (
+                    <div className="info-item">
+                      <FiBook /> <span>{infoSet.subject}</span>
+                    </div>
+                  )}
+                  <div className="info-item">
+                    <FiHeart /> <span>{infoSet.likeCount} likes</span>
+                  </div>
+                  {infoSet.createdAt && (
+                    <div className="info-item">
+                      <FiCalendar /> <span>{new Date(infoSet.createdAt).toLocaleDateString("nl-BE")}</span>
+                    </div>
+                  )}
+                </div>
+
+                {(infoSet.schoolName || infoSet.programmeName || infoSet.studyYear) && (
+                  <div className="info-tags">
+                    {infoSet.schoolName && <span className="tag school">{infoSet.schoolName}</span>}
+                    {infoSet.programmeName && <span className="tag programme">{infoSet.programmeName}</span>}
+                    {infoSet.studyYear && <span className="tag year">Jaar {infoSet.studyYear}</span>}
+                  </div>
+                )}
+
+                <button className="open-btn" onClick={() => navigate(`/flashcardset/${infoSet.id}`)}>
+                  Start Studeren
+                </button>
+              </>
+            ) : (
+              <p>Kon info niet laden.</p>
+            )}
+          </div>
         </div>
       )}
     </>
