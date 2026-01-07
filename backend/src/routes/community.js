@@ -83,6 +83,31 @@ router.get(
   }
 );
 
+/* ======================================================
+   GET /api/community/autocomplete/schools
+   → Geeft bestaande scholen terug (autocomplete)
+   → Leest alleen, maakt niets aan
+====================================================== */
+router.get("/autocomplete/schools", async (req, res) => {
+  const q = req.query.q?.trim();
+
+  if (!q) return res.json([]);
+
+  const [rows] = await db.query(
+    `
+    SELECT DISTINCT s.id, s.name
+    FROM schools s
+    WHERE s.name LIKE ?
+    ORDER BY s.name
+    LIMIT 10
+    `,
+    [`%${q}%`]
+  );
+
+  res.json(rows);
+});
+
+
 /* GET /api/community/sets/:id => Visitor &  UserVolledige set + flashcards */
 router.get('/sets/:id', async (req, res) => {
   const setId = req.params.id;

@@ -1,10 +1,275 @@
-.community-page {
-  background: white !important;
-  width: 100%;
-  margin: auto;
-  padding-top: 10vh;
-}
-
+/* ===============================
+   BASIS PAGINA
+   ======
+   .community-page {
+    background: white !important;
+    width: 100%;
+    margin: auto;
+    padding-top: 10vh;
+  }
+  
+  h1 {
+    color: black;
+    text-align: center;
+  }
+  
+  .community-page h1 {
+    text-align: center;
+    font-size: 36px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #1a1a1a;
+  }
+  
+  .community-page p {
+    margin-bottom: 5vh;
+  }
+  
+  .subtitle {
+    text-align: center;
+    color: #666;
+    padding-bottom: 5vh;
+  }
+  
+  /* ===============================
+     FILTERS
+     =============================== */
+  
+  .filter-row {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+    overflow: visible; /* 👈 BELANGRIJK voor autocomplete */
+  }
+  
+  .filter-row input,
+  .filter-row select {
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    background: white;
+    min-width: 200px;
+    font-size: 14px;
+    color: black;
+  }
+  
+  /* ===============================
+     SET GRID
+     =============================== */
+  
+  .set-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 25px;
+    padding: 10px;
+  }
+  
+  .set-card {
+    background: #f7f1ff;
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  }
+  
+  .set-card h3 {
+    margin: 10px 0;
+    font-size: 20px;
+    color: #222;
+  }
+  
+  .set-card p {
+    color: #555;
+    font-size: 14px;
+  }
+  
+  .tag {
+    background: #e6d8ff;
+    padding: 4px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    color: #6a40d6;
+  }
+  
+  /* ===============================
+     BUTTONS
+     =============================== */
+  
+  .open-btn {
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px 0;
+    background: #463df7;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  
+  .open-btn:hover {
+    background: #2f28c6;
+  }
+  
+  /* SEARCH BUTTON */
+  .search-btn {
+    padding: 12px 24px;
+    background: #463df7;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  
+  .search-btn:hover {
+    background: #2f28c6;
+  }
+  
+  /* SAVE SEARCH BUTTON */
+  .save-search-btn {
+    padding: 12px 16px;
+    background: #10b981;
+    border: none;
+    border-radius: 8px;
+    font-size: 18px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  
+  .save-search-btn:hover {
+    background: #059669;
+  }
+  
+  /* ===============================
+     MODAL
+     =============================== */
+  
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+  }
+  
+  .modal-content {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 400px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  }
+  
+  .modal-content h2 {
+    margin: 0 0 20px 0;
+    color: #1a1a1a;
+    font-size: 20px;
+  }
+  
+  .modal-content input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 15px;
+    box-sizing: border-box;
+  }
+  
+  .modal-content input:focus {
+    outline: none;
+    border-color: #463df7;
+  }
+  
+  .modal-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+  
+  .modal-buttons button {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    border: 1px solid #ccc;
+    background: white;
+    color: #333;
+  }
+  
+  .modal-buttons button.primary {
+    background: #463df7;
+    color: white;
+    border: none;
+  }
+  
+  .modal-buttons button.primary:hover {
+    background: #2f28c6;
+  }
+  
+  .modal-error {
+    color: #dc2626;
+    font-size: 13px;
+    margin: 0 0 10px 0;
+  }
+  
+  .modal-success {
+    color: #10b981;
+    font-size: 13px;
+    margin: 0 0 10px 0;
+  }
+  
+  /* ======================================================
+     AUTOCOMPLETE – SCHOOL / UNIVERSITEIT
+     ====================================================== */
+  
+  .autocomplete-wrapper {
+    position: relative;
+    min-width: 200px;
+  }
+  
+  .autocomplete-list {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    max-height: 220px;
+    overflow-y: auto;
+    z-index: 9999; /* 👈 CRUCIAAL */
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  }
+  
+  .autocomplete-list li {
+    padding: 10px 14px;
+    font-size: 14px;
+    cursor: pointer;
+    color: black;
+    transition: background 0.15s;
+  }
+  
+  .autocomplete-list li:hover {
+    background: #f3f0ff;
+  }
+  
+  .autocomplete-empty {
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #777;
+  }
+  
+=======
 h1{
   color: black;
   text-align: center;
