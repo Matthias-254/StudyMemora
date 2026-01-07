@@ -1,7 +1,15 @@
+/* =========================
+   UserSideNav - Complete CSS
+   ========================= */
+
 /* Sidebar container */
 .user-sidenav {
   width: 220px;
-  min-height: 100vh;
+  height: 100vh;            /* fixed viewport height */
+  position: fixed;          /* fixed on screen */
+  top: 0;
+  left: 0;
+
   background: #ffffff;
   border-right: 1px solid #e5e7eb;
 
@@ -12,22 +20,29 @@
   padding: 0;
   flex-shrink: 0;
 
-  position: relative;
   z-index: 10;
 
-  box-sizing: border-box;   /* houdt padding binnen de breedte */
-  overflow: hidden;         /* voorkomt dat elementen uitsteken */
+  box-sizing: border-box;   /* keeps padding inside width */
+  overflow: hidden;         /* prevents overflow outside sidebar */
 }
 
-/* Alles in de sidebar gebruikt hetzelfde box-model */
+/* Everything uses same box model */
 .user-sidenav * {
   box-sizing: border-box;
 }
 
-/* Bovenste deel (logo + menu) */
+/* Top section (logo + menu) */
 .user-sidenav-top {
   display: flex;
   flex-direction: column;
+
+  flex: 1;                  /* take available space */
+  min-height: 0;            /* needed for scroll children in flex */
+  background: #ffffff;
+
+  position: sticky;         /* keeps top part in place */
+  top: 0;
+  z-index: 2;
 }
 
 /* Logo */
@@ -38,14 +53,21 @@
   color: #111827;
   border-bottom: 1px solid #f3f4f6;
   cursor: pointer;
+  background: #ffffff;      /* prevents transparency when sticky */
 }
 
-/* Menu */
+/* Menu wrapper (scrolls if too long) */
 .user-sidenav-menu {
   display: flex;
   flex-direction: column;
   margin-top: 8px;
   padding: 0 12px;
+
+  flex: 1;
+  min-height: 0;
+
+  overflow-y: auto;         /* scroll ONLY the menu */
+  overflow-x: hidden;
 }
 
 /* Menu links */
@@ -72,14 +94,14 @@
   color: #111827;
 }
 
-/* Actieve link */
+/* Active link */
 .user-sidenav-menu a.active {
   background: #f3f4f6;
   color: #111827;
   font-weight: 600;
 }
 
-/* Streepje bij actieve link */
+/* Left indicator for active link */
 .user-sidenav-menu a.active::before {
   content: "";
   position: absolute;
@@ -91,14 +113,18 @@
   background: #111827;
 }
 
-/* Onderste deel */
+/* Bottom section (logout) */
 .user-sidenav-bottom {
   border-top: 1px solid #f3f4f6;
   padding: 16px 12px;
   background: #fafafa;
+
+  position: sticky;         /* keeps it at the bottom inside sidebar */
+  bottom: 0;
+  z-index: 2;
 }
 
-/* Gebruiker */
+/* User block (kept if you use it later) */
 .user-sidenav-user {
   display: flex;
   align-items: center;
@@ -128,21 +154,25 @@
   font-size: 16px;
 }
 
-/* Uitloggen knop */
+/* Logout button */
 .user-sidenav-logout {
   display: flex;
   align-items: center;
   gap: 12px;
-  color: black;
-  padding: 12px 16px;
+
   width: 100%;
+  padding: 12px 16px;
   border-radius: 8px;
+
   font-size: 14px;
+  font-weight: 500;
+
   color: #6b7280;
   background: none;
   border: none;
   cursor: pointer;
   text-align: left;
+  text-decoration: none;
 }
 
 .user-sidenav-logout:hover {
@@ -150,17 +180,18 @@
   color: #111827;
 }
 
-.profiel{
+/* (Optional) stray class in your file */
+.profiel {
   color: black;
 }
 
-/* Responsive (klein scherm) */
+/* Responsive */
 @media (max-width: 768px) {
   .user-sidenav {
     width: 70px;
   }
 
-  /* Verberg tekst */
+  /* Hide text on small screens */
   .user-sidenav-menu a span,
   .user-sidenav-user-info,
   .user-sidenav-role,
@@ -168,13 +199,13 @@
     display: none;
   }
 
-  /* Menu iconen centreren */
+  /* Center items */
   .user-sidenav-menu a {
     justify-content: center;
     padding: 16px;
   }
 
-  /* Kleinere avatar */
+  /* Smaller avatar */
   .user-avatar-circle {
     width: 32px;
     height: 32px;
