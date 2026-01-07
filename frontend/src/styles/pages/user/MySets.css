@@ -224,4 +224,27 @@
   .set-card-footer {
     flex-wrap: wrap;
   }
+
+  .dashboard-header {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    /* ruimte boven en links zodat hamburger niet overlapt */
+    padding-top: 10px;
+    padding-left: 70px; /* maakt plaats voor hamburger links */
+    padding-right: 16px;
+  }
+
+  .dashboard-header h1 {
+    margin: 0;
+    line-height: 1.15;
+  }
+
+  .dashboard-header p {
+    margin-top: 8px;
+    margin-bottom: 0;
+    max-width: 28rem; /* subtitel mooier gecentreerd */
+  }
 }
