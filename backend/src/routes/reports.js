@@ -1,12 +1,13 @@
-import express from "express";
+import express from "express";  
 import db from "../config/db.js";
-import auth from "../middleware/auth.js";
+import { authenticateJWT, requireAdmin } from "../routes/auth.js"; // middleware voor authenticatie & admin check
 
 const router = express.Router();
 
-/*GET /api/admin/reports*/
-router.get("/admin/reports", async (req, res) => {
+// GET alle open reports (admin)
+router.get("/admin/reports", authenticateJWT, requireAdmin, async (req, res) => {
   try {
+    // Query haalt info van reports + gekoppelde flashcard set + reporter
     const [rows] = await db.query(`
       SELECT
         r.id,
@@ -29,11 +30,12 @@ router.get("/admin/reports", async (req, res) => {
   }
 });
 
-/*GET /api/admin/reports/:id*/
-router.get("/admin/reports/:id", async (req, res) => {
+// GET details van één report (admin)
+router.get("/admin/reports/:id", authenticateJWT, requireAdmin, async (req, res) => {
   const { id } = req.params;
 
   try {
+    // Query haalt specifieke report + gekoppelde gegevens op
     const [rows] = await db.query(`
       SELECT
         r.id,
@@ -61,12 +63,12 @@ router.get("/admin/reports/:id", async (req, res) => {
   }
 });
 
-/*GET /api/admin/reports/:id/flashcards*/
-router.get("/admin/reports/:id/flashcards", async (req, res) => {
+// GET eerste 6 flashcards van de gerapporteerde set (admin)
+router.get("/admin/reports/:id/flashcards", authenticateJWT, requireAdmin, async (req, res) => {
   const { id } = req.params;
 
   try {
-    // 1) set_id ophalen van report
+    // Eerst set_id ophalen
     const [reportRows] = await db.query(
       `SELECT set_id FROM reports WHERE id = ?`,
       [id]
@@ -78,17 +80,14 @@ router.get("/admin/reports/:id/flashcards", async (req, res) => {
 
     const setId = reportRows[0].set_id;
 
-    // 2) flashcards ophalen van set (beperkt tot 6)
-    const [cards] = await db.query(
-      `
+    // Dan flashcards ophalen
+    const [cards] = await db.query(`
       SELECT id, question, answer
       FROM flashcards
       WHERE set_id = ?
       ORDER BY id ASC
       LIMIT 6
-      `,
-      [setId]
-    );
+    `, [setId]);
 
     res.json(cards);
   } catch (err) {
@@ -97,11 +96,12 @@ router.get("/admin/reports/:id/flashcards", async (req, res) => {
   }
 });
 
-/*PATCH /api/admin/reports/:id/close*/
-router.patch("/admin/reports/:id/close", async (req, res) => {
+// PATCH sluit report zonder actie (admin)
+router.patch("/admin/reports/:id/close", authenticateJWT, requireAdmin, async (req, res) => {
   const { id } = req.params;
 
   try {
+    // Status wijzigen naar dismissed
     const [result] = await db.query(`
       UPDATE reports
       SET status = 'dismissed',
@@ -120,16 +120,18 @@ router.patch("/admin/reports/:id/close", async (req, res) => {
   }
 });
 
-/*PATCH /api/admin/reports/:id/hide-set*/
-router.patch("/admin/reports/:id/hide-set", async (req, res) => {
+// PATCH verbergt de set + markeert report als resolved (admin)
+router.patch("/admin/reports/:id/hide-set", authenticateJWT, requireAdmin, async (req, res) => {
   const { id } = req.params;
 
   try {
+    // Eerst set_id ophalen
     const [rows] = await db.query(`SELECT set_id FROM reports WHERE id = ?`, [id]);
     if (rows.length === 0) return res.status(404).json({ error: "Melding niet gevonden" });
 
     const setId = rows[0].set_id;
 
+    // Set verbergen + report afronden
     await db.query(`UPDATE flashcard_sets SET is_hidden = 1 WHERE id = ?`, [setId]);
     await db.query(`UPDATE reports SET status = 'resolved', handled_at = NOW() WHERE id = ?`, [id]);
 
@@ -140,16 +142,18 @@ router.patch("/admin/reports/:id/hide-set", async (req, res) => {
   }
 });
 
-/*PATCH /api/admin/reports/:id/delete-set*/
-router.patch("/admin/reports/:id/delete-set", async (req, res) => {
+// PATCH verwijdert set + markeert report als resolved (admin)
+router.patch("/admin/reports/:id/delete-set", authenticateJWT, requireAdmin, async (req, res) => {
   const { id } = req.params;
 
   try {
+    // Eerst set_id ophalen
     const [rows] = await db.query(`SELECT set_id FROM reports WHERE id = ?`, [id]);
     if (rows.length === 0) return res.status(404).json({ error: "Melding niet gevonden" });
 
     const setId = rows[0].set_id;
 
+    // Set soft-deleten + report afronden
     await db.query(`UPDATE flashcard_sets SET is_deleted = 1 WHERE id = ?`, [setId]);
     await db.query(`UPDATE reports SET status = 'resolved', handled_at = NOW() WHERE id = ?`, [id]);
 
@@ -160,8 +164,8 @@ router.patch("/admin/reports/:id/delete-set", async (req, res) => {
   }
 });
 
-/*POST /api/admin/reports/:id/warn*/
-router.post("/admin/reports/:id/warn", async (req, res) => {
+// POST verstuurt waarschuwing naar gebruiker (admin)
+router.post("/admin/reports/:id/warn", authenticateJWT, requireAdmin, async (req, res) => {
   const { id } = req.params;
   const { message } = req.body;
 
@@ -170,16 +174,19 @@ router.post("/admin/reports/:id/warn", async (req, res) => {
   }
 
   try {
+    // Reporter van report ophalen
     const [rows] = await db.query(`SELECT reporter_id FROM reports WHERE id = ?`, [id]);
     if (rows.length === 0) return res.status(404).json({ error: "Melding niet gevonden" });
 
     const userId = rows[0].reporter_id;
 
+    // Warning schrijven naar database
     await db.query(
       `INSERT INTO warnings (report_id, user_id, message) VALUES (?, ?, ?)`,
       [id, userId, message]
     );
 
+    // Report status updaten
     await db.query(`UPDATE reports SET status = 'in_review' WHERE id = ?`, [id]);
 
     res.json({ ok: true });
@@ -189,21 +196,21 @@ router.post("/admin/reports/:id/warn", async (req, res) => {
   }
 });
 
-// student rapporteert een set
-router.post("/reports", auth, async (req, res) => {
+// POST studenten kunnen zelf een report indienen (niet admin)
+router.post("/reports", authenticateJWT, async (req, res) => {
   const { setId, message } = req.body;
-  const reporterId = req.user.id;
+  const reporterId = req.user.id; // user uit JWT token
 
   if (!setId || !message || !message.trim()) {
     return res.status(400).json({ error: "Vul een reden in" });
   }
 
   try {
-    await db.query(
-      `INSERT INTO reports (set_id, reporter_id, message, status, created_at)
-       VALUES (?, ?, ?, 'open', NOW())`,
-      [setId, reporterId, message.trim()]
-    );
+    // Report aanmaken
+    await db.query(`
+      INSERT INTO reports (set_id, reporter_id, message, status, created_at)
+      VALUES (?, ?, ?, 'open', NOW())
+    `, [setId, reporterId, message.trim()]);
 
     res.json({ ok: true });
   } catch (err) {
