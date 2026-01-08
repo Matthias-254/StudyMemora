@@ -205,7 +205,7 @@ export default function UserDashboard() {
                     key={set.id}
                     type="button"
                     className="fav-card"
-                    onClick={() => navigate(`/sets/${set.id}`)}
+                    onClick={() => navigate(`/flashcardset/${set.id}`)}
                   >
                     {/* ✅ LIKE KNOP toegevoegd (rechtsboven in de card) */}
                     <button
