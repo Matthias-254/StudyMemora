@@ -17,7 +17,6 @@ function Home() {
           <section className="sm-hero">
             <div className="sm-container">
               <div className="sm-hero-content">
-                <p className="sm-eyebrow">StudyMemora</p>
                 <h1 className="sm-hero-title">
                   Studeer Slimmer
                   <br />
