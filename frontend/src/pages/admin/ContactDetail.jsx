@@ -1,25 +1,31 @@
+// React imports voor state en lifecycle
 import { useEffect, useState } from "react";
+
+// Router imports om parameters uit de URL te halen en om te navigeren
 import { useNavigate, useParams } from "react-router-dom";
+
+// Sidebar component (links in beeld)
 import AdminSideNav from "../../components/AdminSideNav";
 
+// Styles voor deze pagina
 import "../../styles/pages/admin/Reports.css";
 import "../../styles/pages/admin/ContactDetail.css";
 
 export default function ContactDetail() {
-  // Het id van het contactbericht ophalen uit de URL
+  // Het id van het contactbericht komt uit de URL
   const { id } = useParams();
 
-  // Navigatie gebruiken om terug te keren naar het overzicht
+  // Om terug te kunnen navigeren
   const navigate = useNavigate();
 
-  // Het volledige contactbericht
+  // State voor de data van het bericht
   const [data, setData] = useState(null);
 
-  // States voor laden en foutafhandeling
+  // States om laden & fouten aan te tonen
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Contactbericht ophalen zodra de pagina opent
+  // Bij het openen van de pagina: data ophalen van de backend
   useEffect(() => {
     setLoading(true);
 
@@ -32,65 +38,76 @@ export default function ContactDetail() {
         }
         return res.json();
       })
-      // De ontvangen data opslaan in state
-      .then((json) => setData(json))
-      // Eventuele foutmelding bewaren
-      .catch((err) => setError(err.message))
-      // Laden stoppen, ongeacht het resultaat
-      .finally(() => setLoading(false));
+      .then((json) => setData(json))      // Data opslaan
+      .catch((err) => setError(err.message)) // Fout opslaan
+      .finally(() => setLoading(false));     // Laden stopt
   }, [id]);
 
   return (
     <div className="admin-layout">
+      {/* Sidebar links */}
       <AdminSideNav />
 
       <main className="admin-content contact-detail">
-        {/* Terug naar het meldingenoverzicht */}
+
+        {/* Terug-knop bovenaan */}
         <button
-          className="back-link contact-back"
+          className="contact-back"
           onClick={() => navigate("/admin/reports")}
         >
           ← Terug
         </button>
 
         <div className="contact-center">
-          {/* Tijdens het ophalen van data */}
+
+          {/* Als data nog aan het laden is */}
           {loading && <div className="contact-state">Laden...</div>}
 
-          {/* Als er iets misgaat met de API */}
+          {/* Als er een fout is */}
           {error && <div className="contact-state">Fout: {error}</div>}
 
-          {/* De inhoud wordt pas getoond zodra het bericht is geladen */}
+          {/* Pas tonen als de data geladen is */}
           {data && (
-            <div className="reports-card contact-card">
-              {/* Basisinformatie van het contactbericht */}
-              <div className="contact-header">
-                <div>
-                  <span className="contact-label">Titel</span>
-                  <h2 className="contact-title">{data.subject}</h2>
+            <div className="contact-card">
 
-                  <span className="contact-label">E-mailadres</span>
-                  <p className="contact-meta">{data.email}</p>
+              {/* Titel van het bericht */}
+              <h2 className="contact-title">{data.subject}</h2>
 
-                  <span className="contact-label">Status</span>
-                  <p className="contact-meta">{data.status}</p>
+              {/* Afzender informatie */}
+              <span className="contact-label">E-mailadres:</span>
 
-                  <span className="contact-label">Ontvangen op</span>
-                  <p className="contact-meta">
-                    {new Date(data.created_at).toLocaleString()}
-                  </p>
-                </div>
-              </div>
+              {(() => {
+                // Vooraf ingevuld mailto-link (handig voor admin)
+                const subject = `Re: ${data.subject ?? "Contactaanvraag"}`;
+                const body = `Hallo,\n\nBedankt voor je bericht.\n\n---\nOrigineel bericht:\n${data.message ?? ""}\n`;
+                const mailto = `mailto:${data.email}?subject=${encodeURIComponent(
+                  subject
+                )}&body=${encodeURIComponent(body)}`;
 
-              {/* De effectieve inhoud van het bericht */}
+                return (
+                  <a href={mailto} className="email-link">
+                    {data.email}
+                  </a>
+                );
+              })()}
+
+              <span className="contact-label">Status:</span>
+              <p className="contact-meta">{data.status}</p>
+
+              <span className="contact-label">Ontvangen op:</span>
+              <p className="contact-meta">
+                {new Date(data.created_at).toLocaleString()}
+              </p>
+
+              {/* Bericht zelf */}
               <div className="contact-message-wrapper">
-                <span className="contact-label">Inhoud</span>
+                <span className="contact-message-label">Inhoud:</span>
                 <div className="contact-message">{data.message}</div>
               </div>
 
-              {/* Acties die de admin kan uitvoeren */}
+              {/* Actie-knoppen voor admin */}
               <div className="contact-actions">
-                {/* Bericht opnieuw als ongelezen markeren */}
+                {/* Markeer als ongelezen */}
                 <button
                   className="btn neutral"
                   onClick={async () => {
@@ -104,7 +121,7 @@ export default function ContactDetail() {
                   Markeer als ongelezen
                 </button>
 
-                {/* Bericht definitief verwijderen */}
+                {/* Verwijder bericht */}
                 <button
                   className="btn delete"
                   onClick={async () => {
