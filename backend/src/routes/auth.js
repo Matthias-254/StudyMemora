@@ -162,7 +162,15 @@ router.post('/login', async (req, res) => {
         );
 
         // Stuurt token naar frontend zodat die weet dat je ingelogd bent
-        return res.json({ token });
+        return res.json({
+  token,
+  user: {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role
+  }
+});
 
     } catch (error) {
         console.error('Login error:', error);
