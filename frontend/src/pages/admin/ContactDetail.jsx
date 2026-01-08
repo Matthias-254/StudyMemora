@@ -25,11 +25,17 @@ export default function ContactDetail() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const token = localStorage.getItem("token");
+
   // Bij het openen van de pagina: data ophalen van de backend
   useEffect(() => {
     setLoading(true);
 
-    fetch(`http://localhost:3000/api/admin/contact/${id}`)
+    fetch(`http://localhost:3000/api/admin/contact/${id}`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
       .then(async (res) => {
         // Als de backend een fout terugstuurt, tonen we die
         if (!res.ok) {
@@ -41,7 +47,7 @@ export default function ContactDetail() {
       .then((json) => setData(json))      // Data opslaan
       .catch((err) => setError(err.message)) // Fout opslaan
       .finally(() => setLoading(false));     // Laden stopt
-  }, [id]);
+  }, [id, token]);
 
   return (
     <div className="admin-layout">
@@ -113,7 +119,12 @@ export default function ContactDetail() {
                   onClick={async () => {
                     await fetch(
                       `http://localhost:3000/api/admin/contact/${id}/unread`,
-                      { method: "PATCH" }
+                      {
+                        method: "PATCH",
+                        headers: {
+                          Authorization: `Bearer ${token}`,
+                        },
+                      }
                     );
                     navigate("/admin/reports");
                   }}
@@ -129,7 +140,12 @@ export default function ContactDetail() {
 
                     await fetch(
                       `http://localhost:3000/api/admin/contact/${id}`,
-                      { method: "DELETE" }
+                      {
+                        method: "DELETE",
+                        headers: {
+                          Authorization: `Bearer ${token}`,
+                        },
+                      }
                     );
                     navigate("/admin/reports");
                   }}
