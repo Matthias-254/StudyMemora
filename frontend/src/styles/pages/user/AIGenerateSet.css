@@ -1,82 +1,158 @@
+/* 🌈 Achtergrond */
+body {
+  margin: 0;
+  background: #f5f2ff;
+  font-family: 'Inter', system-ui, sans-serif;
+  color: #1e1b4b;
+}
+
+/* Pagina */
 .ai-generate-page {
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 40px;
-  }
-  
-  .ai-title {
-    font-size: 32px;
-    margin-bottom: 30px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  
+  min-height: 100vh;
+  padding: 3rem 1rem;
+}
+
+/* Gecentreerde container */
+.ai-container {
+  max-width: 820px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Terugknop */
+.ai-back-btn {
+  background: none;
+  border: none;
+  color: #6d28d9;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  cursor: pointer;
+  align-self: flex-start;
+}
+
+.ai-back-btn:hover {
+  text-decoration: underline;
+}
+
+/* Titel */
+.ai-title {
+  font-size: 2.25rem;
+  font-weight: 700;
+  margin-bottom: 2.5rem;
+}
+
+/* Upload card */
+.ai-upload {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  background: white;
+  padding: 2rem;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  margin-bottom: 2rem;
+}
+
+/* File label */
+.ai-file-label {
+  padding: 0.9rem 1.4rem;
+  background: #f8fafc;
+  border: 2px solid #e2e8f0;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+/* Filename */
+.ai-file-name {
+  flex: 1;
+  color: #4b5563;
+  font-size: 0.95rem;
+}
+
+/* Knoppen */
+.ai-upload button,
+.ai-use-btn {
+  padding: 0.9rem 2rem;
+  background: linear-gradient(135deg, #7c3aed, #6d28d9);
+  border: none;
+  color: white;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ai-upload button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Error */
+.ai-error {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: #fee2e2;
+  border-left: 4px solid #dc2626;
+  color: #991b1b;
+  border-radius: 8px;
+}
+
+/* Subtitle */
+.ai-subtitle {
+  margin: 3rem 0 1.5rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+/* Resultaten */
+.ai-results {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+/* Flashcard */
+.ai-card {
+  background: white;
+  padding: 2rem;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+}
+
+.ai-card strong {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.ai-card p {
+  margin-bottom: 1.2rem;
+  color: #4b5563;
+  line-height: 1.6;
+}
+
+.ai-card p:last-child {
+  margin-bottom: 0;
+}
+
+/* Gebruik knop */
+.ai-use-btn {
+  margin-top: 2.5rem;
+  width: 100%;
+  padding: 1.2rem;
+  font-size: 1.1rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
   .ai-upload {
-    display: flex;
-    gap: 16px;
-    align-items: center;
-    margin-bottom: 30px;
-  }
-  
-  .ai-upload input {
-    padding: 8px;
-  }
-  
-  .ai-upload button {
-    padding: 10px 18px;
-    background: #111;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-  }
-  
-  .ai-upload button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-  
-  .ai-error {
-    color: crimson;
-    font-weight: 600;
-    margin-bottom: 20px;
-  }
-  
-  .ai-subtitle {
-    margin: 30px 0 15px;
-  }
-  
-  .ai-results {
-    display: flex;
     flex-direction: column;
-    gap: 16px;
+    align-items: stretch;
   }
-  
-  .ai-card {
-    background: white;
-    border-radius: 10px;
-    padding: 20px;
-    border: 1px solid #e5e7eb;
+
+  .ai-file-name {
+    text-align: center;
   }
-  
-  .ai-card strong {
-    color: #111;
-  }
-  
-  .ai-card p {
-    margin: 6px 0 12px;
-    color: #333;
-  }
-  
-  .ai-use-btn {
-    margin-top: 30px;
-    padding: 12px 20px;
-    background: #2563eb;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  
+}
