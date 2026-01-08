@@ -151,12 +151,9 @@
 /* ===============================
    FAVORIETEN – FULL WIDTH GRID
 ================================ */
-
 .favorites-grid {
   width: 100%;
   display: grid;
-
-  /* 🔥 Meerdere naast elkaar + volledige breedte */
   grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
   gap: 24px;
 }
@@ -175,6 +172,8 @@
   flex-direction: column;
   gap: 12px;
   transition: all 0.2s ease;
+
+  position: relative; /* nodig voor like knop rechtsboven */
 }
 
 .fav-card:hover {
@@ -190,8 +189,8 @@
 /* bovenste rij */
 .fav-top {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 10px;
 }
 
 .fav-tag {
@@ -201,16 +200,6 @@
   padding: 6px 12px;
   border-radius: 999px;
   color: #111827;
-}
-
-.fav-pill {
-  background: #eef2ff;
-  border: 1px solid #c7d2fe;
-  color: #2563eb;
-  font-size: 11px;
-  font-weight: 600;
-  padding: 6px 12px;
-  border-radius: 999px;
 }
 
 /* titel */
@@ -301,19 +290,9 @@
   }
 }
 
-/* PLAK HIER JE HUIDIGE USERDASHBOARD.CSS IN */
-/* (Ik laat die ongemoeid, want je vroeg enkel de like knop + functionaliteit) */
-
-
-
-/* ============================= */
-/* ✅ LIKE BUTTON (toegevoegd)   */
-/* ============================= */
-
-.fav-card {
-  position: relative; /* nodig zodat de like knop rechtsboven kan */
-}
-
+/* =============================
+   ✅ LIKE BUTTON
+============================= */
 .like-btn {
   position: absolute;
   top: 12px;
