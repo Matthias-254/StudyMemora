@@ -70,7 +70,20 @@ export default function ContactDetail() {
                   <h2 className="contact-title">{data.subject}</h2>
 
                   <span className="contact-label">E-mailadres</span>
-                  <p className="contact-meta">{data.email}</p>
+
+                  {(() => {
+                    const subject = `Re: ${data.subject ?? "Contactaanvraag"}`;
+                    const body = `Hallo,\n\nBedankt voor je bericht.\n\n---\nOrigineel bericht:\n${data.message ?? ""}\n`;
+                    const mailto = `mailto:${data.email}?subject=${encodeURIComponent(
+                      subject
+                    )}&body=${encodeURIComponent(body)}`;
+
+                    return (
+                      <a href={mailto} className="email-link">
+                        {data.email}
+                      </a>
+                    );
+                  })()}
 
                   <span className="contact-label">Status</span>
                   <p className="contact-meta">{data.status}</p>

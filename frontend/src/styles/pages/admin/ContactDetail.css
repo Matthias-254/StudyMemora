@@ -10,6 +10,15 @@
   display: flex;
   justify-content: center;
 }
+.email-link {
+  color: #005eff;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.email-link:hover {
+  color: #0040b8;
+}
 
 
 .contact-back {
