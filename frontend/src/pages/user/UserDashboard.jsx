@@ -18,6 +18,16 @@ export default function UserDashboard() {
   // ✅ Like busy state (om spam klikken te vermijden)
   const [likingIds, setLikingIds] = useState(new Set());
 
+  // ✅ herbruikbare stats fetch (zodat we kunnen refreshen na (un)like)
+  async function fetchStats() {
+    const token = localStorage.getItem("token");
+    const res = await fetch(`${API_BASE}/api/users/dashboard/stats`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const data = await res.json();
+    setStats(data);
+  }
+
   // 👤 User ophalen
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -41,14 +51,8 @@ export default function UserDashboard() {
 
   // 📊 Stats ophalen
   useEffect(() => {
-    const token = localStorage.getItem("token");
-
-    fetch(`${API_BASE}/api/users/dashboard/stats`, {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-      .then((res) => res.json())
-      .then((data) => setStats(data))
-      .catch((err) => console.error("Stats error:", err));
+    fetchStats().catch((err) => console.error("Stats error:", err));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // ⭐ Favoriete community sets
@@ -60,16 +64,16 @@ export default function UserDashboard() {
     })
       .then((res) => res.json())
       .then((data) =>
-          setFavorites(
-            (Array.isArray(data) ? data : []).map((s) => ({
-              ...s,
-              // als het in favorites zit, dan is het geliked
-              is_liked: s.is_liked ?? 1,
-              // als backend geen like_count geeft -> toont 0 (tot je backend het toevoegt)
-              like_count: s.like_count ?? 0,
-            }))
-          )
+        setFavorites(
+          (Array.isArray(data) ? data : []).map((s) => ({
+            ...s,
+            // als het in favorites zit, dan is het geliked
+            is_liked: s.is_liked ?? 1,
+            // als backend geen like_count geeft -> default 0
+            like_count: s.like_count ?? 0,
+          }))
         )
+      )
       .catch((err) => console.error("Favorites error:", err));
   }, []);
 
@@ -80,7 +84,7 @@ export default function UserDashboard() {
     return favorites.length === 1 ? "1 favoriet" : `${favorites.length} favorieten`;
   }, [favorites]);
 
-  // ✅ LIKE TOGGLE (toegevoegd)
+  // ✅ LIKE TOGGLE
   async function toggleLike(setId) {
     const token = localStorage.getItem("token");
     if (!token) {
@@ -90,25 +94,41 @@ export default function UserDashboard() {
 
     if (likingIds.has(setId)) return;
 
-    const current = favorites.find((s) => s.id === setId);
+    const currentIndex = favorites.findIndex((s) => s.id === setId);
+    const current = favorites[currentIndex];
     if (!current) return;
 
     const wasLiked = !!current.is_liked;
 
+    // ✅ confirm prompt bij UNLIKE
+    if (wasLiked) {
+      const ok = window.confirm(
+        "Weet je zeker dat je deze set uit je favorieten wilt verwijderen?"
+      );
+      if (!ok) return;
+    }
+
     // mark busy
     setLikingIds((prev) => new Set(prev).add(setId));
 
-    // optimistic update
-    setFavorites((prev) =>
-      prev.map((s) => {
-        if (s.id !== setId) return s;
-        return {
-          ...s,
-          is_liked: wasLiked ? 0 : 1,
-          like_count: Math.max(0, (s.like_count || 0) + (wasLiked ? -1 : 1)),
-        };
-      })
-    );
+    // ✅ OPTIMISTIC UI
+    if (wasLiked) {
+      // unlike: meteen uit lijst halen
+      setFavorites((prev) => prev.filter((s) => s.id !== setId));
+    } else {
+      // like: toggle in lijst (voor het geval je dit ooit weer gebruikt)
+      setFavorites((prev) =>
+        prev.map((s) =>
+          s.id !== setId
+            ? s
+            : {
+                ...s,
+                is_liked: 1,
+                like_count: (s.like_count || 0) + 1,
+              }
+        )
+      );
+    }
 
     try {
       const res = await fetch(`${API_BASE}/api/community/sets/${setId}/like`, {
@@ -117,18 +137,32 @@ export default function UserDashboard() {
       });
 
       if (!res.ok) throw new Error("Like actie mislukt");
+
+      // ✅ stats meteen refreshen (geen refresh nodig)
+      await fetchStats();
     } catch (e) {
-      // rollback
-      setFavorites((prev) =>
-        prev.map((s) => {
-          if (s.id !== setId) return s;
-          return {
-            ...s,
-            is_liked: wasLiked ? 1 : 0,
-            like_count: Math.max(0, (s.like_count || 0) + (wasLiked ? +1 : -1)),
-          };
-        })
-      );
+      // ✅ ROLLBACK
+      if (wasLiked) {
+        // set terugzetten op dezelfde plek
+        setFavorites((prev) => {
+          const next = [...prev];
+          next.splice(currentIndex, 0, { ...current, is_liked: 1 });
+          return next;
+        });
+      } else {
+        // like rollback
+        setFavorites((prev) =>
+          prev.map((s) =>
+            s.id !== setId
+              ? s
+              : {
+                  ...s,
+                  is_liked: 0,
+                  like_count: Math.max(0, (s.like_count || 0) - 1),
+                }
+          )
+        );
+      }
     } finally {
       setLikingIds((prev) => {
         const next = new Set(prev);
@@ -155,12 +189,9 @@ export default function UserDashboard() {
             <h2>Flashcards set maken</h2>
 
             <div className="dashboard-actions">
-            <button
-  className="btn ai-btn"
-  onClick={() => navigate("/user/ai-generate")}
->
-  📄 AI Generator upload PDF
-</button>
+              <button className="btn ai-btn" onClick={() => navigate("/user/ai-generate")}>
+                📄 AI Generator upload PDF
+              </button>
 
               <button className="btn manual-btn" onClick={goToManual}>
                 ✏️ Handmatig aanmaken
@@ -205,26 +236,26 @@ export default function UserDashboard() {
                     key={set.id}
                     type="button"
                     className="fav-card"
-                    onClick={() => navigate(`/sets/${set.id}`)}
+                    onClick={() => navigate(`/flashcardset/${set.id}`)}
                   >
-                    {/* ✅ LIKE KNOP toegevoegd (rechtsboven in de card) */}
+                    {/* ✅ LIKE KNOP (rechtsboven) */}
                     <button
                       type="button"
                       className={`like-btn ${set.is_liked ? "liked" : ""}`}
                       onClick={(e) => {
-                        e.stopPropagation(); // voorkomt navigatie
+                        e.stopPropagation();
                         toggleLike(set.id);
                       }}
                       disabled={likingIds.has(set.id)}
                       title={set.is_liked ? "Unlike" : "Like"}
                     >
+                      {/* ✅ geen like number meer */}
                       <span className="heart">{set.is_liked ? "❤️" : "🤍"}</span>
-                      <span>{set.like_count || 0}</span>
                     </button>
 
                     <div className="fav-top">
                       <span className="fav-tag">{set.programme_name}</span>
-                      <span className="fav-pill">Community</span>
+                      {/* ✅ Community pill verwijderd */}
                     </div>
 
                     <h3 className="fav-title">{set.title}</h3>
