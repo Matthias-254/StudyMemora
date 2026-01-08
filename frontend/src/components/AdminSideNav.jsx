@@ -1,57 +1,104 @@
-import "../styles/components/UserSidenav.css";
+import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
+import "../styles/components/AdminSideNav.css";
 
 export default function AdminSideNav() {
   const navigate = useNavigate();
+  const [isOpen, setIsOpen] = useState(false);
+
+  const toggleSidebar = () => setIsOpen(!isOpen);
+  const closeSidebar = () => setIsOpen(false);
 
   return (
-    <aside className="user-sidenav">
-      {/* Top */}
-      <div className="user-sidenav-top">
-        <div
-          className="user-sidenav-logo"
-          onClick={() => navigate("/admin/dashboard")}
-        >
-          StudyMemora
+    <>
+      {/* Hamburger button - visible on mobile */}
+      <button className="admin-hamburger" onClick={toggleSidebar}>
+        ☰
+      </button>
+
+      {/* Overlay - visible when sidebar is open on mobile */}
+      {isOpen && <div className="admin-overlay" onClick={closeSidebar} />}
+
+      {/* Sidebar */}
+      <aside className={`admin-sidenav ${isOpen ? "open" : ""}`}>
+        {/* Header */}
+        <div className="admin-sidenav-header">
+          <h1
+            className="admin-logo"
+            onClick={() => {
+              navigate("/admin/dashboard");
+              closeSidebar();
+            }}
+            style={{ cursor: "pointer" }}
+          >
+            StudyMemora
+          </h1>
+          
         </div>
 
-        <nav className="user-sidenav-menu">
-          <NavLink to="/admin/dashboard">
-            Dashboard
-          </NavLink>
+        {/* Menu */}
+        <ul className="admin-menu">
+          <li>
+            <NavLink
+              to="/admin/dashboard"
+              className={({ isActive }) =>
+                `admin-menu-item ${isActive ? "active" : ""}`
+              }
+              onClick={closeSidebar}
+            >
+              Dashboard
+            </NavLink>
+          </li>
+          <li>
+            <NavLink
+              to="/admin/users"
+              className={({ isActive }) =>
+                `admin-menu-item ${isActive ? "active" : ""}`
+              }
+              onClick={closeSidebar}
+            >
+              Gebruikers
+            </NavLink>
+          </li>
+          <li>
+            <NavLink
+              to="/admin/reports"
+              className={({ isActive }) =>
+                `admin-menu-item ${isActive ? "active" : ""}`
+              }
+              onClick={closeSidebar}
+            >
+              Meldingen
+            </NavLink>
+          </li>
+          <li>
+            <NavLink
+              to="/admin/profile"
+              className={({ isActive }) =>
+                `admin-menu-item ${isActive ? "active" : ""}`
+              }
+              onClick={closeSidebar}
+            >
+              Profiel
+            </NavLink>
+          </li>
+        </ul>
 
-          <NavLink to="/admin/users">
-            Gebruikers
-          </NavLink>
-
-          <NavLink to="/admin/reports">
-            Meldingen
-          </NavLink>
-
-          <NavLink to="/admin/profile">
-            Profiel
-          </NavLink>
-        </nav>
-      </div>
-
-      {/* Bottom */}
-      <div className="user-sidenav-bottom">
-        <div className="user-sidenav-user">
-          <div className="user-avatar-circle">A</div>
-          <span>Admin</span>
+        {/* Footer */}
+        <div className="admin-sidenav-footer">
+          
+          <button
+            className="admin-logout-btn"
+            onClick={() => {
+              localStorage.clear();
+              navigate("/login");
+            }}
+          >
+            <span>→</span>
+            <span>Uitloggen</span>
+          </button>
         </div>
-
-        <button
-          className="user-sidenav-logout"
-          onClick={() => {
-            localStorage.clear();
-            navigate("/login");
-          }}
-        >
-          <span>→</span>
-          <span>Uitloggen</span>
-        </button>
-      </div>
-    </aside>
+      </aside>
+    </>
   );
 }
