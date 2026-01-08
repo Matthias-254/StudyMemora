@@ -82,61 +82,88 @@ export default function UserDashboard() {
 
   // ✅ LIKE TOGGLE (toegevoegd)
   async function toggleLike(setId) {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      navigate("/login");
-      return;
-    }
+  const token = localStorage.getItem("token");
+  if (!token) {
+    navigate("/login");
+    return;
+  }
 
-    if (likingIds.has(setId)) return;
+  if (likingIds.has(setId)) return;
 
-    const current = favorites.find((s) => s.id === setId);
-    if (!current) return;
+  const currentIndex = favorites.findIndex((s) => s.id === setId);
+  const current = favorites[currentIndex];
+  if (!current) return;
 
-    const wasLiked = !!current.is_liked;
+  const wasLiked = !!current.is_liked;
 
-    // mark busy
-    setLikingIds((prev) => new Set(prev).add(setId));
-
-    // optimistic update
-    setFavorites((prev) =>
-      prev.map((s) => {
-        if (s.id !== setId) return s;
-        return {
-          ...s,
-          is_liked: wasLiked ? 0 : 1,
-          like_count: Math.max(0, (s.like_count || 0) + (wasLiked ? -1 : 1)),
-        };
-      })
+  // ✅ CONFIRM BIJ UNLIKE
+  if (wasLiked) {
+    const confirmUnlike = window.confirm(
+      "Weet je zeker dat je deze set uit je favorieten wilt verwijderen?"
     );
+    if (!confirmUnlike) return;
+  }
 
-    try {
-      const res = await fetch(`${API_BASE}/api/community/sets/${setId}/like`, {
-        method: wasLiked ? "DELETE" : "POST",
-        headers: { Authorization: `Bearer ${token}` },
-      });
+  // mark busy
+  setLikingIds((prev) => new Set(prev).add(setId));
 
-      if (!res.ok) throw new Error("Like actie mislukt");
-    } catch (e) {
-      // rollback
-      setFavorites((prev) =>
-        prev.map((s) => {
-          if (s.id !== setId) return s;
-          return {
-            ...s,
-            is_liked: wasLiked ? 1 : 0,
-            like_count: Math.max(0, (s.like_count || 0) + (wasLiked ? +1 : -1)),
-          };
-        })
-      );
-    } finally {
-      setLikingIds((prev) => {
-        const next = new Set(prev);
-        next.delete(setId);
+  // ✅ OPTIMISTIC UI
+  if (wasLiked) {
+    // Unlike: meteen uit de lijst halen
+    setFavorites((prev) => prev.filter((s) => s.id !== setId));
+  } else {
+    // Like: gewoon togglen (voor het geval je dit ook ergens gebruikt)
+    setFavorites((prev) =>
+      prev.map((s) =>
+        s.id !== setId
+          ? s
+          : {
+              ...s,
+              is_liked: 1,
+              like_count: (s.like_count || 0) + 1,
+            }
+      )
+    );
+  }
+
+  try {
+    const res = await fetch(`${API_BASE}/api/community/sets/${setId}/like`, {
+      method: wasLiked ? "DELETE" : "POST",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    if (!res.ok) throw new Error("Like actie mislukt");
+  } catch (e) {
+    // ✅ ROLLBACK
+    if (wasLiked) {
+      // set terugzetten op dezelfde plek
+      setFavorites((prev) => {
+        const next = [...prev];
+        next.splice(currentIndex, 0, { ...current, is_liked: 1 });
         return next;
       });
+    } else {
+      // like rollback
+      setFavorites((prev) =>
+        prev.map((s) =>
+          s.id !== setId
+            ? s
+            : {
+                ...s,
+                is_liked: 0,
+                like_count: Math.max(0, (s.like_count || 0) - 1),
+              }
+        )
+      );
     }
+  } finally {
+    setLikingIds((prev) => {
+      const next = new Set(prev);
+      next.delete(setId);
+      return next;
+    });
   }
+}
 
   if (!user) return <p className="dashboard-loading">Laden...</p>;
 
@@ -219,12 +246,10 @@ export default function UserDashboard() {
                       title={set.is_liked ? "Unlike" : "Like"}
                     >
                       <span className="heart">{set.is_liked ? "❤️" : "🤍"}</span>
-                      <span>{set.like_count || 0}</span>
                     </button>
 
                     <div className="fav-top">
                       <span className="fav-tag">{set.programme_name}</span>
-                      <span className="fav-pill">Community</span>
                     </div>
 
                     <h3 className="fav-title">{set.title}</h3>
