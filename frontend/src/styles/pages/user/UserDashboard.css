@@ -300,3 +300,55 @@
     max-width: 320px;
   }
 }
+
+/* PLAK HIER JE HUIDIGE USERDASHBOARD.CSS IN */
+/* (Ik laat die ongemoeid, want je vroeg enkel de like knop + functionaliteit) */
+
+
+
+/* ============================= */
+/* ✅ LIKE BUTTON (toegevoegd)   */
+/* ============================= */
+
+.fav-card {
+  position: relative; /* nodig zodat de like knop rechtsboven kan */
+}
+
+.like-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  background: white;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 14px;
+  color: black;
+
+  z-index: 5;
+}
+
+.like-btn:hover {
+  transform: translateY(-1px);
+}
+
+.like-btn.liked {
+  border-color: rgba(255, 0, 80, 0.35);
+}
+
+.like-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.like-btn .heart {
+  font-size: 16px;
+  line-height: 1;
+}
