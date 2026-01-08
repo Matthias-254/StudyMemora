@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from "react"; 
 import { useNavigate } from "react-router-dom";
 import AdminSideNav from "../../components/AdminSideNav";
 import "../../styles/pages/admin/Reports.css";
@@ -10,21 +10,31 @@ export default function AdminReports() {
 
   const navigate = useNavigate();
 
+  const token = localStorage.getItem("token");
+
   // Reports ophalen
   useEffect(() => {
-    fetch("http://localhost:3000/api/admin/reports")
+    fetch("http://localhost:3000/api/admin/reports", {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
       .then((res) => res.json())
       .then((data) => setReports(data))
       .catch(console.error);
-  }, []);
+  }, [token]);
 
   // Contactberichten ophalen
   useEffect(() => {
-    fetch("http://localhost:3000/api/admin/contact")
+    fetch("http://localhost:3000/api/admin/contact", {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
       .then((res) => res.json())
       .then((data) => setContacts(data))
       .catch(console.error);
-  }, []);
+  }, [token]);
 
 
   const isReports = tab === "reports";
