@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import UserSideNav from "../../components/UserSideNav";
 import "../../styles/pages/user/UserDashboard.css";
@@ -15,6 +15,9 @@ export default function UserDashboard() {
   });
   const [favorites, setFavorites] = useState([]);
 
+  // ✅ Like busy state (om spam klikken te vermijden)
+  const [likingIds, setLikingIds] = useState(new Set());
+
   // 👤 User ophalen
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -22,7 +25,7 @@ export default function UserDashboard() {
     fetch(`${API_BASE}/api/users/me`, {
       headers: { Authorization: `Bearer ${token}` },
     })
-      .then(res => {
+      .then((res) => {
         if (res.status === 401) {
           localStorage.removeItem("token");
           navigate("/login");
@@ -30,10 +33,10 @@ export default function UserDashboard() {
         }
         return res.json();
       })
-      .then(data => {
+      .then((data) => {
         if (data) setUser(data);
       })
-      .catch(err => console.error("User error:", err));
+      .catch((err) => console.error("User error:", err));
   }, [navigate]);
 
   // 📊 Stats ophalen
@@ -43,9 +46,9 @@ export default function UserDashboard() {
     fetch(`${API_BASE}/api/users/dashboard/stats`, {
       headers: { Authorization: `Bearer ${token}` },
     })
-      .then(res => res.json())
-      .then(data => setStats(data))
-      .catch(err => console.error("Stats error:", err));
+      .then((res) => res.json())
+      .then((data) => setStats(data))
+      .catch((err) => console.error("Stats error:", err));
   }, []);
 
   // ⭐ Favoriete community sets
@@ -55,16 +58,87 @@ export default function UserDashboard() {
     fetch(`${API_BASE}/api/users/dashboard/favorites`, {
       headers: { Authorization: `Bearer ${token}` },
     })
-      .then(res => res.json())
-      .then(data => setFavorites(data))
-      .catch(err => console.error("Favorites error:", err));
+      .then((res) => res.json())
+      .then((data) =>
+          setFavorites(
+            (Array.isArray(data) ? data : []).map((s) => ({
+              ...s,
+              // als het in favorites zit, dan is het geliked
+              is_liked: s.is_liked ?? 1,
+              // als backend geen like_count geeft -> toont 0 (tot je backend het toevoegt)
+              like_count: s.like_count ?? 0,
+            }))
+          )
+        )
+      .catch((err) => console.error("Favorites error:", err));
   }, []);
 
-  const goToManual = () => {
-    navigate("/user/makeset");
-  };
+  const goToManual = () => navigate("/user/makeset");
 
-  if (!user) return <p>Laden...</p>;
+  const favCountLabel = useMemo(() => {
+    if (!favorites?.length) return "";
+    return favorites.length === 1 ? "1 favoriet" : `${favorites.length} favorieten`;
+  }, [favorites]);
+
+  // ✅ LIKE TOGGLE (toegevoegd)
+  async function toggleLike(setId) {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+
+    if (likingIds.has(setId)) return;
+
+    const current = favorites.find((s) => s.id === setId);
+    if (!current) return;
+
+    const wasLiked = !!current.is_liked;
+
+    // mark busy
+    setLikingIds((prev) => new Set(prev).add(setId));
+
+    // optimistic update
+    setFavorites((prev) =>
+      prev.map((s) => {
+        if (s.id !== setId) return s;
+        return {
+          ...s,
+          is_liked: wasLiked ? 0 : 1,
+          like_count: Math.max(0, (s.like_count || 0) + (wasLiked ? -1 : 1)),
+        };
+      })
+    );
+
+    try {
+      const res = await fetch(`${API_BASE}/api/community/sets/${setId}/like`, {
+        method: wasLiked ? "DELETE" : "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (!res.ok) throw new Error("Like actie mislukt");
+    } catch (e) {
+      // rollback
+      setFavorites((prev) =>
+        prev.map((s) => {
+          if (s.id !== setId) return s;
+          return {
+            ...s,
+            is_liked: wasLiked ? 1 : 0,
+            like_count: Math.max(0, (s.like_count || 0) + (wasLiked ? +1 : -1)),
+          };
+        })
+      );
+    } finally {
+      setLikingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(setId);
+        return next;
+      });
+    }
+  }
+
+  if (!user) return <p className="dashboard-loading">Laden...</p>;
 
   return (
     <div className="dashboard-layout">
@@ -73,62 +147,103 @@ export default function UserDashboard() {
       <main className="dashboard-main">
         <header className="dashboard-header">
           <h1>Welkom terug, {user.name}</h1>
+          <p className="info">Klaar om vandaag te studeren?</p>
         </header>
 
-        <p className="info">Klaar om vandaag te studeren?</p>
-
         <section className="dashboard-section">
-          <h2>Flashcards set maken</h2>
+          <div className="section-inner">
+            <h2>Flashcards set maken</h2>
 
-          <div className="dashboard-actions">
-          <button
-  className="btn ai-btn"
-  onClick={() => navigate("/user/ai-generate")}
->
-  📄 AI Generator upload PDF
-</button>
+            <div className="dashboard-actions">
+              <button className="btn ai-btn">📄 AI Generator upload PDF</button>
 
-            <button className="btn manual-btn" onClick={goToManual}>
-              ✏️ Handmatig
-            </button>
-          </div>
-
-          <div className="dashboard-stats">
-            <div className="stat-card">
-              <p className="stat-number">{stats.setsCreated}</p>
-              <p className="stat-label">Sets gemaakt</p>
+              <button className="btn manual-btn" onClick={goToManual}>
+                ✏️ Handmatig aanmaken
+              </button>
             </div>
 
-            <div className="stat-card">
-              <p className="stat-number">{stats.likesReceived}</p>
-              <p className="stat-label">Likes ontvangen</p>
+            <div className="dashboard-stats">
+              <div className="stat-card">
+                <p className="stat-number">{stats.setsCreated}</p>
+                <p className="stat-label">Sets gemaakt</p>
+              </div>
+
+              <div className="stat-card">
+                <p className="stat-number">{stats.likesReceived}</p>
+                <p className="stat-label">Likes ontvangen</p>
+              </div>
             </div>
           </div>
         </section>
 
         <section className="dashboard-section">
-          <h2>Favoriete sets uit community</h2>
-
-          {favorites.length === 0 ? (
-            <p>Je hebt nog geen sets geliket.</p>
-          ) : (
-            <div className="recent-grid">
-              {favorites.map(set => (
-                <div
-                  key={set.id}
-                  className="recent-card"
-                  onClick={() => navigate(`/sets/${set.id}`)}
-                >
-                  <span className="tag">{set.programme_name}</span>
-                  <h3>{set.title}</h3>
-                  <p>{set.description}</p>
-                  <small>
-                    {set.cards_count} kaarten • {set.owner_name}
-                  </small>
-                </div>
-              ))}
+          <div className="section-inner">
+            <div className="section-head">
+              <h2>Favoriete sets uit community</h2>
+              {favCountLabel && <span className="section-sub">{favCountLabel}</span>}
             </div>
-          )}
+
+            {favorites.length === 0 ? (
+              <div className="empty-state">
+                <p className="empty-title">Nog geen favorieten</p>
+                <p className="empty-text">
+                  Like sets in de community om ze hier terug te vinden.
+                </p>
+                <button className="btn manual-btn" onClick={() => navigate("/community")}>
+                  Naar community
+                </button>
+              </div>
+            ) : (
+              <div className="favorites-grid">
+                {favorites.map((set) => (
+                  <button
+                    key={set.id}
+                    type="button"
+                    className="fav-card"
+                    onClick={() => navigate(`/sets/${set.id}`)}
+                  >
+                    {/* ✅ LIKE KNOP toegevoegd (rechtsboven in de card) */}
+                    <button
+                      type="button"
+                      className={`like-btn ${set.is_liked ? "liked" : ""}`}
+                      onClick={(e) => {
+                        e.stopPropagation(); // voorkomt navigatie
+                        toggleLike(set.id);
+                      }}
+                      disabled={likingIds.has(set.id)}
+                      title={set.is_liked ? "Unlike" : "Like"}
+                    >
+                      <span className="heart">{set.is_liked ? "❤️" : "🤍"}</span>
+                      <span>{set.like_count || 0}</span>
+                    </button>
+
+                    <div className="fav-top">
+                      <span className="fav-tag">{set.programme_name}</span>
+                      <span className="fav-pill">Community</span>
+                    </div>
+
+                    <h3 className="fav-title">{set.title}</h3>
+
+                    <p className="fav-desc">
+                      {set.description?.trim() ? set.description : "Geen beschrijving."}
+                    </p>
+
+                    <div className="fav-footer">
+                      <div className="fav-meta">
+                        <span>{set.cards_count} kaarten</span>
+                        <span>•</span>
+                        <span className="fav-owner">{set.owner_name}</span>
+                      </div>
+
+                      <span className="fav-cta" aria-hidden="true">
+                        Bekijk →
+                      </span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </section>
       </main>
     </div>

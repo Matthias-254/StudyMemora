@@ -9,6 +9,7 @@ import Contact from "./pages/general/Contact.jsx";
 import Login from "./pages/general/Login.jsx";
 import Signup from "./pages/general/Signup.jsx";
 import Flashcard from "./pages/general/Flashcard.jsx";
+import FlashcardSetDetail from "./pages/general/FlashcardSetDetail.jsx";
 
 /*User*/
 import UserDashboard from "./pages/user/UserDashboard.jsx";

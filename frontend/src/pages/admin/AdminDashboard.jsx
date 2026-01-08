@@ -4,6 +4,7 @@ import "../../styles/pages/admin/AdminDashboard.css";
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState(null);
+  const [adminName, setAdminName] = useState("");
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -23,6 +24,7 @@ export default function AdminDashboard() {
       })
       .then(data => {
         if (data) setStats(data);
+        setAdminName(data.admin?.name || "Admin");
       })
       .catch(err => console.error(err));
   }, []);
@@ -37,7 +39,7 @@ export default function AdminDashboard() {
 
       <main className="dashboard-main">
         <header className="dashboard-header">
-          <h1>Welkom terug</h1>
+          <h1>Welkom terug, {adminName}</h1>
           <p>Overzicht van het admin panel</p>
         </header>
 

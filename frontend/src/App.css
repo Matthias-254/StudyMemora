@@ -1,6 +1,8 @@
 #root {
   width: 100%;
   min-height: 100vh;
+  --primary: #b48bff;
+  --primary-soft: #f6f1ff;
  
 }
 

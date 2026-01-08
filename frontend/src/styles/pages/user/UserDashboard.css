@@ -1,61 +1,86 @@
-/* ===== Layout ===== */
+/* ===============================
+   LAYOUT
+================================ */
 .dashboard-layout {
   display: flex;
   min-height: 100vh;
-  width: 100vw; 
-  margin: 0;
-  padding: 0;
   background: #f7f9fc;
 }
 
-/* ===== Main ===== */
+/* ===============================
+   MAIN CONTENT
+================================ */
 .dashboard-main {
   flex: 1;
+  width: 100%;
   padding: 40px 60px;
-  box-sizing: border-box;
   background: #f7f9fc;
-
-  /* belangrijk: laat flex het werk doen */
-  max-width: 100%;
-  min-width: 0;
 }
 
-/* ===== Header ===== */
+.dashboard-loading {
+  padding: 32px;
+  color: #6b7280;
+}
+
+/* ===============================
+   HEADER
+================================ */
+.dashboard-header {
+  margin-bottom: 28px;
+}
+
 .dashboard-header h1 {
   font-size: 32px;
-  font-weight: 600;
-  margin-bottom: 8px;
+  font-weight: 700;
   color: #111827;
+  margin: 0 0 6px 0;
 }
 
-.info{
-  color: darkgrey;
-  padding-bottom: 20px;
-}
-
-.dashboard-header p {
+.info {
   color: #6b7280;
-  font-size: 16px;
-  margin-top: 0;
+  margin: 0;
 }
 
-/* ===== Sections ===== */
+/* ===============================
+   SECTIONS
+================================ */
 .dashboard-section {
+  width: 100%;
   margin-bottom: 48px;
 }
 
 .dashboard-section h2 {
   font-size: 20px;
   font-weight: 600;
-  margin-bottom: 20px;
   color: #111827;
+  margin-bottom: 18px;
 }
 
-/* ===== Actions ===== */
+/* titel + badge */
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.section-sub {
+  font-size: 13px;
+  color: #6b7280;
+  background: white;
+  border: 1px solid #e5e7eb;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+/* ===============================
+   ACTION BUTTONS
+================================ */
 .dashboard-actions {
   display: flex;
-  gap: 16px;
-  margin-bottom: 28px;
+  gap: 14px;
+  margin-bottom: 26px;
+  flex-wrap: wrap;
 }
 
 .btn {
@@ -63,18 +88,16 @@
   border-radius: 999px;
   padding: 12px 22px;
   font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
-  font-weight: 500;
-  transition: all 0.2s ease;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 8px;
+  transition: all 0.2s ease;
 }
 
 .btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 .ai-btn {
@@ -83,169 +106,249 @@
 }
 
 .ai-btn:hover {
-  background: linear-gradient(135deg, #374151 0%, #111827 100%);
-  box-shadow: 0 4px 15px rgba(17, 24, 39, 0.3);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
 }
 
 .manual-btn {
-  background-color: white;
+  background: #eef2f7;
   color: #111827;
   border: 1px solid #d1d5db;
 }
 
 .manual-btn:hover {
-  background-color: #f9fafb;
-  border-color: #9ca3af;
+  background: white;
 }
 
-/* ===== Stats ===== */
+/* ===============================
+   STATS
+================================ */
 .dashboard-stats {
   display: flex;
-  gap: 24px;
+  gap: 20px;
 }
 
 .stat-card {
   background: white;
   border-radius: 16px;
-  padding: 24px;
-  width: 220px;
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  transition: all 0.3s ease;
-  border: 1px solid #f3f4f6;
-}
-
-.stat-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
-  border-color: #e5e7eb;
-}
-
-.stat-icon {
-  width: 48px;
-  height: 48px;
-  background: linear-gradient(135deg, #111827 0%, #4b5563 100%);
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  font-weight: 600;
-  font-size: 18px;
-}
-
-.stat-content {
-  flex: 1;
+  padding: 22px;
+  width: 240px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
 .stat-number {
-  font-size: 24px;
-  font-weight: 700;
+  font-size: 28px;
+  font-weight: 800;
   color: #111827;
-  line-height: 1.2;
 }
 
 .stat-label {
   font-size: 14px;
   color: #6b7280;
-  margin-top: 4px;
+  margin-top: 6px;
 }
 
-/* ===== Recent ===== */
-.dashboard-section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
+/* ===============================
+   FAVORIETEN – FULL WIDTH GRID
+================================ */
 
-.link-button {
-  background: none;
-  border: none;
-  color: #2563eb;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 500;
-  padding: 8px 12px;
-  border-radius: 6px;
-  transition: all 0.2s ease;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
+.favorites-grid {
+  width: 100%;
+  display: grid;
 
-.link-button:hover {
-  background-color: #eff6ff;
-  text-decoration: underline;
-}
-
-.recent-grid {
-  display: flex;
+  /* 🔥 Meerdere naast elkaar + volledige breedte */
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
   gap: 24px;
 }
 
-.recent-card {
+/* kaart */
+.fav-card {
+  width: 100%;
+  max-width: none;
   background: white;
-  border-radius: 16px;
-  padding: 24px;
-  width: 280px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  transition: all 0.3s ease;
-  border: 1px solid #f3f4f6;
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+  padding: 26px 28px;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: all 0.2s ease;
 }
 
-.recent-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
-  border-color: #e5e7eb;
+.fav-card:hover {
+  background: #f9fafb;
+  border-color: #c7d2fe;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.1);
 }
 
-.tag {
+.fav-card:focus-visible {
+  outline: 3px solid rgba(99, 102, 241, 0.3);
+}
+
+/* bovenste rij */
+.fav-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.fav-tag {
   background: #f3f4f6;
-  padding: 6px 12px;
-  border-radius: 20px;
   font-size: 12px;
-  font-weight: 500;
-  display: inline-block;
-  margin-bottom: 12px;
-  color: #374151;
-}
-
-.recent-card h3 {
-  font-size: 18px;
   font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
   color: #111827;
-  margin: 0 0 8px 0;
 }
 
-.recent-card p {
-  font-size: 14px;
+.fav-pill {
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+/* titel */
+.fav-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #111827;
+  margin: 0;
+}
+
+/* beschrijving */
+.fav-desc {
+  font-size: 14.5px;
+  line-height: 1.6;
   color: #6b7280;
   margin: 0;
-  line-height: 1.5;
 }
 
-/* ===== Responsive ===== */
-@media (max-width: 900px) {
-  .dashboard-layout {
-    flex-direction: column;
-  }
-  
+/* footer */
+.fav-footer {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.fav-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.fav-owner {
+  font-weight: 500;
+}
+
+.fav-cta {
+  font-weight: 600;
+  color: #111827;
+}
+
+/* ===============================
+   EMPTY STATE
+================================ */
+.empty-state {
+  background: white;
+  border-radius: 18px;
+  padding: 28px;
+  border: 1px solid #e5e7eb;
+  max-width: 600px;
+}
+
+.empty-title {
+  font-weight: 700;
+  color: #111827;
+}
+
+.empty-text {
+  color: #6b7280;
+  margin: 8px 0 16px;
+}
+
+/* ===============================
+   RESPONSIVE
+================================ */
+@media (max-width: 1100px) {
   .dashboard-main {
-    padding: 24px;
+    padding: 32px 24px;
   }
 
-  .dashboard-actions,
-  .dashboard-stats,
-  .recent-grid {
+  .favorites-grid {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .favorites-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-stats {
     flex-direction: column;
+    max-width: 320px;
   }
-  
-  .stat-card,
-  .recent-card {
-    width: 100%;
-  }
+}
+
+/* PLAK HIER JE HUIDIGE USERDASHBOARD.CSS IN */
+/* (Ik laat die ongemoeid, want je vroeg enkel de like knop + functionaliteit) */
+
+
+
+/* ============================= */
+/* ✅ LIKE BUTTON (toegevoegd)   */
+/* ============================= */
+
+.fav-card {
+  position: relative; /* nodig zodat de like knop rechtsboven kan */
+}
+
+.like-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  background: white;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 14px;
+  color: black;
+
+  z-index: 5;
+}
+
+.like-btn:hover {
+  transform: translateY(-1px);
+}
+
+.like-btn.liked {
+  border-color: rgba(255, 0, 80, 0.35);
+}
+
+.like-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.like-btn .heart {
+  font-size: 16px;
+  line-height: 1;
 }

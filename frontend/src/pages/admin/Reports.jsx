@@ -26,7 +26,7 @@ export default function AdminReports() {
       .catch(console.error);
   }, []);
 
-  // ✅ STAP 1
+
   const isReports = tab === "reports";
   const items = isReports ? reports : contacts;
 
@@ -36,7 +36,7 @@ export default function AdminReports() {
 
       <main className="admin-content">
         <header className="reports-header">
-          <h1>Meldingen</h1>
+  
           <p>Beheer gerapporteerde flashcard sets en contactberichten</p>
         </header>
 
@@ -67,7 +67,6 @@ export default function AdminReports() {
           </div>
 
           <div className="reports-list">
-            {/* ✅ STAP 3 — ENIGE map-blok */}
             {items.map((item) => (
               <div
                 key={item.id}
@@ -122,7 +121,7 @@ export default function AdminReports() {
               </div>
             ))}
 
-            {/* ✅ STAP 4 — Vereenvoudigde empty state */}
+            {/*Vereenvoudigde empty state */}
             {items.length === 0 && (
               <div className="no-reports">
                 {isReports

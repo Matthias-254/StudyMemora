@@ -1,5 +1,6 @@
 /* =========================
    UserSideNav - Complete CSS
+   + Mobile hamburger drawer
    ========================= */
 
 /* Sidebar container */
@@ -124,36 +125,6 @@
   z-index: 2;
 }
 
-/* User block (kept if you use it later) */
-.user-sidenav-user {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  border-radius: 8px;
-  margin-bottom: 12px;
-}
-
-.user-sidenav-user:hover {
-  background: #f3f4f6;
-}
-
-/* Avatar */
-.user-avatar-circle {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: #111827;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  color: white;
-  font-weight: 600;
-  font-size: 16px;
-}
-
 /* Logout button */
 .user-sidenav-logout {
   display: flex;
@@ -180,35 +151,103 @@
   color: #111827;
 }
 
-/* (Optional) stray class in your file */
+/* Optional stray class */
 .profiel {
   color: black;
 }
 
-/* Responsive */
-@media (max-width: 768px) {
+/* =========================
+   Mobile hamburger + drawer
+   ========================= */
+
+/* Hamburger knop (desktop: hidden) */
+.user-sidenav-hamburger {
+  display: none;
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 30;
+
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  cursor: pointer;
+
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px;
+}
+
+.user-sidenav-hamburger span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  background: #111827;
+  border-radius: 2px;
+}
+
+/* Overlay achter de drawer */
+.user-sidenav-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.45);
+  z-index: 20;
+
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.user-sidenav-overlay.open {
+  opacity: 1;
+}
+
+/* Responsive: maak sidebar een drawer */
+@media (max-width: 900px) {
+  /* Hamburger zichtbaar */
+  .user-sidenav-hamburger {
+    display: inline-flex;
+  }
+
+  /* Overlay zichtbaar maar alleen klikbaar als open */
+  .user-sidenav-overlay {
+    display: block;
+    pointer-events: none;
+  }
+
+  .user-sidenav-overlay.open {
+    pointer-events: auto;
+  }
+
+  /* Sidebar wordt drawer */
   .user-sidenav {
-    width: 70px;
+    width: 260px;
+    transform: translateX(-110%); /* uit beeld */
+    transition: transform 0.25s ease;
+    z-index: 25;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    border-right: 1px solid #e5e7eb;
   }
 
-  /* Hide text on small screens */
+  .user-sidenav.open {
+    transform: translateX(0);
+  }
+
+  /* Zorg dat tekst zichtbaar blijft in drawer */
   .user-sidenav-menu a span,
-  .user-sidenav-user-info,
-  .user-sidenav-role,
   .user-sidenav-logout span {
-    display: none;
+    display: inline;
   }
 
-  /* Center items */
-  .user-sidenav-menu a {
-    justify-content: center;
-    padding: 16px;
+  @media (max-width: 900px) {
+  /* Duw de content onder de hamburger */
+  .user-sidenav-top {
+    padding-top: 64px; /* ruimte voor hamburger */
   }
+}
 
-  /* Smaller avatar */
-  .user-avatar-circle {
-    width: 32px;
-    height: 32px;
-    font-size: 14px;
-  }
 }

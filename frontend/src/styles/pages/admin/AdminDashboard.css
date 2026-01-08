@@ -1,121 +1,186 @@
-.dashboard-layout {
-  display: flex;
-  background: #f7f9fc;
-  width: 100vw;
-  min-height: 100vh;
-  overflow-x: hidden;
-}
 
 .dashboard-main {
-  flex: 1;
+  padding-left: 260px; 
+  box-sizing: border-box;
+}
+
+
+.profile-header {
+  margin-bottom: 28px;
   width: 100%;
-  max-width: none;
-  margin: 0;
-  padding: 40px;
-  margin-left: 220px;
+  text-align: center;
 }
 
-.dashboard-header h1 {
-  font-size: 32px;
-  font-weight: 600;
-  margin-bottom: 8px;
-  color: #111827;
-}
-
-.dashboard-header p {
-  color: #6b7280;
-  font-size: 16px;
-}
-
-.dashboard-section {
-  margin-bottom: 48px;
-}
-
-.dashboard-section h2 {
-  font-size: 20px;
-  font-weight: 600;
-  margin-bottom: 20px;
-  color: #111827;
-}
-
-.dashboard-section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.dashboard-stats {
-  display: flex;
-  gap: 24px;
-}
-
-.stat-card {
-  background: white;
-  border-radius: 16px;
-  padding: 28px;
-  width: 220px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-  border: 1px solid #f3f4f6;
-  transition: all 0.3s ease;
-}
-
-.stat-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-}
-
-.stat-card.success {
-  background: #d1fae5;
-}
-
-.stat-card.danger {
-  background: #fee2e2;
-}
-
-.stat-card.neutral {
-  background: #f3f4f6;
-}
-
-.stat-number {
-  font-size: 32px;
+.profile-header h1 {
+  font-size: 28px;
   font-weight: 700;
   color: #111827;
+  margin: 0;
 }
 
-.stat-label {
-  font-size: 14px;
-  color: #374151;
+
+.profile-header p {
   margin-top: 4px;
-}
-
-.stat-sub {
-  font-size: 12px;
+  font-size: 13px;
   color: #6b7280;
 }
 
-.link-button {
-  background: none;
-  border: none;
-  color: #111827;
-  font-weight: 500;
-  cursor: pointer;
-  display: inline-flex;
+.profile-wrapper {
+  display: flex;
+  width: 100%;
+}
+
+.profile-card {
+  margin: 28px auto 0 auto; 
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 28px 32px;
+  max-width: 520px;
+  width: 100%;
+  border: 1px solid #eef2f7;
+  box-shadow: 0 12px 32px rgba(17, 24, 39, 0.06);
+}
+
+.profile-top {
+  display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 16px;
+  margin-bottom: 32px;
 }
 
-@media (max-width: 900px) {
-  .dashboard-main {
-    padding: 24px;
-    margin-left: 0;
-  }
-
-  .dashboard-stats {
-    flex-direction: column;
-  }
-
-  .stat-card {
-    width: 100%;
-  }
+.profile-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #111827;
 }
+
+.profile-top h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.profile-role {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.profile-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  color: #374151;
+}
+
+.profile-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.profile-actions button {
+  flex: 1;
+  padding: 12px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.profile-actions button:first-child {
+  background: #111827;
+  color: #ffffff;
+}
+
+.profile-actions .danger {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+.password-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.password-form input {
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #d1d5db;
+  font-size: 14px;
+}
+
+.password-form button {
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  background: #111827;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.info-message {
+  margin-bottom: 16px;
+  font-size: 14px;
+  color: #374151;
+}
+
+/* Responsive layout (mobile / tablet) */
+
+  
+  @media (max-width: 768px) {
+    .dashboard-main {
+      padding-left: 0;
+      padding-top: 72px; /* ruimte voor hamburger */
+      margin: 0px 15px 0px 15px;
+
+    }
+
+    .profile-wrapper {
+      flex-direction: column;
+      padding: 0 16px;
+    }
+  
+    .profile-card {
+      margin: 16px auto 0 auto;
+      padding: 24px 20px;
+    }
+  
+    .profile-top {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+  
+    .profile-top h2 {
+      font-size: 17px;
+    }
+  
+    .profile-row {
+      flex-direction: column;
+      gap: 4px;
+    }
+  
+    .profile-actions {
+      flex-direction: column;
+    }
+  
+    .profile-actions button {
+      width: 100%;
+    }
+  }
+  
+  

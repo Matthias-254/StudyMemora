@@ -20,35 +20,52 @@ export default function ReportsDetail() {
   // Tekst voor de waarschuwing die de admin kan sturen
   const [warningText, setWarningText] = useState("");
 
+  //flashcards state
+  const [flashcards, setFlashcards] = useState([]);
+  const [flashcardsLoading, setFlashcardsLoading] = useState(false);
+  const [flashcardsError, setFlashcardsError] = useState(null);
+
   // Melding ophalen zodra de pagina opent of het id verandert
   useEffect(() => {
     setLoading(true);
 
     fetch(`http://localhost:3000/api/admin/reports/${id}`)
       .then(async (res) => {
-        // Als de API faalt, tonen we een foutmelding
         if (!res.ok) throw new Error(await res.text());
         return res.json();
       })
-      // De opgehaalde melding opslaan
       .then(setReport)
-      // Eventuele fout opslaan
       .catch((e) => setError(e.message))
-      // Laden stoppen, ongeacht succes of fout
       .finally(() => setLoading(false));
   }, [id]);
 
-  // Actie: melding sluiten (niet terecht)
+  //Flashcards ophalen voor deze melding
+  useEffect(() => {
+    if (!id) return;
+
+    setFlashcardsLoading(true);
+    setFlashcardsError(null);
+
+    fetch(`http://localhost:3000/api/admin/reports/${id}/flashcards`)
+      .then(async (res) => {
+        if (!res.ok) throw new Error(await res.text());
+        return res.json();
+      })
+      .then(setFlashcards)
+      .catch((e) => setFlashcardsError(e.message))
+      .finally(() => setFlashcardsLoading(false));
+  }, [id]);
+
+  //melding sluiten (niet terecht)
   const closeReport = async () => {
     await fetch(`http://localhost:3000/api/admin/reports/${id}/close`, {
       method: "PATCH",
     });
 
-    // Na actie terug naar overzicht
     navigate("/admin/reports");
   };
 
-  // Actie: de volledige flashcard set verbergen
+  //de volledige flashcard set verbergen
   const hideSet = async () => {
     await fetch(`http://localhost:3000/api/admin/reports/${id}/hide-set`, {
       method: "PATCH",
@@ -57,7 +74,7 @@ export default function ReportsDetail() {
     navigate("/admin/reports");
   };
 
-  // Actie: de volledige flashcard set verwijderen
+  //de volledige flashcard set verwijderen
   const deleteSet = async () => {
     await fetch(`http://localhost:3000/api/admin/reports/${id}/delete-set`, {
       method: "PATCH",
@@ -66,7 +83,7 @@ export default function ReportsDetail() {
     navigate("/admin/reports");
   };
 
-  // Actie: waarschuwing sturen naar de gebruiker
+  //waarschuwing sturen naar de gebruiker
   const sendWarning = async () => {
     await fetch(`http://localhost:3000/api/admin/reports/${id}/warn`, {
       method: "POST",
@@ -74,7 +91,6 @@ export default function ReportsDetail() {
       body: JSON.stringify({ message: warningText }),
     });
 
-    // Tekstveld leegmaken na verzenden
     setWarningText("");
     alert("Waarschuwing verstuurd!");
   };
@@ -84,16 +100,11 @@ export default function ReportsDetail() {
       <AdminSideNav />
 
       <main className="admin-content report-detail">
-        {/* Tijdens het laden tonen we een simpele boodschap */}
         {loading && <div className="no-reports">Laden...</div>}
-
-        {/* Als er iets misgaat met de API */}
         {error && <div className="no-reports">Fout: {error}</div>}
 
-        {/* De inhoud wordt pas getoond als de melding is opgehaald */}
         {report && (
           <>
-            {/* Terugknop naar het overzicht */}
             <button
               className="back-link"
               onClick={() => navigate("/admin/reports")}
@@ -106,7 +117,6 @@ export default function ReportsDetail() {
               Beoordeel of deze melding terecht is
             </p>
 
-            {/* Algemene info over de melding */}
             <section className="card report-info">
               <div className="info-grid">
                 <div>
@@ -130,28 +140,59 @@ export default function ReportsDetail() {
               </div>
             </section>
 
-            {/* Voorbeeld van flashcards uit de gerapporteerde set */}
+            {/*compacte flashcards preview */}
             <section className="card flashcards">
-              <h2>Flashcards set</h2>
+              <div className="flashcards-header">
+                <h2>Flashcards set</h2>
+                <span className="flashcards-meta">
+                  {flashcardsLoading
+                    ? "Laden..."
+                    : flashcardsError
+                    ? "Kon flashcards niet laden"
+                    : `${flashcards.length} kaart(en) getoond`}
+                </span>
+              </div>
 
-              {[1, 2].map((i) => (
-                <div key={i} className="flashcard">
-                  <div className="flashcard-col">
-                    <label>Vraag</label>
-                    <div className="flashcard-box">Een vieze woord</div>
-                  </div>
-
-                  <div className="flashcard-col">
-                    <label>Antwoord</label>
-                    <div className="flashcard-box">Een vieze woord</div>
-                  </div>
+              {flashcardsError && (
+                <div className="flashcards-empty">
+                  Fout: {flashcardsError}
                 </div>
-              ))}
+              )}
+
+              {!flashcardsLoading &&
+                !flashcardsError &&
+                flashcards.length === 0 && (
+                  <div className="flashcards-empty">
+                    Geen flashcards gevonden voor deze set.
+                  </div>
+                )}
+
+              {!flashcardsLoading &&
+                !flashcardsError &&
+                flashcards.length > 0 && (
+                  <div className="flashcards-list">
+                    {flashcards.map((card) => (
+                      <div key={card.id} className="flashcard-row">
+                        <div className="flashcard-cell">
+                          <label>Vraag</label>
+                          <p className="flashcard-text">
+                            {card.question}
+                          </p>
+                        </div>
+
+                        <div className="flashcard-cell">
+                          <label>Antwoord</label>
+                          <p className="flashcard-text">
+                            {card.answer}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
             </section>
 
-            {/* Acties die de admin kan uitvoeren */}
             <section className="actions">
-              {/* Als de melding niet terecht is */}
               <div className="card action-card">
                 <h3>✕ Melding niet terecht</h3>
                 <button className="btn neutral" onClick={closeReport}>
@@ -159,7 +200,6 @@ export default function ReportsDetail() {
                 </button>
               </div>
 
-              {/* Als de melding wel terecht is */}
               <div className="card action-card danger">
                 <h3>✓ Melding terecht</h3>
 
@@ -173,7 +213,6 @@ export default function ReportsDetail() {
                   🗑 Set verwijderen
                 </button>
 
-                {/* Extra uitleg en invoer voor waarschuwing */}
                 <div className="warning-box">
                   <h4>Gebruiker waarschuwen</h4>
                   <p>

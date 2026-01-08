@@ -2,7 +2,6 @@ import express from "express";
 import db from "../config/db.js";
 import auth from "../middleware/auth.js";
 
-
 const router = express.Router();
 
 /*GET /api/admin/reports*/
@@ -59,6 +58,42 @@ router.get("/admin/reports/:id", async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Failed to fetch report detail" });
+  }
+});
+
+/*GET /api/admin/reports/:id/flashcards*/
+router.get("/admin/reports/:id/flashcards", async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    // 1) set_id ophalen van report
+    const [reportRows] = await db.query(
+      `SELECT set_id FROM reports WHERE id = ?`,
+      [id]
+    );
+
+    if (reportRows.length === 0) {
+      return res.status(404).json({ error: "Melding niet gevonden" });
+    }
+
+    const setId = reportRows[0].set_id;
+
+    // 2) flashcards ophalen van set (beperkt tot 6)
+    const [cards] = await db.query(
+      `
+      SELECT id, question, answer
+      FROM flashcards
+      WHERE set_id = ?
+      ORDER BY id ASC
+      LIMIT 6
+      `,
+      [setId]
+    );
+
+    res.json(cards);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to fetch flashcards" });
   }
 });
 
@@ -153,6 +188,7 @@ router.post("/admin/reports/:id/warn", async (req, res) => {
     res.status(500).json({ error: "Failed to send warning" });
   }
 });
+
 // student rapporteert een set
 router.post("/reports", auth, async (req, res) => {
   const { setId, message } = req.body;
@@ -175,6 +211,5 @@ router.post("/reports", auth, async (req, res) => {
     res.status(500).json({ error: "Rapporteren mislukt" });
   }
 });
-
 
 export default router;
