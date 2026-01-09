@@ -26,7 +26,10 @@
 .empty-icon {
   font-size: 48px;
   display: block;
-  margin-bottom: 16px;
+  margin: 0 auto 16px auto;
+  color: #463df7;
+  width: 48px;
+  height: 48px;
 }
 
 .empty-state h3 {
@@ -96,12 +99,14 @@
   border: none;
   font-size: 16px;
   cursor: pointer;
-  opacity: 0.6;
-  transition: opacity 0.2s;
+  color: #9ca3af;
+  transition: color 0.2s;
+  display: flex;
+  padding: 4px;
 }
 
 .delete-btn:hover {
-  opacity: 1;
+  color: #dc2626;
 }
 
 /* Filters */
@@ -118,6 +123,15 @@
   border-radius: 20px;
   font-size: 12px;
   color: #4b5563;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.filter-tag svg {
+  width: 14px;
+  height: 14px;
+  color: #6b7280;
 }
 
 .filter-tag.muted {
