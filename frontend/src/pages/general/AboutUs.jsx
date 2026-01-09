@@ -1,9 +1,12 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import "../../styles/pages/general/AboutUs.css";
 import Navbar from "../../components/Navbar.jsx";
 import Footer from "../../components/Footer.jsx";
 
 export default function AboutUs() {
+  const navigate = useNavigate();
+
   return (
     // Hoofdcontainer van de Over ons pagina
     <div className="overons-page">
@@ -88,7 +91,9 @@ export default function AboutUs() {
 
             {/* Call-to-action */}
             <div className="cta-row">
-              <button className="open-btn">Gratis Registreren</button>
+              <button className="open-btn" onClick={() => navigate("/signup")}>
+                Gratis Registreren
+              </button>
             </div>
           </article>
         </section>

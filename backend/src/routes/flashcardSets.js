@@ -216,7 +216,7 @@ router.get("/:id", optionalAuth, async (req, res) => {
   const setId = Number(req.params.id); // Set ID
   const userId = req.user?.id || null; // User ID of null
 
-  // Haalt set info op
+  // Haalt set info op (inclusief owner naam, like count, created_at)
   const [[set]] = await db.query(
     `
     SELECT
@@ -227,12 +227,16 @@ router.get("/:id", optionalAuth, async (req, res) => {
       fs.course_name AS subject,
       fs.is_public,
       fs.cards_count,
+      fs.like_count,
       fs.school_id,
       fs.study_year,
       fs.programme_name,
-      s.name AS school_name
+      fs.created_at,
+      s.name AS school_name,
+      u.name AS owner_name
     FROM flashcard_sets fs
     LEFT JOIN schools s ON fs.school_id = s.id
+    LEFT JOIN users u ON fs.owner_id = u.id
     WHERE fs.id = ?
       AND fs.is_deleted = 0
     `,
@@ -269,10 +273,13 @@ router.get("/:id", optionalAuth, async (req, res) => {
       subject: set.subject,
       visibility: set.is_public ? "community" : "private",
       cardsCount: set.cards_count,
+      likeCount: set.like_count,
       schoolId: set.school_id,
       school: set.school_name,
       study_year: set.study_year,
       programme_name: set.programme_name,
+      ownerName: set.owner_name,
+      createdAt: set.created_at,
     },
     cards,
   });

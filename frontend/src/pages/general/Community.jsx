@@ -525,13 +525,13 @@ export default function Community() {
                 </div>
 
                 {/* Extra tags (school/opleiding/jaar) */}
-                {(infoSet.schoolName || infoSet.programmeName || infoSet.studyYear) && (
+                {(infoSet.school || infoSet.programme_name || infoSet.study_year) && (
                   <div className="info-tags">
-                    {infoSet.schoolName && <span className="tag school">{infoSet.schoolName}</span>}
-                    {infoSet.programmeName && (
-                      <span className="tag programme">{infoSet.programmeName}</span>
+                    {infoSet.school && <span className="tag school">{infoSet.school}</span>}
+                    {infoSet.programme_name && (
+                      <span className="tag programme">{infoSet.programme_name}</span>
                     )}
-                    {infoSet.studyYear && <span className="tag year">Jaar {infoSet.studyYear}</span>}
+                    {infoSet.study_year && <span className="tag year">Jaar {infoSet.study_year}</span>}
                   </div>
                 )}
 

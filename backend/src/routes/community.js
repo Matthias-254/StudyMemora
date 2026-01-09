@@ -90,10 +90,10 @@ router.get(
       params.push(study_year);
     }
 
-    // Filter op opleiding
+    // Filter op opleiding (LIKE voor flexibele matching)
     if (programme_name) {
-      sql += ` AND fs.programme_name = ?`;
-      params.push(programme_name);
+      sql += ` AND fs.programme_name LIKE ?`;
+      params.push(`%${programme_name}%`);
     }
 
     // Filter op vak
