@@ -31,15 +31,6 @@ html, body {
   text-align: center;
 }
 
-.sm-eyebrow {
-  margin-top: 2rem;;
-  font-size: 0.875rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #6b7280;
-  margin-bottom: 0.75rem;
-}
-
 .sm-hero-title {
   font-size: 2rem;
   line-height: 1.2;

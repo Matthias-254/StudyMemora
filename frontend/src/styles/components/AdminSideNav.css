@@ -1,14 +1,17 @@
 .admin-sidenav {
   width: 220px;
   height: 100vh;
-  background-color: #f8f9fa;
-  border-right: 1px solid #e9ecef;
+  background-color: #f0f0ff;
+  border-right: 1px solid #d4d4f7;
   padding: 20px;
   box-sizing: border-box;
   position: fixed;
   left: 0;
   top: 0;
   font-family: 'Inter', sans-serif;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
 .admin-sidenav-header {
@@ -18,19 +21,21 @@
 .admin-logo {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #111827;
+  color: #463df7;
   margin: 0;
 }
 
 .admin-badge {
   font-size: 0.875rem;
-  color: #ef4444;
+  color: #463df7;
   font-weight: 500;
 }
+
 .admin-menu {
   list-style: none;
   padding: 0;
   margin: 0;
+  flex: 1;
 }
 
 .admin-menu li {
@@ -48,21 +53,22 @@
 }
 
 .admin-menu-item:hover {
-  background-color: #e5e7eb;
-  color: #111827;
+  background-color: #e0e0ff;
+  color: #463df7;
 }
 
 .admin-menu-item.active {
-  background-color: #f3f4f6;
-  color: #111827;
+  background-color: #463df7;
+  color: #ffffff;
   font-weight: 600;
 }
+
 .admin-sidenav-footer {
-  border-top: 1px solid #e9ecef;
+  border-top: 1px solid #d4d4f7;
   padding-top: 20px;
 }
 
-.admin-user-info,
+
 .admin-logout-btn {
   display: flex;
   align-items: center;
@@ -78,33 +84,53 @@
   border: none;
   cursor: pointer;
   text-align: left;
+  width: 100%;
 }
+
+.admin-logout-btn:hover {
+  color: #463df7;
+}
+
+/* Mobile navigation */
 .admin-hamburger {
   display: none;
   position: fixed;
   top: 16px;
   left: 16px;
   z-index: 1100;
-  background: #111827;
+  background: #463df7;
   color: white;
   border: none;
   padding: 10px 14px;
   border-radius: 8px;
   cursor: pointer;
+  font-size: 1.25rem;
+}
+
+.admin-hamburger:hover {
+  background: #3730a3;
 }
 
 .admin-overlay {
+  display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(70, 61, 247, 0.2);
   z-index: 999;
 }
 
 @media (max-width: 1024px) {
   .admin-sidenav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 260px;
+    height: 100vh;
     transform: translateX(-100%);
     transition: transform 0.3s ease;
     z-index: 1000;
+    padding-top: 70px;
+    box-shadow: 4px 0 20px rgba(70, 61, 247, 0.15);
   }
 
   .admin-sidenav.open {
@@ -112,6 +138,10 @@
   }
 
   .admin-hamburger {
+    display: block;
+  }
+
+  .admin-overlay {
     display: block;
   }
 }

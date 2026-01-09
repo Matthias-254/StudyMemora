@@ -82,6 +82,9 @@
   border-radius: 20px;
   font-size: 12px;
   font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .visibility-tag.community {
@@ -136,6 +139,10 @@
   font-size: 14px;
   color: #6b7280;
   white-space: nowrap;
+}
+
+.set-card-footer .likes svg {
+  color: #ef4444;
 }
 
 /* Study button */

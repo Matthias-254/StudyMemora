@@ -82,7 +82,6 @@ export default function AdminProfile() {
       setNewPassword("");
       setConfirmPassword("");
       setShowPasswordForm(false);
-
     } catch {
       setMessage("Fout bij wijzigen van wachtwoord");
     }
@@ -109,7 +108,6 @@ export default function AdminProfile() {
         {admin && (
           <section className="profile-wrapper">
             <div className="profile-card">
-
               {/* bovenkant */}
               <div className="profile-top">
                 <div className="profile-avatar" />
@@ -177,7 +175,6 @@ export default function AdminProfile() {
                   Uitloggen
                 </button>
               </div>
-
             </div>
           </section>
         )}

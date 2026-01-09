@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from "react"; 
 import { useNavigate } from "react-router-dom";
 import AdminSideNav from "../../components/AdminSideNav";
 import "../../styles/pages/admin/Reports.css";
@@ -10,23 +10,33 @@ export default function AdminReports() {
 
   const navigate = useNavigate();
 
+  const token = localStorage.getItem("token");
+
   // Reports ophalen
   useEffect(() => {
-    fetch("http://localhost:3000/api/admin/reports")
+    fetch("http://localhost:3000/api/admin/reports", {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
       .then((res) => res.json())
       .then((data) => setReports(data))
       .catch(console.error);
-  }, []);
+  }, [token]);
 
   // Contactberichten ophalen
   useEffect(() => {
-    fetch("http://localhost:3000/api/admin/contact")
+    fetch("http://localhost:3000/api/admin/contact", {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
       .then((res) => res.json())
       .then((data) => setContacts(data))
       .catch(console.error);
-  }, []);
+  }, [token]);
 
-  // ✅ STAP 1
+
   const isReports = tab === "reports";
   const items = isReports ? reports : contacts;
 
@@ -36,7 +46,7 @@ export default function AdminReports() {
 
       <main className="admin-content">
         <header className="reports-header">
-          <h1>Meldingen</h1>
+  
           <p>Beheer gerapporteerde flashcard sets en contactberichten</p>
         </header>
 
@@ -67,7 +77,6 @@ export default function AdminReports() {
           </div>
 
           <div className="reports-list">
-            {/* ✅ STAP 3 — ENIGE map-blok */}
             {items.map((item) => (
               <div
                 key={item.id}
@@ -122,7 +131,7 @@ export default function AdminReports() {
               </div>
             ))}
 
-            {/* ✅ STAP 4 — Vereenvoudigde empty state */}
+            {/*Vereenvoudigde empty state */}
             {items.length === 0 && (
               <div className="no-reports">
                 {isReports

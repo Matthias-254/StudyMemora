@@ -1,77 +1,84 @@
-
 .contact-detail {
   padding: 32px;
   max-width: 100%;
-  background: #f7f9fc;
-  
+  background: linear-gradient(180deg, #f9f5ff 0%, #f7f9fc 40%, #f7f9fc 100%);
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
+
 .contact-center {
   display: flex;
   justify-content: center;
+  width: 100%;
 }
-
 
 .contact-back {
   background: none;
   border: none;
-  color: #4b5563;
+  color: #4F46E5;
   font-size: 14px;
   cursor: pointer;
   margin-bottom: 20px;
-  padding-left: 20px;
+  padding-left: 0;
   align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
+.contact-back:hover {
+  color: #ff0000;
+}
 
 .contact-card {
   width: 100%;
-  max-width: 900px;
+  max-width: 800px;
   background: #ffffff;
   border-radius: 16px;
   padding: 40px;
   border: 1px solid #eef2f7;
   box-shadow: 0 12px 32px rgba(17, 24, 39, 0.06);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  text-align: left;
 }
-
 
 .contact-header {
-  margin-bottom: 30px;
   width: 100%;
   display: flex;
-  flex-direction: column;
-  
+  justify-content: center;
+  align-items: center;
+  border-bottom: 2px solid #4F46E5;
+  padding-bottom: 12px;
+  margin-bottom: 24px;
 }
 
+.contact-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #111827;
+  text-align: center;
+  margin: 0;
+}
 
 .contact-label {
   display: block;
   font-size: 12px;
   font-weight: 600;
-  color: #6b7280;
+  color: #403f3f;
   margin-top: 20px;
   margin-bottom: 6px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  width: 100%;
-  max-width: 800px;
 }
-
-
-.contact-title,
-.contact-subject {
-  font-size: 24px;
-  font-weight: 700;
-  margin-bottom: 8px;
-  color: #111827;
-  width: 100%;
-  max-width: 800px;
-  text-align: left;
-  padding-bottom: 8px;
-  border-bottom: 2px solid #f3f4f6;
+.contact-message-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #403f3f; 
+  margin-top: 20px;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 
@@ -80,23 +87,38 @@
   color: #374151;
   margin-bottom: 6px;
   width: 100%;
-  max-width: 800px;
   padding: 8px 0;
   border-bottom: 1px solid #f9fafb;
 }
 
+.contact-meta:last-of-type {
+  margin-bottom: 8px;
+  border-bottom: none;
+}
+
+.email-link {
+  color: #4F46E5;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-block;
+  padding: 4px 0;
+}
+
+.email-link:hover {
+  color: #4338CA;
+  text-decoration: underline;
+}
+
 .contact-message-wrapper {
-  margin-top: 30px;
+  margin-top: 20px;
   width: 100%;
-  max-width: 800px;
 }
 
 .contact-message {
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
+  background: #f0f0ff;
+  border: 2px solid #ffffff;
   border-radius: 12px;
   padding: 24px;
-  min-height: 160px;
   font-size: 15px;
   line-height: 1.7;
   color: #111827;
@@ -104,48 +126,12 @@
   width: 100%;
 }
 
-
 .contact-actions {
   display: flex;
   gap: 16px;
   margin-top: 40px;
-  justify-content: center;
   width: 100%;
-  max-width: 800px;
 }
-
-
-.contact-state {
-  text-align: center;
-  padding: 48px 0;
-  color: #6b7280;
-  width: 100%;
-  max-width: 900px;
-  background: white;
-  border-radius: 16px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-}
-
-
-@media (max-width: 768px) {
-  .contact-detail {
-    padding: 16px;
-  }
-  
-  .contact-card {
-    padding: 24px;
-  }
-  
-  .contact-actions {
-    flex-direction: column;
-    gap: 12px;
-  }
-  
-  .contact-title {
-    font-size: 20px;
-  }
-}
-
 
 .btn {
   padding: 12px 24px;
@@ -158,12 +144,12 @@
 }
 
 .btn.neutral {
-  background: #e5e7eb;
+  background: #f0f0ff;
   color: #374151;
 }
 
 .btn.neutral:hover {
-  background: #d1d5db;
+  background: #4F46E5;
 }
 
 .btn.delete {
@@ -173,4 +159,66 @@
 
 .btn.delete:hover {
   background: #dc2626;
+}
+
+
+
+@media (max-width: 1200px) {
+  .admin-content {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+  }
+
+  .admin-layout {
+    display: block;
+  }
+
+  .contact-center {
+    justify-content: center;
+  }
+
+  .contact-card {
+    max-width: 95%;
+  }
+}
+
+@media (max-width: 768px) {
+  .contact-detail {
+    padding: 16px;
+    padding-top: 24px;
+  }
+
+  .contact-back {
+    order: -1;
+    margin-bottom: 12px;
+    align-self: center !important;
+    justify-content: center;
+    width: 100%;
+    text-align: center;
+  }
+
+  .contact-card {
+    padding: 24px;
+    max-width: 100%;
+  }
+
+  .contact-actions {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .contact-title {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .contact-card {
+    padding: 18px;
+  }
+
+  .btn {
+    width: 100%;
+    text-align: center;
+  }
 }

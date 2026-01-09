@@ -19,7 +19,7 @@ import UserProfile from "./pages/user/UserProfile.jsx";
 import UpdateProfile from "./pages/user/UpdateProfile.jsx";
 import MySetUpdate from "./pages/user/MySetUpdate";
 import SavedSearches from "./pages/user/SavedSearches.jsx";
-
+import AIGenerateSet from "./pages/user/AIGenerateSet.jsx";
 
 /*Admin*/
 import AdminDashboard from "./pages/admin/AdminDashboard.jsx";
@@ -29,9 +29,8 @@ import Reports from "./pages/admin/Reports.jsx";
 import ReportsDetail from "./pages/admin/ReportsDetail.jsx";
 import ContactDetail from "./pages/admin/ContactDetail.jsx";
 
-
-
-
+/*🔐 Admin route beveiliging*/
+import AdminRoute from "./components/AdminRoute.jsx";
 
 export default function App() {
   return (
@@ -39,6 +38,7 @@ export default function App() {
       <div className="app-root">
         <main style={{ minHeight: "100vh", backgroundColor: "#f7f9fc" }}>
           <Routes>
+
             {/*Publiek*/}
             <Route path="/" element={<Home />} />
             <Route path="/community" element={<Community />} />
@@ -55,18 +55,46 @@ export default function App() {
             <Route path="/user/profile" element={<UserProfile />} />
             <Route path="/user/profile/edit" element={<UpdateProfile />} />
             <Route path="/user/sets/:id/edit" element={<MySetUpdate />} />
-            
             <Route path="/saved-searches" element={<SavedSearches />} />
-           
-            {/*Admin*/}
-            <Route path="/admin/dashboard" element={<AdminDashboard />} />
-            <Route path="/admin/users" element={<AdminUsers />} />
-            <Route path="/admin/profile" element={<AdminProfile />} />
-            <Route path="/admin/reports" element={<Reports />} />
-            <Route path="/admin/reports/:id" element={<ReportsDetail />} />
-            <Route path="/admin/contact/:id" element={<ContactDetail />} />
+            <Route path="/user/ai-generate" element={<AIGenerateSet />} />
 
-            
+            {/*Admin beveiligt*/}
+            <Route path="/admin/dashboard" element={
+              <AdminRoute>
+                <AdminDashboard />
+              </AdminRoute>
+            } />
+
+            <Route path="/admin/users" element={
+              <AdminRoute>
+                <AdminUsers />
+              </AdminRoute>
+            } />
+
+            <Route path="/admin/profile" element={
+              <AdminRoute>
+                <AdminProfile />
+              </AdminRoute>
+            } />
+
+            <Route path="/admin/reports" element={
+              <AdminRoute>
+                <Reports />
+              </AdminRoute>
+            } />
+
+            <Route path="/admin/reports/:id" element={
+              <AdminRoute>
+                <ReportsDetail />
+              </AdminRoute>
+            } />
+
+            <Route path="/admin/contact/:id" element={
+              <AdminRoute>
+                <ContactDetail />
+              </AdminRoute>
+            } />
+
           </Routes>
         </main>
       </div>

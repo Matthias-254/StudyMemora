@@ -8,6 +8,7 @@
 h1{
   color: black;
   text-align: center;
+  margin-top: 20px;
 }
 
 .community-page h1 {
@@ -348,6 +349,80 @@ h1{
 .info-modal .open-btn {
   width: 100%;
   margin-top: 1rem;
+}
+
 .set-card-meta{
   color: black;
+}
+
+/* --- LIKE BUTTON (community cards) --- */
+.set-card-meta {
+  color: black;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.like-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  background: white;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.like-btn:hover {
+  transform: translateY(-1px);
+}
+
+.like-btn.liked {
+  border-color: rgba(255, 0, 80, 0.35);
+}
+
+.like-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.like-btn .heart-icon {
+  width: 16px;
+  height: 16px;
+  color: #9ca3af;
+  transition: color 0.2s;
+}
+
+.like-btn.liked .heart-icon {
+  color: #ef4444;
+}
+
+.like-btn:hover .heart-icon {
+  color: #ef4444;
+}
+
+.like-btn {
+  color: black;
+}
+
+/* Search input wrapper */
+.search-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-input-wrapper .search-icon {
+  position: absolute;
+  left: 12px;
+  color: #9ca3af;
+  pointer-events: none;
+}
+
+.search-input-wrapper .search-input {
+  padding-left: 40px;
 }

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { FiGlobe, FiLock, FiLayers, FiHeart } from "react-icons/fi";
 import UserSideNav from "../../components/UserSideNav";
 import "../../styles/pages/user/MySets.css";
 
@@ -160,8 +161,8 @@ export default function MySets() {
                 <div className="set-card-header">
                   <span className={`visibility-tag ${set.visibility}`}>
                     {set.visibility === "community"
-                      ? "🌍 Community"
-                      : "🔒 Privé"}
+                      ? <><FiGlobe size={14} /> Community</>
+                      : <><FiLock size={14} /> Privé</>}
                   </span>
                   {set.subject && (
                     <span className="subject-tag">{set.subject}</span>
@@ -172,11 +173,11 @@ export default function MySets() {
                 <p>{set.description || "Geen beschrijving"}</p>
 
                 <div className="set-card-footer">
-                  <span>📚 {set.cardsCount} kaarten</span>
+                  <span className="cards-count"><FiLayers size={14} /> {set.cardsCount} kaarten</span>
 
                   {/* 🆕 NIEUW: likes */}
                   <span className="likes">
-                    ❤️ {set.likes || 0}
+                    <FiHeart size={14} /> {set.likes || 0}
                   </span>
 
                   <button

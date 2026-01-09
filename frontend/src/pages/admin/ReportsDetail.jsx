@@ -25,11 +25,17 @@ export default function ReportsDetail() {
   const [flashcardsLoading, setFlashcardsLoading] = useState(false);
   const [flashcardsError, setFlashcardsError] = useState(null);
 
+  const token = localStorage.getItem("token");
+
   // Melding ophalen zodra de pagina opent of het id verandert
   useEffect(() => {
     setLoading(true);
 
-    fetch(`http://localhost:3000/api/admin/reports/${id}`)
+    fetch(`http://localhost:3000/api/admin/reports/${id}`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
       .then(async (res) => {
         if (!res.ok) throw new Error(await res.text());
         return res.json();
@@ -37,7 +43,7 @@ export default function ReportsDetail() {
       .then(setReport)
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
-  }, [id]);
+  }, [id, token]);
 
   //Flashcards ophalen voor deze melding
   useEffect(() => {
@@ -46,7 +52,11 @@ export default function ReportsDetail() {
     setFlashcardsLoading(true);
     setFlashcardsError(null);
 
-    fetch(`http://localhost:3000/api/admin/reports/${id}/flashcards`)
+    fetch(`http://localhost:3000/api/admin/reports/${id}/flashcards`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
       .then(async (res) => {
         if (!res.ok) throw new Error(await res.text());
         return res.json();
@@ -54,12 +64,15 @@ export default function ReportsDetail() {
       .then(setFlashcards)
       .catch((e) => setFlashcardsError(e.message))
       .finally(() => setFlashcardsLoading(false));
-  }, [id]);
+  }, [id, token]);
 
   //melding sluiten (niet terecht)
   const closeReport = async () => {
     await fetch(`http://localhost:3000/api/admin/reports/${id}/close`, {
       method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
     });
 
     navigate("/admin/reports");
@@ -69,6 +82,9 @@ export default function ReportsDetail() {
   const hideSet = async () => {
     await fetch(`http://localhost:3000/api/admin/reports/${id}/hide-set`, {
       method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
     });
 
     navigate("/admin/reports");
@@ -78,6 +94,9 @@ export default function ReportsDetail() {
   const deleteSet = async () => {
     await fetch(`http://localhost:3000/api/admin/reports/${id}/delete-set`, {
       method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
     });
 
     navigate("/admin/reports");
@@ -87,7 +106,10 @@ export default function ReportsDetail() {
   const sendWarning = async () => {
     await fetch(`http://localhost:3000/api/admin/reports/${id}/warn`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
       body: JSON.stringify({ message: warningText }),
     });
 

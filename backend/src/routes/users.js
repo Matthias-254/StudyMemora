@@ -1,17 +1,16 @@
 import express from 'express';
 import db from '../config/db.js';
-import auth from '../middleware/auth.js';
+import { authenticateJWT, requireAdmin } from '../routes/auth.js';
+import bcrypt from "bcrypt";
 
 console.log('✅ users router geladen');
-import bcrypt from "bcrypt";
+
 const router = express.Router();
 
-/**
- * GET /api/users
- * Haalt alle gebruikers op (admin dashboard)
- */
-router.get('/', auth, async (req, res) => {
+// GET /api/users — haalt alle gebruikers op (admin)
+router.get('/', authenticateJWT, requireAdmin, async (req, res) => {
   try {
+    // Query haalt basis info van gebruikers
     const [rows] = await db.query(`
       SELECT 
         id,
@@ -24,7 +23,7 @@ router.get('/', auth, async (req, res) => {
       ORDER BY created_at DESC
     `);
 
-    // frontend-vriendelijke data
+    // Format voor frontend: blok status als tekst
     const users = rows.map(user => ({
       id: user.id,
       name: user.name,
@@ -41,14 +40,12 @@ router.get('/', auth, async (req, res) => {
   }
 });
 
-/**
- * PATCH /api/users/:id/status
- * Blokkeer / deblokkeer gebruiker
- */
-router.patch('/:id/status', auth, async (req, res) => {
+// PATCH /api/users/:id/status — blokkeer/deblokkeer gebruiker
+router.patch('/:id/status', authenticateJWT, requireAdmin, async (req, res) => {
   const userId = req.params.id;
 
   try {
+    // Check huidige blokkeerstatus
     const [rows] = await db.query(
       'SELECT is_blocked FROM users WHERE id = ?',
       [userId]
@@ -58,8 +55,10 @@ router.patch('/:id/status', auth, async (req, res) => {
       return res.status(404).json({ message: 'Gebruiker niet gevonden.' });
     }
 
+    // Toggle waarde
     const newValue = rows[0].is_blocked ? 0 : 1;
 
+    // Update status in DB
     await db.query(
       'UPDATE users SET is_blocked = ? WHERE id = ?',
       [newValue, userId]
@@ -75,10 +74,8 @@ router.patch('/:id/status', auth, async (req, res) => {
   }
 });
 
-/* GET /api/users/me
- * Haalt ingelogde gebruiker op
- */
-router.get("/me", auth, async (req, res) => {
+// GET /api/users/me — haalt info van ingelogde gebruiker op
+router.get("/me", authenticateJWT, async (req, res) => {
   const [rows] = await db.query(
     `
     SELECT 
@@ -98,12 +95,9 @@ router.get("/me", auth, async (req, res) => {
   res.json(rows[0]);
 });
 
-
-/**
- * GET /api/users/profile-options
- * Haalt scholen + opleidingen op gebaseerd op PUBLIC flashcards
- */
-router.get("/profile-options", auth, async (req, res) => {
+// GET /api/users/profile-options — opties voor profiel (scholen & opleidingen)
+router.get("/profile-options", authenticateJWT, async (req, res) => {
+  // Unieke schoolnamen ophalen
   const [schools] = await db.query(`
     SELECT DISTINCT s.name
     FROM flashcard_sets fs
@@ -111,6 +105,7 @@ router.get("/profile-options", auth, async (req, res) => {
     WHERE fs.is_public = 1
   `);
 
+  // Unieke opleidingen ophalen
   const [programmes] = await db.query(`
     SELECT DISTINCT programme_name
     FROM flashcard_sets
@@ -124,21 +119,16 @@ router.get("/profile-options", auth, async (req, res) => {
   });
 });
 
-
-/**
- * PUT /api/users/me
- * Update profiel na wachtwoord verificatie
- */
-router.put("/me", auth, async (req, res) => {
+// PUT /api/users/me — update profiel (met wachtwoordcontrole)
+router.put("/me", authenticateJWT, async (req, res) => {
   const { name, email, school, study_program, password } = req.body;
 
+  // Wachtwoord vereist voor gevoelige wijzigingen
   if (!password) {
     return res.status(400).json({ message: "Wachtwoord is verplicht" });
   }
 
-  /* =========================
-     🔐 Wachtwoord controleren
-     ========================= */
+  // Controleer wachtwoord
   const [userRows] = await db.query(
     "SELECT password_hash FROM users WHERE id = ?",
     [req.user.id]
@@ -149,23 +139,18 @@ router.put("/me", auth, async (req, res) => {
     return res.status(403).json({ message: "Wachtwoord incorrect" });
   }
 
-  /* =========================
-     🏫 School ophalen of aanmaken
-     ========================= */
+  // School opslaan/aanmaken indien nodig
   let schoolId = null;
 
   if (school && school.trim() !== "") {
-    // 1. Zoek school
     const [rows] = await db.query(
       "SELECT id FROM schools WHERE name = ?",
       [school.trim()]
     );
 
     if (rows.length > 0) {
-      // ✔️ School bestaat
       schoolId = rows[0].id;
     } else {
-      // ➕ School bestaat niet → toevoegen
       const [result] = await db.query(
         "INSERT INTO schools (name) VALUES (?)",
         [school.trim()]
@@ -174,36 +159,24 @@ router.put("/me", auth, async (req, res) => {
     }
   }
 
-  /* =========================
-     💾 Profiel updaten
-     ========================= */
+  // Profiel updaten
   await db.query(
     `
     UPDATE users 
     SET name = ?, email = ?, school_id = ?, study_program = ?
     WHERE id = ?
     `,
-    [
-      name,
-      email,
-      schoolId,
-      study_program || null,
-      req.user.id
-    ]
+    [name, email, schoolId, study_program || null, req.user.id]
   );
 
   res.json({ message: "Profiel succesvol bijgewerkt" });
 });
 
-
-
-/**
- * DELETE /api/users/me
- * Verwijdert gebruiker + alle gerelateerde data
- */
-router.delete("/me", auth, async (req, res) => {
+// DELETE /api/users/me — verwijdert eigen account
+router.delete("/me", authenticateJWT, async (req, res) => {
   const { password } = req.body;
 
+  // Verifieer wachtwoord
   const [rows] = await db.query(
     "SELECT password_hash FROM users WHERE id = ?",
     [req.user.id]
@@ -212,10 +185,11 @@ router.delete("/me", auth, async (req, res) => {
   const valid = await bcrypt.compare(password, rows[0].password_hash);
   if (!valid) return res.status(403).json({ message: "Wachtwoord fout" });
 
-  // ⚠️ Transactie voor veiligheid
+  // Gebruik transaction voor consistente cleanup
   await db.query("START TRANSACTION");
 
   try {
+    // Verwijder sets + gerelateerde data
     await db.query("DELETE FROM flashcards WHERE set_id IN (SELECT id FROM flashcard_sets WHERE owner_id = ?)", [req.user.id]);
     await db.query("DELETE FROM flashcard_sets WHERE owner_id = ?", [req.user.id]);
     await db.query("DELETE FROM favorite_searches WHERE user_id = ?", [req.user.id]);
@@ -230,20 +204,17 @@ router.delete("/me", auth, async (req, res) => {
   }
 });
 
-/**
- * GET /api/users/dashboard/stats
- * Haalt dashboard statistieken op voor ingelogde gebruiker
- */
-router.get("/dashboard/stats", auth, async (req, res) => {
+// GET /api/users/dashboard/stats — statistieken voor gebruiker
+router.get("/dashboard/stats", authenticateJWT, async (req, res) => {
   const userId = req.user.id;
 
-  // Aantal sets gemaakt
+  // Aantal gemaakte sets
   const [[sets]] = await db.query(
     "SELECT COUNT(*) AS count FROM flashcard_sets WHERE owner_id = ?",
     [userId]
   );
 
-  // Aantal likes ontvangen op eigen sets
+  // Likes ontvangen op eigen sets
   const [[likes]] = await db.query(
     `
     SELECT COUNT(sl.set_id) AS count
@@ -260,13 +231,11 @@ router.get("/dashboard/stats", auth, async (req, res) => {
   });
 });
 
-/**
- * GET /api/users/dashboard/favorites
- * Haalt favoriete (gelikete) community sets op
- */
-router.get("/dashboard/favorites", auth, async (req, res) => {
+// GET /api/users/dashboard/favorites — favoriete sets ophalen
+router.get("/dashboard/favorites", authenticateJWT, async (req, res) => {
   const userId = req.user.id;
 
+  // Haalt recente likes op + set details
   const [rows] = await db.query(
     `
     SELECT 
