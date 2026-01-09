@@ -1,150 +1,117 @@
+// API-adres van de lokale Ollama AI
 const OLLAMA_URL = "http://localhost:11434/api/generate";
 
-/* =========================
-   TEKST OPSCHONEN (STRUCTUUR BEWAREN)
-   - NOOIT \n\n → \n maken!
-   ========================= */
+// Maakt tekst proper zonder structuur te breken
 function cleanText(text) {
-  return String(text)
-    .replace(/\r/g, "")
-    .replace(/[ \t]+/g, " ")
-    .trim();
+  return String(text)          // Zorgt dat het altijd tekst is
+    .replace(/\r/g, "")        // Verwijdert \r (Windows newlines)
+    .replace(/[ \t]+/g, " ")   // Meerdere spaties → 1 spatie
+    .trim();                   // Spaties voor/achter weg
 }
 
-/* =========================
-   QA DETECTIE
-   ========================= */
+// Controleert of er VRAAG en ANTWOORD in de tekst staan
 function hasQA(text) {
   return text.includes("VRAAG:") && text.includes("ANTWOORD:");
 }
 
-/* =========================
-   QA EXTRACTIE (ROBUST)
-   Werkt met:
-   - VRAAG: ... \n ANTWOORD: ...
-   - geen lege lijn nodig
-   - stopt bij volgende VRAAG:
-   ========================= */
+// Haalt flashcards uit VRAAG/ANTWOORD-tekst
 function extractFlashcardsFromQA(text) {
-  const regex = /VRAAG:\s*([\s\S]*?)\s*ANTWOORD:\s*([\s\S]*?)(?=\s*VRAAG:|$)/gi;
 
-  const cards = [];
-  let match;
+  // Regex om vraag en antwoord te vinden
+  const regex =
+    /VRAAG:\s*([\s\S]*?)\s*ANTWOORD:\s*([\s\S]*?)(?=\s*VRAAG:|$)/gi;
 
+  const cards = [];            // Opslag voor flashcards
+  let match;                   // Huidige regex-match
+
+  // Blijft zoeken tot geen match meer is
   while ((match = regex.exec(text)) !== null) {
-    const question = (match[1] || "").trim();
-    const answer = (match[2] || "").trim();
-    if (!question || !answer) continue;
+    const question = match[1].trim(); // Vraag
+    const answer = match[2].trim();   // Antwoord
 
-    cards.push({ question, answer });
+    if (!question || !answer) continue; // Lege overslaan
+
+    cards.push({ question, answer });  // Kaart toevoegen
   }
 
-  if (cards.length === 0) {
-    throw new Error("QA-structuur gevonden maar geen geldige VRAAG/ANTWOORD-paren.");
+  if (cards.length === 0) {    // Geen kaarten gevonden
+    throw new Error("Geen geldige QA-paren");
   }
 
-  // max 8 kaarten
-  return cards.slice(0, 8);
+  return cards.slice(0, 8);    // Max 8 kaarten
 }
 
-/* =========================
-   JSON VEILIG PARSEN (AI)
-   ========================= */
+// Probeert AI-output veilig om te zetten naar JSON
 function parseAIJson(raw) {
-  if (!raw) throw new Error("AI gaf geen antwoord");
+  if (!raw) throw new Error("Geen AI-antwoord");
 
   try {
-    return JSON.parse(raw);
+    return JSON.parse(raw);    // Normaal parsen
   } catch {
-    const match = raw.match(/\[[\s\S]*\]/);
-    if (!match) throw new Error("AI gaf geen geldige JSON terug");
-    return JSON.parse(match[0]);
+    const match = raw.match(/\[[\s\S]*\]/); // Alleen array pakken
+    if (!match) throw new Error("Geen geldige JSON");
+    return JSON.parse(match[0]); // Array parsen
   }
 }
 
-/* =========================
-   AI RESULT VALIDATIE
-   ========================= */
+// Maakt AI-flashcards correct en bruikbaar
 function cleanAIFlashcards(cards) {
-  if (!Array.isArray(cards)) throw new Error("AI antwoord is geen array");
+  if (!Array.isArray(cards)) throw new Error("Geen array");
 
   const cleaned = cards
-    .map((c) => ({
-      question: String(c?.question || "").trim(),
-      answer: String(c?.answer || "").trim(),
+    .map(c => ({
+      question: String(c.question || "").trim(), // Vraag opschonen
+      answer: String(c.answer || "").trim(),     // Antwoord opschonen
     }))
-    .filter((c) => c.question && c.answer && c.question !== c.answer)
-    .filter((c) => !/wat betekent/i.test(c.question));
+    .filter(c => c.question && c.answer)         // Lege weg
+    .filter(c => c.question !== c.answer)        // Dubbele weg
+    .filter(c => !/wat betekent/i.test(c.question)); // Simpel weg
 
-  if (cleaned.length < 2) throw new Error("AI maakte geen bruikbare flashcards");
+  if (cleaned.length < 2) throw new Error("Te weinig kaarten");
 
-  return cleaned.slice(0, 8);
+  return cleaned.slice(0, 8);  // Max 8 kaarten
 }
 
-/* =========================
-   HOOFDFUNCTIE
-   ========================= */
+// Hoofdfunctie die flashcards maakt
 export async function generateFlashcardsFromText(text) {
-  const cleanedText = cleanText(text);
 
-  if (cleanedText.length < 30) {
+  const cleanedText = cleanText(text); // Tekst opschonen
+
+  if (cleanedText.length < 30) {       // Te korte tekst
     throw new Error("Te weinig tekst");
   }
 
-  // ✅ PAD 1: QA → REGEX (GEEN AI)
+  // Als er al VRAAG/ANTWOORD is → geen AI
   if (hasQA(cleanedText)) {
-    console.log("📘 QA-modus actief → regex extractie");
     return extractFlashcardsFromQA(cleanedText);
   }
 
-  // ✅ PAD 2: LEERSTOF → AI
-  console.log("🤖 AI-modus actief");
-
-  const MAX_CHARS = 3500;
+  const MAX_CHARS = 3500;              // Max lengte voor AI
   const limitedText =
-    cleanedText.length > MAX_CHARS ? cleanedText.slice(0, MAX_CHARS) : cleanedText;
+    cleanedText.slice(0, MAX_CHARS);   // Tekst inkorten
 
-  const prompt = `
-Je bent een IT-studiecoach.
-
-Maak 5 tot 8 INHOUDELIJKE STUDIE-FLASHCARDS uit de tekst.
-
-REGELS:
-- Gebruik ALLEEN info uit de tekst
-- GEEN letterlijke herhaling
-- GEEN "Wat betekent"
-- Vraag en antwoord mogen NIET hetzelfde zijn
-- Antwoord is duidelijk en in eigen woorden
-
-FORMAAT (ALLEEN JSON):
-[
-  { "question": "...", "answer": "..." }
-]
-
-TEKST:
-${limitedText}
-`.trim();
+  const prompt = `Maak flashcards:\n${limitedText}`; // AI-prompt
 
   const response = await fetch(OLLAMA_URL, {
-    method: "POST",
+    method: "POST",                    // POST request
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      model: "llama3.2",
-      prompt,
-      stream: false,
+      model: "llama3.2",               // AI-model
+      prompt,                          // Inhoud
+      stream: false,                   // Geen stream
       options: {
-        temperature: 0.1,
-        num_predict: 600,
+        temperature: 0.1,              // Weinig creativiteit
+        num_predict: 600,              // Max output
       },
     }),
   });
 
-  if (!response.ok) {
-    throw new Error("Ollama server fout");
+  if (!response.ok) {                  // Serverfout
+    throw new Error("Ollama fout");
   }
 
-  const data = await response.json();
-  const parsed = parseAIJson(data.response);
+  const data = await response.json();  // Antwoord lezen
+  const parsed = parseAIJson(data.response); // JSON maken
 
-  return cleanAIFlashcards(parsed);
+  return cleanAIFlashcards(parsed);    // Resultaat opschonen
 }
