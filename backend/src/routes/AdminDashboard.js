@@ -1,36 +1,39 @@
-import express from 'express'; // Express server routes
-import db from '../config/db.js'; // Database connectie
-import { authenticateJWT, requireAdmin } from '../routes/auth.js'; // Middleware voor auth + admin
+// Express framework
+import express from 'express';
 
-const router = express.Router();   // Router object
+// Database connectie
+import db from '../config/db.js';
 
-/**
- * GET /api/admin/dashboard
- * Admin dashboard data
- */
+// Middleware voor login en admin controle
+import { authenticateJWT, requireAdmin } from '../routes/auth.js';
+
+// Nieuwe Express router
+const router = express.Router();
+
+// Admin dashboard gegevens ophalen
 router.get(
   '/dashboard',
-  authenticateJWT,   // Checkt of gebruiker ingelogd is via token
-  requireAdmin,       // Checkt of gebruiker admin rol heeft
+  authenticateJWT,   // Controleert of gebruiker ingelogd is
+  requireAdmin,      // Controleert of gebruiker admin is
   async (req, res) => {
     try {
 
-      // Telt alle gebruikers
+      // Telt totaal aantal gebruikers
       const [[{ totalUsers }]] = await db.query(
         'SELECT COUNT(*) AS totalUsers FROM users'
       );
 
-      // Telt hoeveel admins er zijn
+      // Telt aantal admins
       const [[{ adminCount }]] = await db.query(
         "SELECT COUNT(*) AS adminCount FROM users WHERE role = 'admin'"
       );
 
-      // Telt aantal reports
+      // Telt totaal aantal reports
       const [[{ totalReports }]] = await db.query(
         'SELECT COUNT(*) AS totalReports FROM reports'
       );
 
-      // Stuurt dashboard data terug naar frontend
+      // Stuurt dashboard statistieken terug
       res.json({
         users: {
           total: totalUsers,
@@ -42,10 +45,14 @@ router.get(
       });
 
     } catch (error) {
+      // Logt serverfout
       console.error('Admin dashboard error:', error);
+
+      // Stuurt foutmelding
       res.status(500).json({ message: 'Server error' });
     }
   }
 );
 
-export default router;  // Export zodat server dit kan gebruiken
+// Router exporteren
+export default router;

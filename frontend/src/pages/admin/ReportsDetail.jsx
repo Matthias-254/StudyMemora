@@ -1,72 +1,100 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import AdminSideNav from "../../components/AdminSideNav";
+
 import "../../styles/pages/admin/ReportsDetail.css";
 
 export default function ReportsDetail() {
-  // Navigatie gebruiken om terug te gaan naar de lijst
+
   const navigate = useNavigate();
 
-  // Het id van de melding ophalen uit de URL
   const { id } = useParams();
 
-  // De geselecteerde melding
+  // State: de geselecteerde melding (report details)
   const [report, setReport] = useState(null);
 
-  // States om de laadstatus en fouten te beheren
+  // State: laadstatus van de melding
   const [loading, setLoading] = useState(true);
+
+  // State: foutmelding bij het ophalen van de melding
   const [error, setError] = useState(null);
 
-  // Tekst voor de waarschuwing die de admin kan sturen
+  // State: tekst die admin kan invullen om een waarschuwing te sturen
   const [warningText, setWarningText] = useState("");
 
-  //flashcards state
+  // ===== FLASHCARDS STATE =====
+
+  // State: lijst met flashcards van de gerapporteerde set
   const [flashcards, setFlashcards] = useState([]);
+
+  // State: laadstatus van flashcards
   const [flashcardsLoading, setFlashcardsLoading] = useState(false);
+
+  // State: foutmelding bij flashcards ophalen
   const [flashcardsError, setFlashcardsError] = useState(null);
 
+  // Token ophalen uit localStorage (voor Authorization header)
   const token = localStorage.getItem("token");
 
-  // Melding ophalen zodra de pagina opent of het id verandert
+  // ===== MELDING (REPORT) OPHALEN =====
+  // Wordt uitgevoerd bij openen van de pagina of wanneer id/token wijzigt
   useEffect(() => {
+    // Start loading
     setLoading(true);
 
+    // API call om melding details op te halen
     fetch(`http://localhost:3000/api/admin/reports/${id}`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
     })
       .then(async (res) => {
+        // Als response niet OK is, fouttekst ophalen en error gooien
         if (!res.ok) throw new Error(await res.text());
+        // Anders JSON teruggeven
         return res.json();
       })
+      // Report data in state zetten
       .then(setReport)
+      // Fout opslaan in state
       .catch((e) => setError(e.message))
+      // Loading stoppen (altijd)
       .finally(() => setLoading(false));
   }, [id, token]);
 
-  //Flashcards ophalen voor deze melding
+  // ===== FLASHCARDS OPHALEN VOOR DEZE MELDING =====
   useEffect(() => {
+
+    // Als er geen id is, niets doen
     if (!id) return;
 
+    // Flashcards loading starten + fout resetten
     setFlashcardsLoading(true);
     setFlashcardsError(null);
 
+    // API call om flashcards van de set op te halen
     fetch(`http://localhost:3000/api/admin/reports/${id}/flashcards`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
     })
       .then(async (res) => {
+        // Bij fout: fouttekst ophalen en error gooien
         if (!res.ok) throw new Error(await res.text());
+        // JSON teruggeven
         return res.json();
       })
+      // Flashcards opslaan
       .then(setFlashcards)
+      // Fout opslaan
       .catch((e) => setFlashcardsError(e.message))
+      // Flashcards loading stoppen
       .finally(() => setFlashcardsLoading(false));
   }, [id, token]);
 
-  //melding sluiten (niet terecht)
+  // ===== ACTIES VOOR ADMIN =====
+
+  // Melding sluiten (melding was niet terecht)
   const closeReport = async () => {
     await fetch(`http://localhost:3000/api/admin/reports/${id}/close`, {
       method: "PATCH",
@@ -75,10 +103,11 @@ export default function ReportsDetail() {
       },
     });
 
+    // Terug naar overzicht
     navigate("/admin/reports");
   };
 
-  //de volledige flashcard set verbergen
+  // Volledige flashcard set verbergen
   const hideSet = async () => {
     await fetch(`http://localhost:3000/api/admin/reports/${id}/hide-set`, {
       method: "PATCH",
@@ -87,10 +116,11 @@ export default function ReportsDetail() {
       },
     });
 
+    // Terug naar overzicht
     navigate("/admin/reports");
   };
 
-  //de volledige flashcard set verwijderen
+  // Volledige flashcard set verwijderen
   const deleteSet = async () => {
     await fetch(`http://localhost:3000/api/admin/reports/${id}/delete-set`, {
       method: "PATCH",
@@ -99,10 +129,11 @@ export default function ReportsDetail() {
       },
     });
 
+    // Terug naar overzicht
     navigate("/admin/reports");
   };
 
-  //waarschuwing sturen naar de gebruiker
+  // Waarschuwing sturen naar de gebruiker (met warningText als message)
   const sendWarning = async () => {
     await fetch(`http://localhost:3000/api/admin/reports/${id}/warn`, {
       method: "POST",
@@ -110,23 +141,35 @@ export default function ReportsDetail() {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
+      // Body met boodschap die admin heeft ingevuld
       body: JSON.stringify({ message: warningText }),
     });
 
+    // Tekstveld leegmaken
     setWarningText("");
+
+    // Feedback popup tonen
     alert("Waarschuwing verstuurd!");
   };
 
   return (
     <div className="admin-layout">
+
+      {/* Sidebar links */}
       <AdminSideNav />
 
       <main className="admin-content report-detail">
+
+        {/* Loading state voor report */}
         {loading && <div className="no-reports">Laden...</div>}
+
+        {/* Error state voor report */}
         {error && <div className="no-reports">Fout: {error}</div>}
 
+        {/* Alleen tonen wanneer report data aanwezig is */}
         {report && (
           <>
+            {/* Terugknop naar het overzicht */}
             <button
               className="back-link"
               onClick={() => navigate("/admin/reports")}
@@ -134,11 +177,13 @@ export default function ReportsDetail() {
               ← Terug naar meldingen
             </button>
 
+            {/* Pagina titel */}
             <h1 className="page-title">Melding bekijken</h1>
             <p className="page-subtitle">
               Beoordeel of deze melding terecht is
             </p>
 
+            {/* Report info kaart */}
             <section className="card report-info">
               <div className="info-grid">
                 <div>
@@ -162,10 +207,12 @@ export default function ReportsDetail() {
               </div>
             </section>
 
-            {/*compacte flashcards preview */}
+            {/* Compacte flashcards preview */}
             <section className="card flashcards">
               <div className="flashcards-header">
                 <h2>Flashcards set</h2>
+
+                {/* Bovenaan tonen we meta info afhankelijk van loading/error */}
                 <span className="flashcards-meta">
                   {flashcardsLoading
                     ? "Laden..."
@@ -175,12 +222,14 @@ export default function ReportsDetail() {
                 </span>
               </div>
 
+              {/* Flashcards foutmelding */}
               {flashcardsError && (
                 <div className="flashcards-empty">
                   Fout: {flashcardsError}
                 </div>
               )}
 
+              {/* Geen flashcards gevonden */}
               {!flashcardsLoading &&
                 !flashcardsError &&
                 flashcards.length === 0 && (
@@ -189,6 +238,7 @@ export default function ReportsDetail() {
                   </div>
                 )}
 
+              {/* Flashcards lijst tonen */}
               {!flashcardsLoading &&
                 !flashcardsError &&
                 flashcards.length > 0 && (
@@ -214,9 +264,12 @@ export default function ReportsDetail() {
                 )}
             </section>
 
+            {/* Actie-sectie */}
             <section className="actions">
               <div className="card action-card">
                 <h3>✕ Melding niet terecht</h3>
+
+                {/* Melding sluiten */}
                 <button className="btn neutral" onClick={closeReport}>
                   Melding sluiten
                 </button>
@@ -225,6 +278,7 @@ export default function ReportsDetail() {
               <div className="card action-card danger">
                 <h3>✓ Melding terecht</h3>
 
+                {/* Waarschuwen / modereren acties */}
                 <button className="btn warning" onClick={sendWarning}>
                   ⚠ Waarschuwing sturen
                 </button>
@@ -235,6 +289,7 @@ export default function ReportsDetail() {
                   🗑 Set verwijderen
                 </button>
 
+                {/* Waarschuwing tekstbox */}
                 <div className="warning-box">
                   <h4>Gebruiker waarschuwen</h4>
                   <p>
@@ -242,14 +297,19 @@ export default function ReportsDetail() {
                     Geef een duidelijke reden.
                   </p>
 
+                  {/* Input textarea voor waarschuwing */}
                   <textarea
                     placeholder="Reden voor waarschuwing..."
                     value={warningText}
                     onChange={(e) => setWarningText(e.target.value)}
                   />
 
+                  {/* Actieknoppen binnen warning-box */}
                   <div className="warning-actions">
+                    {/* Deze knop doet momenteel niets (geen onClick) */}
                     <button className="btn neutral">Annuleren</button>
+
+                    {/* Versturen van waarschuwing */}
                     <button className="btn send" onClick={sendWarning}>
                       Versturen
                     </button>
