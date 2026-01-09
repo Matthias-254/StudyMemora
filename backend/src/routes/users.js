@@ -1,16 +1,25 @@
+// Express framework
 import express from 'express';
+
+// Database connectie
 import db from '../config/db.js';
+
+// Middleware voor JWT en admin check
 import { authenticateJWT, requireAdmin } from '../routes/auth.js';
+
+// Library voor wachtwoord hashing
 import bcrypt from "bcrypt";
 
+// Log om te zien dat deze router geladen is
 console.log('✅ users router geladen');
 
+// Nieuwe Express router
 const router = express.Router();
 
-// GET /api/users — haalt alle gebruikers op (admin)
+// Haalt alle gebruikers op (enkel admin)
 router.get('/', authenticateJWT, requireAdmin, async (req, res) => {
   try {
-    // Query haalt basis info van gebruikers
+    // Haalt gebruikersinfo uit de database
     const [rows] = await db.query(`
       SELECT 
         id,
@@ -23,59 +32,80 @@ router.get('/', authenticateJWT, requireAdmin, async (req, res) => {
       ORDER BY created_at DESC
     `);
 
-    // Format voor frontend: blok status als tekst
+    // Zet database-data om naar frontend-vriendelijk formaat
     const users = rows.map(user => ({
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      status: user.is_blocked ? 'Geblokkeerd' : 'Actief',
-      createdAt: user.created_at
+      id: user.id,                         // Gebruikers-ID
+      name: user.name,                     // Naam
+      email: user.email,                   // Email
+      role: user.role,                     // Rol (admin/user)
+      status: user.is_blocked              // Blokstatus als tekst
+        ? 'Geblokkeerd'
+        : 'Actief',
+      createdAt: user.created_at           // Aanmaakdatum
     }));
 
+    // Stuurt gebruikerslijst terug
     res.json(users);
+
   } catch (err) {
+    // Logt fout
     console.error(err);
-    res.status(500).json({ message: 'Kon gebruikers niet ophalen.' });
+
+    // Stuurt foutmelding
+    res.status(500).json({
+      message: 'Kon gebruikers niet ophalen.'
+    });
   }
 });
 
-// PATCH /api/users/:id/status — blokkeer/deblokkeer gebruiker
+// Blokkeert of deblokkeert een gebruiker (admin)
 router.patch('/:id/status', authenticateJWT, requireAdmin, async (req, res) => {
-  const userId = req.params.id;
+  const userId = req.params.id;             // Gebruiker-ID uit URL
 
   try {
-    // Check huidige blokkeerstatus
+    // Haalt huidige blokstatus op
     const [rows] = await db.query(
       'SELECT is_blocked FROM users WHERE id = ?',
       [userId]
     );
 
+    // Controleert of gebruiker bestaat
     if (rows.length === 0) {
-      return res.status(404).json({ message: 'Gebruiker niet gevonden.' });
+      return res.status(404).json({
+        message: 'Gebruiker niet gevonden.'
+      });
     }
 
-    // Toggle waarde
+    // Wisselt blokstatus (0 ↔ 1)
     const newValue = rows[0].is_blocked ? 0 : 1;
 
-    // Update status in DB
+    // Update blokstatus in database
     await db.query(
       'UPDATE users SET is_blocked = ? WHERE id = ?',
       [newValue, userId]
     );
 
+    // Stuurt nieuwe status terug
     res.json({
       id: userId,
       status: newValue ? 'Geblokkeerd' : 'Actief'
     });
+
   } catch (err) {
+    // Logt fout
     console.error(err);
-    res.status(500).json({ message: 'Kon status niet wijzigen.' });
+
+    // Stuurt foutmelding
+    res.status(500).json({
+      message: 'Kon status niet wijzigen.'
+    });
   }
 });
 
-// GET /api/users/me — haalt info van ingelogde gebruiker op
+// Haalt gegevens van de ingelogde gebruiker op
 router.get("/me", authenticateJWT, async (req, res) => {
+
+  // Query voor gebruikersprofiel + school
   const [rows] = await db.query(
     `
     SELECT 
@@ -89,15 +119,17 @@ router.get("/me", authenticateJWT, async (req, res) => {
     LEFT JOIN schools s ON u.school_id = s.id
     WHERE u.id = ?
     `,
-    [req.user.id]
+    [req.user.id]                          // ID uit JWT
   );
 
+  // Stuurt profiel terug
   res.json(rows[0]);
 });
 
-// GET /api/users/profile-options — opties voor profiel (scholen & opleidingen)
+// Haalt opties voor profiel (scholen & opleidingen)
 router.get("/profile-options", authenticateJWT, async (req, res) => {
-  // Unieke schoolnamen ophalen
+
+  // Haalt unieke schoolnamen op
   const [schools] = await db.query(`
     SELECT DISTINCT s.name
     FROM flashcard_sets fs
@@ -105,7 +137,7 @@ router.get("/profile-options", authenticateJWT, async (req, res) => {
     WHERE fs.is_public = 1
   `);
 
-  // Unieke opleidingen ophalen
+  // Haalt unieke opleidingen op
   const [programmes] = await db.query(`
     SELECT DISTINCT programme_name
     FROM flashcard_sets
@@ -113,53 +145,68 @@ router.get("/profile-options", authenticateJWT, async (req, res) => {
       AND programme_name IS NOT NULL
   `);
 
+  // Stuurt opties terug
   res.json({
     schools: schools.map(s => s.name),
     programmes: programmes.map(p => p.programme_name),
   });
 });
 
-// PUT /api/users/me — update profiel (met wachtwoordcontrole)
+// Update profiel van ingelogde gebruiker
 router.put("/me", authenticateJWT, async (req, res) => {
   const { name, email, school, study_program, password } = req.body;
 
-  // Wachtwoord vereist voor gevoelige wijzigingen
+  // Wachtwoord is verplicht voor update
   if (!password) {
-    return res.status(400).json({ message: "Wachtwoord is verplicht" });
+    return res.status(400).json({
+      message: "Wachtwoord is verplicht"
+    });
   }
 
-  // Controleer wachtwoord
+  // Haalt wachtwoord-hash op
   const [userRows] = await db.query(
     "SELECT password_hash FROM users WHERE id = ?",
     [req.user.id]
   );
 
-  const valid = await bcrypt.compare(password, userRows[0].password_hash);
+  // Vergelijkt ingegeven wachtwoord met hash
+  const valid = await bcrypt.compare(
+    password,
+    userRows[0].password_hash
+  );
+
+  // Fout bij verkeerd wachtwoord
   if (!valid) {
-    return res.status(403).json({ message: "Wachtwoord incorrect" });
+    return res.status(403).json({
+      message: "Wachtwoord incorrect"
+    });
   }
 
-  // School opslaan/aanmaken indien nodig
+  // Standaard geen school
   let schoolId = null;
 
+  // Als school is ingevuld
   if (school && school.trim() !== "") {
+
+    // Controleert of school al bestaat
     const [rows] = await db.query(
       "SELECT id FROM schools WHERE name = ?",
       [school.trim()]
     );
 
     if (rows.length > 0) {
-      schoolId = rows[0].id;
+      schoolId = rows[0].id;              // Bestaande school
     } else {
+      // Nieuwe school toevoegen
       const [result] = await db.query(
         "INSERT INTO schools (name) VALUES (?)",
         [school.trim()]
       );
-      schoolId = result.insertId;
+      schoolId = result.insertId;         // Nieuwe school-ID
     }
   }
 
-  // Profiel updaten
+  // Update gebruikersprofiel
   await db.query(
     `
     UPDATE users 
@@ -169,52 +216,88 @@ router.put("/me", authenticateJWT, async (req, res) => {
     [name, email, schoolId, study_program || null, req.user.id]
   );
 
-  res.json({ message: "Profiel succesvol bijgewerkt" });
+  // Bevestiging terugsturen
+  res.json({
+    message: "Profiel succesvol bijgewerkt"
+  });
 });
 
-// DELETE /api/users/me — verwijdert eigen account
+// Verwijdert het eigen account
 router.delete("/me", authenticateJWT, async (req, res) => {
   const { password } = req.body;
 
-  // Verifieer wachtwoord
+  // Haalt wachtwoord-hash op
   const [rows] = await db.query(
     "SELECT password_hash FROM users WHERE id = ?",
     [req.user.id]
   );
 
-  const valid = await bcrypt.compare(password, rows[0].password_hash);
-  if (!valid) return res.status(403).json({ message: "Wachtwoord fout" });
+  // Controleert wachtwoord
+  const valid = await bcrypt.compare(
+    password,
+    rows[0].password_hash
+  );
 
-  // Gebruik transaction voor consistente cleanup
+  if (!valid) {
+    return res.status(403).json({
+      message: "Wachtwoord fout"
+    });
+  }
+
+  // Start database-transactie
   await db.query("START TRANSACTION");
 
   try {
-    // Verwijder sets + gerelateerde data
-    await db.query("DELETE FROM flashcards WHERE set_id IN (SELECT id FROM flashcard_sets WHERE owner_id = ?)", [req.user.id]);
-    await db.query("DELETE FROM flashcard_sets WHERE owner_id = ?", [req.user.id]);
-    await db.query("DELETE FROM favorite_searches WHERE user_id = ?", [req.user.id]);
-    await db.query("DELETE FROM set_likes WHERE user_id = ?", [req.user.id]);
-    await db.query("DELETE FROM users WHERE id = ?", [req.user.id]);
+    // Verwijdert alle gerelateerde data
+    await db.query(
+      "DELETE FROM flashcards WHERE set_id IN (SELECT id FROM flashcard_sets WHERE owner_id = ?)",
+      [req.user.id]
+    );
+    await db.query(
+      "DELETE FROM flashcard_sets WHERE owner_id = ?",
+      [req.user.id]
+    );
+    await db.query(
+      "DELETE FROM favorite_searches WHERE user_id = ?",
+      [req.user.id]
+    );
+    await db.query(
+      "DELETE FROM set_likes WHERE user_id = ?",
+      [req.user.id]
+    );
+    await db.query(
+      "DELETE FROM users WHERE id = ?",
+      [req.user.id]
+    );
 
+    // Alles bevestigen
     await db.query("COMMIT");
+
+    // Succesbericht
     res.json({ message: "Account verwijderd" });
+
   } catch (err) {
+    // Alles ongedaan maken bij fout
     await db.query("ROLLBACK");
-    res.status(500).json({ message: "Verwijderen mislukt" });
+
+    // Foutmelding
+    res.status(500).json({
+      message: "Verwijderen mislukt"
+    });
   }
 });
 
-// GET /api/users/dashboard/stats — statistieken voor gebruiker
+// Haalt dashboard statistieken op
 router.get("/dashboard/stats", authenticateJWT, async (req, res) => {
   const userId = req.user.id;
 
-  // Aantal gemaakte sets
+  // Telt aantal gemaakte sets
   const [[sets]] = await db.query(
     "SELECT COUNT(*) AS count FROM flashcard_sets WHERE owner_id = ?",
     [userId]
   );
 
-  // Likes ontvangen op eigen sets
+  // Telt aantal likes op eigen sets
   const [[likes]] = await db.query(
     `
     SELECT COUNT(sl.set_id) AS count
@@ -225,17 +308,18 @@ router.get("/dashboard/stats", authenticateJWT, async (req, res) => {
     [userId]
   );
 
+  // Stuurt statistieken terug
   res.json({
     setsCreated: sets.count,
     likesReceived: likes.count,
   });
 });
 
-// GET /api/users/dashboard/favorites — favoriete sets ophalen
+// Haalt favoriete sets op voor dashboard
 router.get("/dashboard/favorites", authenticateJWT, async (req, res) => {
   const userId = req.user.id;
 
-  // Haalt recente likes op + set details
+  // Haalt recente favorieten op
   const [rows] = await db.query(
     `
     SELECT 
@@ -256,7 +340,9 @@ router.get("/dashboard/favorites", authenticateJWT, async (req, res) => {
     [userId]
   );
 
+  // Stuurt favoriete sets terug
   res.json(rows);
 });
 
+// Exporteert router
 export default router;
