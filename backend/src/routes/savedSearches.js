@@ -19,21 +19,21 @@ router.get('/', auth, async (req, res) => {
     try {
         // Haalt opgeslagen zoekopdrachten op uit de database
         const [rows] = await db.query(
-            `SELECT 
-                fs.id,                    // Zoekopdracht-ID
-                fs.name,                  // Naam van zoekopdracht
-                fs.has_school,            // Of school gebruikt wordt
-                fs.school_id,             // School-ID
-                s.name AS school_name,    // Naam van school
-                fs.study_year,            // Studiejaar
-                fs.programme_name,        // Opleiding
-                fs.course_name,           // Vak
-                fs.title_query,           // Titelzoekterm
-                fs.created_at             // Aanmaakdatum
+            `SELECT
+                fs.id,
+                fs.name,
+                fs.has_school,
+                fs.school_id,
+                s.name AS school_name,
+                fs.study_year,
+                fs.programme_name,
+                fs.course_name,
+                fs.title_query,
+                fs.created_at
             FROM favorite_searches fs
             LEFT JOIN schools s ON fs.school_id = s.id
-            WHERE fs.user_id = ?          // Alleen van deze gebruiker
-            ORDER BY fs.created_at DESC`, // Nieuwste eerst
+            WHERE fs.user_id = ?
+            ORDER BY fs.created_at DESC`,
             [userId]
         );
 
