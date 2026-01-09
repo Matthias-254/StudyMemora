@@ -1,82 +1,98 @@
+// Express framework
 import express from "express";
+
+// Library om wachtwoorden te hashen en vergelijken
 import bcrypt from "bcrypt";
+
+// Database connectie
 import db from "../config/db.js";
+
+// Middleware om gebruiker te authenticeren
 import auth from "../middleware/auth.js";
 
+// Nieuwe Express router
 const router = express.Router();
 
-/**
- * PUT /api/change-password
- */
+// Endpoint om wachtwoord te wijzigen
 router.put("/", auth, async (req, res) => {
   try {
+    // Haalt user ID uit JWT
     const userId = req.user.id;
+
+    // Haalt wachtwoorden uit request body
     const { currentPassword, newPassword, confirmPassword } = req.body;
 
-    // 1. Validatie: alles ingevuld?
+    // Controleert of alle velden ingevuld zijn
     if (!currentPassword || !newPassword || !confirmPassword) {
       return res.status(400).json({
         message: "Alle velden zijn verplicht"
       });
     }
 
-    // 2. Nieuw wachtwoord = bevestiging?
+    // Controleert of nieuw wachtwoord overeenkomt met bevestiging
     if (newPassword !== confirmPassword) {
       return res.status(400).json({
         message: "Nieuwe wachtwoorden komen niet overeen"
       });
     }
 
-    // 3. Extra beveiliging: minimum lengte
+    // Controleert minimale lengte van nieuw wachtwoord
     if (newPassword.length < 8) {
       return res.status(400).json({
         message: "Wachtwoord moet minstens 8 tekens bevatten"
       });
     }
 
-    // 4. Haal huidige hash op
+    // Haalt huidige wachtwoord-hash op uit database
     const [rows] = await db.query(
       "SELECT password_hash FROM users WHERE id = ?",
       [userId]
     );
 
+    // Controleert of gebruiker bestaat
     if (rows.length === 0) {
       return res.status(404).json({
         message: "Gebruiker niet gevonden"
       });
     }
 
-    // 5. Huidig wachtwoord controleren
+    // Vergelijkt ingegeven wachtwoord met hash
     const isMatch = await bcrypt.compare(
       currentPassword,
       rows[0].password_hash
     );
 
+    // Fout als huidig wachtwoord niet klopt
     if (!isMatch) {
       return res.status(401).json({
         message: "Huidig wachtwoord is fout"
       });
     }
 
-    // 6. Nieuw wachtwoord hashen
+    // Hasht het nieuwe wachtwoord
     const hashedPassword = await bcrypt.hash(newPassword, 10);
 
-    // 7. Update in database
+    // Update het wachtwoord in de database
     await db.query(
       "UPDATE users SET password_hash = ? WHERE id = ?",
       [hashedPassword, userId]
     );
 
+    // Succesbericht
     res.json({
       message: "Wachtwoord succesvol gewijzigd"
     });
 
   } catch (error) {
+    // Logt serverfout
     console.error("Change password error:", error);
+
+    // Stuurt foutmelding
     res.status(500).json({
       message: "Server error"
     });
   }
 });
 
+// Router exporteren
 export default router;
