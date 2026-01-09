@@ -221,4 +221,13 @@ router.post(
   }
 );
 
+// GET /api/schools. school ophalen van date base voor school/uinversiteit filtering veld
+router.get("/schools", async (req, res) => {
+  const [schools] = await db.query(
+    "SELECT id, name FROM schools ORDER BY name"
+  );
+  res.json(schools);
+});
+
+
 export default router;
