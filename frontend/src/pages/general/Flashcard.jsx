@@ -18,6 +18,7 @@ export default function Flashcard() {
   const [flipped, setFlipped] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [isOwner, setIsOwner] = useState(false); // Is ingelogde user de eigenaar?
 
   // ===== REPORT STATE =====
 
@@ -38,6 +39,10 @@ export default function Flashcard() {
       // Token ophalen (auth)
       const token = localStorage.getItem("token");
 
+      // User data ophalen om owner check te doen
+      const userData = localStorage.getItem("user");
+      const currentUserId = userData ? JSON.parse(userData).id : null;
+
       // API call om set + cards op te halen
       const res = await fetch(
         `http://localhost:3000/api/flashcard-sets/${setId}`,
@@ -56,6 +61,13 @@ export default function Flashcard() {
 
       // Cards opslaan in state
       setCards(data.cards);
+
+      // Check of ingelogde user de eigenaar is van deze set
+      // (set.ownerId of set.owner_id afhankelijk van backend response)
+      if (currentUserId && data.set) {
+        const ownerId = data.set.ownerId || data.set.owner_id;
+        setIsOwner(currentUserId === ownerId);
+      }
     } catch (err) {
       // Fout opslaan zodat UI dit kan tonen
       setError(err.message);
@@ -202,16 +214,18 @@ export default function Flashcard() {
             {/* ===== VOORKANT ===== */}
             <div className="flashcard-face front">
 
-              {/* Rapporteren knop (stopPropagation zodat kaart niet flipt) */}
-              <button
-                className="report-btn"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setShowReportForm(true);
-                }}
-              >
-                Rapporteren
-              </button>
+              {/* Rapporteren knop: alleen tonen als user NIET de eigenaar is */}
+              {!isOwner && (
+                <button
+                  className="report-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowReportForm(true);
+                  }}
+                >
+                  Rapporteren
+                </button>
+              )}
 
               <div className="card-label">Vraag</div>
               <div className="card-content">{currentCard?.question}</div>
@@ -220,15 +234,19 @@ export default function Flashcard() {
 
             {/* ===== ACHTERKANT ===== */}
             <div className="flashcard-face back">
-              <button
-                className="report-btn"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setShowReportForm(true);
-                }}
-              >
-                Rapporteren
-              </button>
+
+              {/* Rapporteren knop: alleen tonen als user NIET de eigenaar is */}
+              {!isOwner && (
+                <button
+                  className="report-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowReportForm(true);
+                  }}
+                >
+                  Rapporteren
+                </button>
+              )}
 
               <div className="card-label">Antwoord</div>
               <div className="card-content">{currentCard?.answer}</div>

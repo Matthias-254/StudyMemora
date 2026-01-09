@@ -268,6 +268,7 @@ router.get("/:id", optionalAuth, async (req, res) => {
   res.json({
     set: {
       id: set.id,
+      ownerId: set.owner_id, // Voor frontend owner check
       title: set.title,
       description: set.description,
       subject: set.subject,

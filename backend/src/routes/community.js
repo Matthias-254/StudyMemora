@@ -230,6 +230,7 @@ router.delete("/sets/:id/like", auth, async (req, res) => {
 });
 
 // Rapporteert een set (ingelogde user)
+// Eigenaar mag eigen set NIET rapporteren
 router.post(
   "/sets/:id/report",
   auth,
@@ -240,6 +241,21 @@ router.post(
     const userId = req.user.id; // Gebruiker
     const setId = req.params.id; // Set
     const { message } = req.body; // Reden
+
+    // Check of set bestaat en of gebruiker niet de eigenaar is
+    const [[set]] = await db.query(
+      `SELECT owner_id FROM flashcard_sets WHERE id = ?`,
+      [setId]
+    );
+
+    if (!set) {
+      return res.status(404).json({ error: "Set niet gevonden" });
+    }
+
+    // Eigenaar mag eigen set niet rapporteren
+    if (set.owner_id === userId) {
+      return res.status(403).json({ error: "Je kunt je eigen set niet rapporteren" });
+    }
 
     // Slaat report op
     await db.query(
