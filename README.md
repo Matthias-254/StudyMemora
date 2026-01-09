@@ -95,39 +95,6 @@ StudyMemora combineert:
 
 ---
 
-## 🧠 AI Flashcards – Ollama Setup
-
-StudyMemora gebruikt **Ollama** om **lokaal AI-flashcards** te genereren.
-
-### Ollama installeren
-Ga naar: https://ollama.com  
-Download en installeer Ollama voor jouw besturingssysteem.
-
-### Controleren of Ollama werkt
-Open **Command Prompt / Terminal**:
-```bash
-ollama --version
-````
-
-### AI-model downloaden
-Download het model dat door dit project wordt gebruikt:
-Zie je een versienummer? → Ollama werkt correct.
-```bash
-ollama pull llama3.2
-```
-
-### Controleren of het model correct is geïnstalleerd
-```bash
-ollama list
-```
-Je zou het volgende moeten zien:
-```bash
-llama3.2:latest
-```
-Ollama is correct ingesteld en klaar voor gebruik.
-
----
-
 ## 🛠️ Project opstarten
 
 ### Backend starten
@@ -145,6 +112,10 @@ Ollama is correct ingesteld en klaar voor gebruik.
 - npm run dev
 ```
 - Meer details en stappen: [frontend/README.md](frontend/README.md)
+
+### AI Setup (Ollama)
+Voor AI-flashcard generatie moet Ollama geïnstalleerd zijn.
+- Volledige setup instructies: [backend/src/services/README.md](backend/src/services/README.md)
 
 ---
 

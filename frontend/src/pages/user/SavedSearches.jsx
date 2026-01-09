@@ -8,14 +8,15 @@ const API_URL = "http://localhost:3000/api/saved-searches";
 
 export default function SavedSearches() {
   const navigate = useNavigate();
-  const [searches, setSearches] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [searches, setSearches] = useState([]);     // Opslag voor opgeslagen zoekopdrachten
+  const [loading, setLoading] = useState(true);     // Loading state voor UX feedback
+  const [error, setError] = useState("");           // Error staat voor eventuele API fouten
 
   const user = JSON.parse(localStorage.getItem("user") || "{}");
+  // Haalt ingelogde gebruiker uit localStorage zonder crash als hij ontbreekt
 
   useEffect(() => {
-    fetchSavedSearches();
+    fetchSavedSearches(); // Initieel data ophalen bij mount
   }, []);
 
   async function fetchSavedSearches() {
@@ -23,7 +24,7 @@ export default function SavedSearches() {
       const token = localStorage.getItem("token");
       const response = await fetch(API_URL, {
         headers: {
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token}`, // Auth token meesturen richting backend
         },
       });
 
@@ -32,17 +33,17 @@ export default function SavedSearches() {
       }
 
       const data = await response.json();
-      setSearches(data);
+      setSearches(data); // Data injecteren in React state
     } catch (err) {
-      setError(err.message);
+      setError(err.message); // Error doorgeven aan UI
     } finally {
-      setLoading(false);
+      setLoading(false); // Altijd stoppen met laden, ook bij fouten
     }
   }
 
   async function handleDelete(id) {
     if (!confirm("Weet je zeker dat je deze zoekopdracht wilt verwijderen?")) {
-      return;
+      return; // UX bevestiging om accidental deletes te vermijden
     }
 
     try {
@@ -59,36 +60,44 @@ export default function SavedSearches() {
       }
 
       setSearches(searches.filter((s) => s.id !== id));
+      // Optimistische update: meteen verwijderen uit UI zonder opnieuw fetchen
     } catch (err) {
-      alert(err.message);
+      alert(err.message); // Simpele fout feedback
     }
   }
 
   function handleApply(search) {
-    // Navigeer naar community met query parameters
+    // Hergebruikt opgeslagen filters om opnieuw een zoekopdracht uit te voeren
     const params = new URLSearchParams();
+
     if (search.school_id) params.append("school_id", search.school_id);
     if (search.study_year) params.append("study_year", search.study_year);
     if (search.programme_name) params.append("programme_name", search.programme_name);
     if (search.course_name) params.append("course_name", search.course_name);
     if (search.title_query) params.append("search", search.title_query);
 
+    // Navigatie naar community met querystring
     navigate(`/community?${params.toString()}`);
   }
 
   return (
     <div className="dashboard-layout">
       <UserSideNav active="saved-searches" username={user.name} />
+      {/* Zijkolom navigatie met highlight op huidige sectie */}
 
       <main className="dashboard-main">
         <header className="dashboard-header">
           <h1>Opgeslagen Zoekopdrachten</h1>
           <p>Snel toegang tot je favoriete zoekopdrachten</p>
+          {/* UX context beschrijving */}
         </header>
 
         <section className="saved-searches-section">
           {loading && <p className="loading">Laden...</p>}
+          {/* Loading indicator */}
+
           {error && <p className="error">{error}</p>}
+          {/* Error feedback */}
 
           {!loading && !error && searches.length === 0 && (
             <div className="empty-state">
@@ -98,11 +107,13 @@ export default function SavedSearches() {
               <button onClick={() => navigate("/community")}>
                 Naar Community
               </button>
+              {/* Lege staat met call-to-action */}
             </div>
           )}
 
           {!loading && !error && searches.length > 0 && (
             <div className="searches-grid">
+              {/* Grid layout van opgeslagen zoekopdrachten */}
               {searches.map((search) => (
                 <div key={search.id} className="search-card">
                   <div className="search-card-header">
@@ -117,6 +128,7 @@ export default function SavedSearches() {
                   </div>
 
                   <div className="search-filters">
+                    {/* We tonen alleen relevante filters die aanwezig zijn */}
                     {search.school_name && (
                       <span className="filter-tag"><FiHome /> {search.school_name}</span>
                     )}
@@ -134,6 +146,7 @@ export default function SavedSearches() {
                     )}
                     {!search.school_name && !search.programme_name && !search.study_year && !search.course_name && !search.title_query && (
                       <span className="filter-tag muted">Geen filters</span>
+                      // Fallback label wanneer zoekopdracht geen filters bevatte
                     )}
                   </div>
 
@@ -143,6 +156,7 @@ export default function SavedSearches() {
                   >
                     Zoeken →
                   </button>
+                  {/* Eén klik → zoekopdracht opnieuw toepassen */}
                 </div>
               ))}
             </div>

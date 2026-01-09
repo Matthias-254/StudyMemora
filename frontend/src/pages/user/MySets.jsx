@@ -1,28 +1,60 @@
+// React hooks
 import React, { useState, useEffect } from "react";
+
+// Navigatie tussen pagina’s
 import { useNavigate } from "react-router-dom";
-import { FiGlobe, FiLock, FiLayers, FiHeart, FiX, FiUser, FiBook, FiCalendar } from "react-icons/fi";
+
+// Iconen
+import {
+  FiGlobe,
+  FiLock,
+  FiLayers,
+  FiHeart,
+  FiX,
+  FiUser,
+  FiBook,
+  FiCalendar
+} from "react-icons/fi";
+
+// Sidebar component
 import UserSideNav from "../../components/UserSideNav";
+
+// CSS
 import "../../styles/pages/user/MySets.css";
 
+// Component: Mijn flashcard sets
 export default function MySets() {
+
+  // Navigatie functie
   const navigate = useNavigate();
 
+  // Alle sets van de gebruiker
   const [sets, setSets] = useState([]);
+
+  // Laadstatus
   const [loading, setLoading] = useState(true);
+
+  // Foutmelding
   const [error, setError] = useState("");
 
-  // 🆕 NIEUW: welk menu (⋮) is open
+  // ID van open ⋮ menu
   const [openMenuId, setOpenMenuId] = useState(null);
 
-  // Info modal states
+  // Info modal zichtbaar of niet
   const [showInfoModal, setShowInfoModal] = useState(false);
+
+  // Geselecteerde set info
   const [infoSet, setInfoSet] = useState(null);
+
+  // Laadstatus van modal
   const [infoLoading, setInfoLoading] = useState(false);
 
+  // Haalt sets op bij laden van pagina
   useEffect(() => {
     fetchMySets();
   }, []);
 
+  // Haalt alle sets van de gebruiker op
   async function fetchMySets() {
     try {
       const token = localStorage.getItem("token");
@@ -40,6 +72,7 @@ export default function MySets() {
 
       const data = await response.json();
       setSets(data);
+
     } catch (err) {
       setError(err.message);
     } finally {
@@ -47,12 +80,12 @@ export default function MySets() {
     }
   }
 
-  // 🆕 NIEUW: menu toggle na op 3 punje geklikt
+  // Opent/sluit het ⋮ menu
   const toggleMenu = (id) => {
     setOpenMenuId((prev) => (prev === id ? null : id));
   };
 
-  // 🆕 NIEUW: zichtbaarheid wisselen
+  // Wisselt set tussen privé en community
   const toggleVisibility = async (setId) => {
     const token = localStorage.getItem("token");
 
@@ -60,16 +93,14 @@ export default function MySets() {
       `http://localhost:3000/api/flashcard-sets/${setId}/visibility`,
       {
         method: "PATCH",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { Authorization: `Bearer ${token}` },
       }
     );
 
     fetchMySets();
   };
 
-  // 🆕 NIEUW: set verwijderen
+  // Verwijdert een set
   const deleteSet = async (setId) => {
     if (!window.confirm("Weet je zeker dat je deze set wil verwijderen?")) return;
 
@@ -79,27 +110,33 @@ export default function MySets() {
       `http://localhost:3000/api/flashcard-sets/${setId}`,
       {
         method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { Authorization: `Bearer ${token}` },
       }
     );
 
     fetchMySets();
   };
 
-  // Fetch set info voor modal
+  // Haalt extra info van een set op voor modal
   async function fetchSetInfo(setId) {
     setInfoLoading(true);
     setShowInfoModal(true);
+
     try {
       const token = localStorage.getItem("token");
-      const res = await fetch(`http://localhost:3000/api/flashcard-sets/${setId}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+
+      const res = await fetch(
+        `http://localhost:3000/api/flashcard-sets/${setId}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
       if (!res.ok) throw new Error("Kon info niet laden");
+
       const data = await res.json();
       setInfoSet(data.set);
+
     } catch (err) {
       console.error(err);
       setInfoSet(null);
@@ -110,25 +147,32 @@ export default function MySets() {
 
   return (
     <div className="dashboard-layout">
+
+      {/* Sidebar */}
       <UserSideNav active="my-sets" />
 
       <main className="dashboard-main">
+
+        {/* Pagina header */}
         <header className="dashboard-header">
           <h1>Mijn Sets</h1>
           <p>Bekijk en beheer al je flashcard sets</p>
         </header>
 
         <section className="mysets-section">
+
+          {/* Titel + nieuwe set */}
           <div className="mysets-header">
             <h2>{sets.length} Sets</h2>
             <button
               className="btn manual-btn"
               onClick={() => navigate("/user/makeset")}
             >
-              Nieuwe Set maken 
+              Nieuwe Set maken
             </button>
           </div>
 
+          {/* Statusmeldingen */}
           {loading && <p>Laden...</p>}
           {error && <p className="error">{error}</p>}
 
@@ -136,6 +180,7 @@ export default function MySets() {
             <p className="click-hint">Klik op een set voor meer info</p>
           )}
 
+          {/* Sets grid */}
           <div className="mysets-grid">
             {sets.map((set) => (
               <div
@@ -144,8 +189,11 @@ export default function MySets() {
                 onClick={() => fetchSetInfo(set.id)}
               >
 
-                {/* 🆕 NIEUW: 3-puntjes menu */}
-                <div className="set-actions" onClick={(e) => e.stopPropagation()}>
+                {/* ⋮ menu */}
+                <div
+                  className="set-actions"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <button
                     className="menu-btn"
                     onClick={() => toggleMenu(set.id)}
@@ -170,7 +218,9 @@ export default function MySets() {
                           await toggleVisibility(set.id);
                         }}
                       >
-                        {set.visibility === "community" ? "Privé maken" : "Delen"}
+                        {set.visibility === "community"
+                          ? "Privé maken"
+                          : "Delen"}
                       </button>
 
                       <button
@@ -186,13 +236,14 @@ export default function MySets() {
                   )}
                 </div>
 
-                {/* Info */}
+                {/* Set info */}
                 <div className="set-card-header">
                   <span className={`visibility-tag ${set.visibility}`}>
                     {set.visibility === "community"
                       ? <><FiGlobe size={14} /> Community</>
                       : <><FiLock size={14} /> Privé</>}
                   </span>
+
                   {set.subject && (
                     <span className="subject-tag">{set.subject}</span>
                   )}
@@ -201,8 +252,11 @@ export default function MySets() {
                 <h3>{set.title}</h3>
                 <p>{set.description || "Geen beschrijving"}</p>
 
+                {/* Footer */}
                 <div className="set-card-footer">
-                  <span className="cards-count"><FiLayers size={14} /> {set.cardsCount} kaarten</span>
+                  <span className="cards-count">
+                    <FiLayers size={14} /> {set.cardsCount} kaarten
+                  </span>
 
                   <span className="likes">
                     <FiHeart size={14} /> {set.likes || 0}
@@ -223,58 +277,47 @@ export default function MySets() {
           </div>
         </section>
 
-        {/* Info Modal */}
+        {/* Info modal */}
         {showInfoModal && (
-          <div className="modal-overlay" onClick={() => setShowInfoModal(false)}>
-            <div className="modal-content info-modal" onClick={(e) => e.stopPropagation()}>
-              <button className="modal-close" onClick={() => setShowInfoModal(false)}>
+          <div
+            className="modal-overlay"
+            onClick={() => setShowInfoModal(false)}
+          >
+            <div
+              className="modal-content info-modal"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                className="modal-close"
+                onClick={() => setShowInfoModal(false)}
+              >
                 <FiX />
               </button>
 
               {infoLoading ? (
-                <div className="info-loading">
-                  <div className="spinner"></div>
-                  <p>Laden...</p>
-                </div>
+                <p>Laden...</p>
               ) : infoSet ? (
                 <>
                   <h2>{infoSet.title}</h2>
-                  {infoSet.description && <p className="info-desc">{infoSet.description}</p>}
+                  {infoSet.description && <p>{infoSet.description}</p>}
 
                   <div className="info-meta">
-                    <div className="info-item">
-                      <FiUser /> <span>{infoSet.ownerName || "Jij"}</span>
-                    </div>
-                    <div className="info-item">
-                      <FiLayers /> <span>{infoSet.cardsCount} kaarten</span>
-                    </div>
-                    {infoSet.subject && (
-                      <div className="info-item">
-                        <FiBook /> <span>{infoSet.subject}</span>
-                      </div>
-                    )}
-                    <div className="info-item">
-                      <FiHeart /> <span>{infoSet.likeCount || 0} likes</span>
-                    </div>
+                    <span><FiLayers /> {infoSet.cardsCount} kaarten</span>
+                    <span><FiHeart /> {infoSet.likeCount || 0} likes</span>
                     {infoSet.createdAt && (
-                      <div className="info-item">
+                      <span>
                         <FiCalendar />{" "}
-                        <span>{new Date(infoSet.createdAt).toLocaleDateString("nl-BE")}</span>
-                      </div>
+                        {new Date(infoSet.createdAt).toLocaleDateString("nl-BE")}
+                      </span>
                     )}
                   </div>
 
-                  {(infoSet.schoolName || infoSet.programmeName || infoSet.studyYear) && (
-                    <div className="info-tags">
-                      {infoSet.schoolName && <span className="tag school">{infoSet.schoolName}</span>}
-                      {infoSet.programmeName && (
-                        <span className="tag programme">{infoSet.programmeName}</span>
-                      )}
-                      {infoSet.studyYear && <span className="tag year">Jaar {infoSet.studyYear}</span>}
-                    </div>
-                  )}
-
-                  <button className="btn-study" onClick={() => navigate(`/flashcardset/${infoSet.id}`)}>
+                  <button
+                    className="btn-study"
+                    onClick={() =>
+                      navigate(`/flashcardset/${infoSet.id}`)
+                    }
+                  >
                     Start Studeren
                   </button>
                 </>
