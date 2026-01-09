@@ -1,5 +1,12 @@
 import "../styles/components/Footer.css";
 
+/**
+ * Algemene footercomponent die onderaan elke pagina wordt weergegeven
+ * - Bevat branding en slogan
+ * - Social media iconen
+ * - Contactgegevens
+ * - Copyright informatie
+ */
 export default function Footer() {
   return (
     <footer className="footer">

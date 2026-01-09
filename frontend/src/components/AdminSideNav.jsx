@@ -2,11 +2,22 @@ import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import "../styles/components/AdminSideNav.css";
 
+/**
+ * Sidebar navigatie voor het admin-gedeelte
+ * - Bevat navigatielinks naar adminpagina’s
+ * - Is responsive (hamburger menu op mobiel)
+ * - Bevat een logout-knop
+ */
 export default function AdminSideNav() {
   const navigate = useNavigate();
+
+  // State die bijhoudt of de sidebar open of gesloten is (voor mobiel)
   const [isOpen, setIsOpen] = useState(false);
 
+  // Wisselt de sidebar tussen open en gesloten
   const toggleSidebar = () => setIsOpen(!isOpen);
+
+  // Sluit de sidebar (gebruikt bij klikken op overlay of menu-item)
   const closeSidebar = () => setIsOpen(false);
 
   return (
