@@ -16,13 +16,11 @@ export default function Contact() {
     agreed;
 
   return (
+    <><Navbar />
     <div className="contact-page">
-      <Navbar />
-
+    <h1>Contacteer ons</h1>
       <div className="contact-form-container">
         <div className="contact-wrapper">
-          <h1 className="contact-title">Contacteer ons</h1>
-
           <form
             className="contact-form"
             onSubmit={async (e) => {
@@ -49,7 +47,7 @@ export default function Contact() {
               } catch (err) {
                 alert("Fout: " + err.message);
               }
-            }}
+            } }
           >
             <label>Onderwerp:</label>
             <input
@@ -57,8 +55,7 @@ export default function Contact() {
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               placeholder="Vul het onderwerp in..."
-              required
-            />
+              required />
 
             <label>E-mailadres:</label>
             <input
@@ -66,8 +63,7 @@ export default function Contact() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Vul je e-mailadres in..."
-              required
-            />
+              required />
 
             <label>Bericht:</label>
             <textarea
@@ -75,16 +71,14 @@ export default function Contact() {
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Typ hier je bericht..."
-              required
-            />
+              required />
 
             <div className="privacy-row">
               <input
                 type="checkbox"
                 id="privacy"
                 checked={agreed}
-                onChange={(e) => setAgreed(e.target.checked)}
-              />
+                onChange={(e) => setAgreed(e.target.checked)} />
               <label htmlFor="privacy">
                 Ik ga akkoord met het{" "}
                 <a
@@ -110,6 +104,6 @@ export default function Contact() {
       </div>
 
       <Footer />
-    </div>
+    </div></>
   );
 }

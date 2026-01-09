@@ -2,10 +2,12 @@
 .contact-page {
   width: 100%;
   min-height: 100vh;
-  padding-top: 120px;
+  padding-top: 60px;
   font-family: "Inter", sans-serif !important;
 }
-
+.contact-page h1{
+  margin-bottom: 20px;
+}
 /* ===== Container ===== */
 .contact-form-container {
   width: 100%;
@@ -24,7 +26,7 @@
 .contact-form {
   width: 100%;
   background-color: #f5f7fa;
-  padding: 50px 60px;
+  padding: 20px 30px;
   border-radius: 20px;
   display: flex;
   flex-direction: column;
