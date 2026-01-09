@@ -63,6 +63,16 @@ h1{
   padding: 22px;
   box-shadow: 0 2px 6px rgba(0,0,0,0.1);
   position: relative;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.set-card.clickable {
+  cursor: pointer;
+}
+
+.set-card.clickable:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
 }
 
 .set-card .info-btn {
