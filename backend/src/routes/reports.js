@@ -168,10 +168,10 @@ router.post("/admin/reports/:id/warn", authenticateJWT, requireAdmin, async (req
     if (reportRows.length === 0) return res.status(404).json({ error: "Melding niet gevonden" });
 
     // 2. Haal user_id van maker van de set
-    const [setRows] = await db.query(`SELECT user_id FROM flashcard_sets WHERE id = ?`, [reportRows[0].set_id]);
+    const [setRows] = await db.query(`SELECT owner_id FROM flashcard_sets WHERE id = ?`, [reportRows[0].set_id]);
     if (setRows.length === 0) return res.status(404).json({ error: "Set niet gevonden" });
 
-    const userId = setRows[0].user_id;
+    const userId = setRows[0].owner_id;
 
     // 3. Warning opslaan
     await db.query(`
