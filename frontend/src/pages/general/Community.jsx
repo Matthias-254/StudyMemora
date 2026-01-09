@@ -315,49 +315,62 @@ export default function Community() {
       )}
 
       {!loading && !error && sets.length > 0 && (
-        <div className="set-grid">
-          {sets.map((set) => (
-            <div
-              key={set.id}
-              className="set-card clickable"
-              onClick={() => fetchSetInfo(set.id)}
-            >
-              <span className="tag">{set.course_name || "Algemeen"}</span>
-              <h3>{set.title}</h3>
-              <p>{set.description || "Geen beschrijving"}</p>
+        <>
+          <p className="click-hint">Klik op een set voor meer info</p>
+          <div className="set-grid">
+            {sets.map((set) => (
+              <div
+                key={set.id}
+                className="set-card clickable"
+                onClick={() => fetchSetInfo(set.id)}
+              >
+                <span className="tag">{set.course_name || "Algemeen"}</span>
+                <h3>{set.title}</h3>
+                <p>{set.description || "Geen beschrijving"}</p>
 
-              <div className="set-card-meta">
-                <span><FiLayers size={14} /> {set.cards_count || 0} kaarten</span>
+                <div className="set-card-meta">
+                  <span><FiLayers size={14} /> {set.cards_count || 0} kaarten</span>
+
+                  <button
+                    type="button"
+                    className={`like-btn ${set.is_liked ? "liked" : ""}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleLike(set.id);
+                    }}
+                    disabled={likingIds.has(set.id)}
+                    title={
+                      !isLoggedIn
+                        ? "Log in om te liken"
+                        : set.is_liked
+                        ? "Unlike"
+                        : "Like"
+                    }
+                  >
+                    <FiHeart
+                      size={16}
+                      className="heart-icon"
+                      fill={set.is_liked ? "currentColor" : "none"}
+                    />
+                    <span>{set.like_count || 0}</span>
+                  </button>
+                </div>
+
+                <p className="set-owner">Door: {set.owner_name}</p>
 
                 <button
-                  type="button"
-                  className={`like-btn ${set.is_liked ? "liked" : ""}`}
+                  className="open-btn"
                   onClick={(e) => {
                     e.stopPropagation();
-                    toggleLike(set.id);
+                    navigate(`/flashcardset/${set.id}`);
                   }}
-                  disabled={likingIds.has(set.id)}
-                  title={
-                    !isLoggedIn
-                      ? "Log in om te liken"
-                      : set.is_liked
-                      ? "Unlike"
-                      : "Like"
-                  }
                 >
-                  <FiHeart
-                    size={16}
-                    className="heart-icon"
-                    fill={set.is_liked ? "currentColor" : "none"}
-                  />
-                  <span>{set.like_count || 0}</span>
+                  Studeren
                 </button>
               </div>
-
-              <p className="set-owner">Door: {set.owner_name}</p>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        </>
       )}
 
       {/* Info Modal */}

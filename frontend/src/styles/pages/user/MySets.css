@@ -64,10 +64,21 @@
   position: relative; /* nodig voor absolute menu */
 }
 
+.set-card.clickable {
+  cursor: pointer;
+}
+
 .set-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
   border-color: #e5e7eb;
+}
+
+.click-hint {
+  text-align: center;
+  color: #6b7280;
+  font-size: 14px;
+  margin-bottom: 16px;
 }
 
 .set-card-header {
@@ -253,5 +264,137 @@
     margin-top: 8px;
     margin-bottom: 0;
     max-width: 28rem; /* subtitel mooier gecentreerd */
+  }
+}
+
+/* =============================
+   INFO MODAL
+============================= */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.modal-content {
+  background: white;
+  border-radius: 16px;
+  padding: 32px;
+  max-width: 500px;
+  width: 100%;
+  position: relative;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  color: #6b7280;
+  padding: 4px;
+  display: flex;
+}
+
+.modal-close:hover {
+  color: #1a1a1a;
+}
+
+.info-modal h2 {
+  margin: 0 0 12px 0;
+  font-size: 24px;
+  color: #1a1a1a;
+  padding-right: 30px;
+}
+
+.info-desc {
+  color: #6b7280;
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+
+.info-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #4b5563;
+  font-size: 14px;
+}
+
+.info-item svg {
+  color: #6b7280;
+}
+
+.info-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.info-tags .tag {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.info-tags .tag.school {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.info-tags .tag.programme {
+  background: #f3e8ff;
+  color: #7c3aed;
+}
+
+.info-tags .tag.year {
+  background: #d1fae5;
+  color: #059669;
+}
+
+.info-modal .btn-study {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.info-loading {
+  text-align: center;
+  padding: 40px;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid #f3f4f6;
+  border-top-color: #463df7;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 16px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
   }
 }
