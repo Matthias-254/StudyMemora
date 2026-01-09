@@ -1,16 +1,36 @@
-# React + Vite
+## StudyMemora frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Deze map bevat de Vite/React-frontend van StudyMemora. Met onderstaande stappen kun je de applicatie lokaal installeren, starten en bouwen.
 
-Currently, two official plugins are available:
+### Vereisten
+- Node.js 18 of hoger (liefst de laatste LTS). Controleer met `node -v`.
+- npm (wordt met Node meegeleverd).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+### Installatie
+1) Ga naar de frontendmap:
+	```bash
+	cd frontend
+	```
+2) Installeer alle afhankelijkheden:
+	```bash
+	npm install
+	```
 
-## React Compiler
+### Ontwikkelserver starten
+```bash
+npm run dev
+```
+- Standaard bereikbaar op http://localhost:5173.
+- Wijzigingen in `src/` worden automatisch herladen (HMR).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Korte projectstructuur
+- `src/main.jsx` – instappunt van de app.
+- `src/App.jsx` – hoofdrouter en pagina-indeling.
+- `src/pages/` – pagina's voor admin, gebruiker en algemene secties.
+- `src/components/` – herbruikbare UI-componenten (navigatie, footers, enz.).
+- `src/styles/` – gescheiden CSS per pagina/component.
 
-## Expanding the ESLint configuration
+### Veelvoorkomende probleem
+- **Verouderde Node-versie:** update naar de laatste LTS (18+).
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Na deze stappen draait de frontend lokaal en kun je ontwikkelen of testen.

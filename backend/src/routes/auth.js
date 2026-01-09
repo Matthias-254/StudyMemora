@@ -15,10 +15,15 @@ export const authenticateJWT = (req, res, next) => {
 
     const token = authHeader.split(" ")[1];
 
-    jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
+    jwt.verify(token, process.env.JWT_SECRET || 'fallback_secret_change_me', (err, decoded) => {
         if (err) return res.status(403).json({ error: "Invalid token" });
 
-        req.user = user; // bevat id, email, role
+        // Normaliseer: userId of id → altijd id
+        req.user = {
+            id: decoded.userId || decoded.id,
+            email: decoded.email,
+            role: decoded.role
+        };
         next();
     });
 };
@@ -150,15 +155,15 @@ router.post('/login', async (req, res) => {
         // Slaat tijdstip van laatste login op (handig voor admin)
         await db.query('UPDATE users SET last_login_at = NOW() WHERE id = ?', [user.id]);
 
-        // Maakt toegangstoken dat 15 minuten geldig is
+        // Maakt toegangstoken
         const token = jwt.sign(
             {
-                id: user.id,
+                userId: user.id,
                 email: user.email,
                 role: user.role,
             },
-            process.env.JWT_SECRET,
-            { expiresIn: '15m' } // Korte geldigheid om veiligheid te verhogen
+            process.env.JWT_SECRET || 'fallback_secret_change_me',
+            { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
         );
 
         // Stuurt token naar frontend zodat die weet dat je ingelogd bent

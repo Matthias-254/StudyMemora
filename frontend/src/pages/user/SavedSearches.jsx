@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { FiTrash2, FiHome, FiBook, FiCalendar, FiBookOpen, FiSearch, FiStar } from "react-icons/fi";
 import UserSideNav from "../../components/UserSideNav.jsx";
 import "../../styles/pages/user/SavedSearches.css";
 
@@ -91,9 +92,9 @@ export default function SavedSearches() {
 
           {!loading && !error && searches.length === 0 && (
             <div className="empty-state">
-              <span className="empty-icon">⭐</span>
+              <FiStar className="empty-icon" />
               <h3>Nog geen opgeslagen zoekopdrachten</h3>
-              <p>Ga naar de Community pagina, zoek met filters en klik op 💾 om een zoekopdracht op te slaan.</p>
+              <p>Ga naar de Community pagina, zoek met filters en sla een zoekopdracht op.</p>
               <button onClick={() => navigate("/community")}>
                 Naar Community
               </button>
@@ -111,25 +112,25 @@ export default function SavedSearches() {
                       onClick={() => handleDelete(search.id)}
                       title="Verwijderen"
                     >
-                      🗑️
+                      <FiTrash2 />
                     </button>
                   </div>
 
                   <div className="search-filters">
                     {search.school_name && (
-                      <span className="filter-tag">🏫 {search.school_name}</span>
+                      <span className="filter-tag"><FiHome /> {search.school_name}</span>
                     )}
                     {search.programme_name && (
-                      <span className="filter-tag">📚 {search.programme_name}</span>
+                      <span className="filter-tag"><FiBook /> {search.programme_name}</span>
                     )}
                     {search.study_year && (
-                      <span className="filter-tag">📅 Jaar {search.study_year}</span>
+                      <span className="filter-tag"><FiCalendar /> Jaar {search.study_year}</span>
                     )}
                     {search.course_name && (
-                      <span className="filter-tag">📖 {search.course_name}</span>
+                      <span className="filter-tag"><FiBookOpen /> {search.course_name}</span>
                     )}
                     {search.title_query && (
-                      <span className="filter-tag">🔍 "{search.title_query}"</span>
+                      <span className="filter-tag"><FiSearch /> "{search.title_query}"</span>
                     )}
                     {!search.school_name && !search.programme_name && !search.study_year && !search.course_name && !search.title_query && (
                       <span className="filter-tag muted">Geen filters</span>

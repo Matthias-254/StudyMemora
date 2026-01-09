@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { FiX, FiUser, FiLayers, FiBook, FiCalendar, FiHeart } from "react-icons/fi";
+import { FiX, FiUser, FiLayers, FiBook, FiCalendar, FiHeart, FiSearch, FiSave } from "react-icons/fi";
 import "../../styles/pages/general/Community.css";
 import Navbar from "../../components/Navbar.jsx";
 import Footer from "../../components/Footer.jsx";
@@ -230,12 +230,15 @@ export default function Community() {
       </p>
 
       <form className="filter-row" onSubmit={handleSearch}>
-        <input
-          className="search-input"
-          placeholder="🔍 Zoek flashcards"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-        />
+        <div className="search-input-wrapper">
+          <FiSearch className="search-icon" />
+          <input
+            className="search-input"
+            placeholder="Zoek flashcards"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
         <select value={schoolId} onChange={(e) => setSchoolId(e.target.value)}>
           <option value="">School/Universiteit</option>
           <option value="1">EHB</option>
@@ -272,7 +275,7 @@ export default function Community() {
             onClick={() => setShowSaveModal(true)}
             title="Zoekopdracht opslaan"
           >
-            💾
+            <FiSave size={18} />
           </button>
         )}
       </form>
@@ -324,7 +327,7 @@ export default function Community() {
               <p>{set.description || "Geen beschrijving"}</p>
 
               <div className="set-card-meta">
-                <span>📚 {set.cards_count || 0} kaarten</span>
+                <span><FiLayers size={14} /> {set.cards_count || 0} kaarten</span>
 
                 <button
                   type="button"
@@ -339,7 +342,11 @@ export default function Community() {
                       : "Like"
                   }
                 >
-                  <span className="heart">{set.is_liked ? "❤️" : "🤍"}</span>
+                  <FiHeart
+                    size={16}
+                    className="heart-icon"
+                    fill={set.is_liked ? "currentColor" : "none"}
+                  />
                   <span>{set.like_count || 0}</span>
                 </button>
               </div>
