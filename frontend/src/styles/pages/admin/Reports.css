@@ -9,6 +9,7 @@
   min-width: 0;
   padding: 40px 48px;
   background: #f7f9fc;
+  margin-left: 240px; /* ← sidebar space */
 }
 
 .reports-header h1 {
@@ -126,8 +127,6 @@
   font-size: 15px;
 }
 
-
-
 .reports-tabs {
   display: flex;
   gap: 10px;
@@ -153,6 +152,7 @@
 @media (max-width: 1024px) {
   .admin-content {
     padding: 32px;
+    margin-left: 240px; /* still desktop sidebar */
   }
 
   .reports-card {
@@ -165,12 +165,11 @@
 }
 
 @media (max-width: 768px) {
-  .admin-layout {
-    display: block;
-  }
+  /* ← removed the broken display:block */
 
   .admin-content {
-    padding: 72px 16px 20px; /* <-- FIX: extra top padding zodat header niet achter hamburger zit */
+    margin-left: 0; /* sidebar likely collapses */
+    padding: 72px 16px 20px;
   }
 
   .reports-header h1 {
