@@ -154,6 +154,45 @@
     color: #111827;
   }
   
+  /* Acties onder profielinfo */
+.profile-actions {
+  margin-top: 16px;
+  max-width: 480px;
+}
+
+.profile-actions button {
+  background: #111827;
+  color: #fff;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.profile-actions button:hover {
+  background: #1f2937;
+}
+
+/* ===============================
+   Profile layout alignment
+   =============================== */
+
+   .profile-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    max-width: 480px;
+  }
+  
+  /* Alle blokken exact even breed */
+  .profile-card,
+  .profile-actions,
+  .profile-danger {
+    width: 100%;
+  }
+  
   /* ===============================
      Responsive
      =============================== */
