@@ -4,6 +4,7 @@
 
 - **Node.js** v18 of hoger
 - **MariaDB** v10.6 of hoger
+- **Ollama** (optioneel, voor AI flashcard generatie)
 
 ---
 
@@ -170,6 +171,7 @@ JWT_EXPIRES_IN=7d
 | `npm start` | Start backend in production mode |
 | `npm run db:init` | Maak database en tabellen aan |
 | `npm run db:seed` | Laad dummy data (test users & flashcards) |
+| `npm run db:reset` | Reset database (init + seed) |
 
 ---
 
@@ -184,6 +186,7 @@ JWT_EXPIRES_IN=7d
 | `set_likes` | Likes op sets (many-to-many) |
 | `reports` | Rapporteringen van content |
 | `favorite_searches` | Opgeslagen zoekopdrachten |
+| `contact_messages` | Contactformulier berichten |
 
 ---
 
@@ -208,12 +211,16 @@ JWT_EXPIRES_IN=7d
 
 ## 👤 Test Accounts
 
-Na het runnen van `npm run db:seed` zijn deze accounts beschikbaar:
+Na het runnen van `npm run db:seed` of `npm run db:reset` zijn deze accounts beschikbaar:
 
 | Email | Rol | Wachtwoord |
 |-------|-----|------------|
 | admin@studymemora.be | Admin | password123 |
-| student@studymemora.be | Student | password123 |
+| jan@ehb.be | Student (EHB) | password123 |
+| lisa@kuleuven.be | Student (KU Leuven) | password123 |
+| mohammed@ugent.be | Student (UGent) | password123 |
+| sophie@vub.be | Student (VUB) | password123 |
+| thomas@uantwerpen.be | Student (UAntwerpen) | password123 |
 
 ---
 
@@ -221,6 +228,137 @@ Na het runnen van `npm run db:seed` zijn deze accounts beschikbaar:
 
 Als je de database volledig opnieuw wilt opzetten:
 ```bash
+npm run db:reset   # Of apart:
 npm run db:init    # Tabellen aanmaken
 npm run db:seed    # Dummy data laden
 ```
+
+---
+
+## 🤖 AI Flashcard Generatie
+
+De backend ondersteunt automatische flashcard generatie via **Ollama** (lokale AI).
+
+📖 **Volledige documentatie:** [src/services/README.md](src/services/README.md)
+
+---
+
+## 🔌 API Endpoints
+
+### Authenticatie (`/api/auth`)
+| Method | Endpoint | Beschrijving |
+|--------|----------|--------------|
+| POST | `/register` | Nieuw account aanmaken |
+| POST | `/login` | Inloggen (retourneert JWT) |
+
+### Flashcard Sets (`/api/flashcard-sets`)
+| Method | Endpoint | Beschrijving |
+|--------|----------|--------------|
+| GET | `/schools` | Scholen ophalen |
+| GET | `/my` | Eigen sets ophalen |
+| GET | `/:id` | Set details + kaarten ophalen |
+| POST | `/` | Nieuwe set aanmaken |
+| PUT | `/:id` | Set bewerken |
+| DELETE | `/:id` | Set verwijderen (soft delete) |
+| PATCH | `/:id/visibility` | Zichtbaarheid wisselen (privé ↔ community) |
+
+### Community (`/api/community`)
+| Method | Endpoint | Beschrijving |
+|--------|----------|--------------|
+| GET | `/sets` | Publieke sets ophalen (met filters) |
+| GET | `/sets/:id` | Specifieke set + kaarten ophalen |
+| GET | `/schools` | Scholen ophalen |
+| POST | `/searches` | Zoekopdracht opslaan |
+| POST | `/sets/:id/like` | Set liken |
+| DELETE | `/sets/:id/like` | Set unliken |
+| POST | `/sets/:id/report` | Set rapporteren |
+
+### AI (`/api/ai`)
+| Method | Endpoint | Beschrijving |
+|--------|----------|--------------|
+| POST | `/pdf-to-text` | PDF naar tekst converteren |
+| POST | `/generate-flashcards` | Flashcards genereren uit tekst |
+
+### Gebruikers (`/api/users`)
+| Method | Endpoint | Beschrijving |
+|--------|----------|--------------|
+| GET | `/` | Alle gebruikers ophalen (admin) |
+| GET | `/me` | Eigen profiel ophalen |
+| PUT | `/me` | Profiel bewerken |
+| DELETE | `/me` | Account verwijderen |
+| PATCH | `/:id/status` | Gebruiker blokkeren/deblokkeren (admin) |
+| GET | `/profile-options` | Scholen & opleidingen voor profiel |
+| GET | `/dashboard/stats` | Dashboard statistieken |
+| GET | `/dashboard/favorites` | Favoriete sets ophalen |
+
+### Admin (`/api/admin`)
+| Method | Endpoint | Beschrijving |
+|--------|----------|--------------|
+| GET | `/profile` | Admin profiel |
+| GET | `/dashboard` | Admin dashboard stats |
+
+### Rapportages (`/api/admin/reports`) - Admin only
+| Method | Endpoint | Beschrijving |
+|--------|----------|--------------|
+| GET | `/` | Alle open reports ophalen |
+| GET | `/:id` | Report details ophalen |
+| GET | `/:id/flashcards` | Flashcards van gerapporteerde set |
+| PATCH | `/:id/close` | Report sluiten (geen actie) |
+| PATCH | `/:id/hide-set` | Set verbergen + report resolved |
+| PATCH | `/:id/delete-set` | Set verwijderen + report resolved |
+| POST | `/:id/warn` | Waarschuwing sturen naar gebruiker |
+
+### Opgeslagen Zoekopdrachten (`/api/saved-searches`)
+| Method | Endpoint | Beschrijving |
+|--------|----------|--------------|
+| GET | `/` | Alle opgeslagen zoekopdrachten |
+| POST | `/` | Nieuwe zoekopdracht opslaan |
+| DELETE | `/:id` | Zoekopdracht verwijderen |
+
+### Overige
+| Method | Endpoint | Beschrijving |
+|--------|----------|--------------|
+| POST | `/api/change-password` | Wachtwoord wijzigen |
+| POST | `/api/contact` | Contactformulier versturen |
+| GET | `/api/reports` | Rapportage indienen (student) |
+
+---
+
+## 🚀 Productie Deployment
+
+### Belangrijke stappen voor productie:
+
+1. **Stel een sterke `JWT_SECRET` in:**
+   ```env
+   JWT_SECRET=een_lange_random_string_van_minstens_32_tekens
+   ```
+   ⚠️ Als je dit niet doet, wordt een fallback gebruikt die onveilig is!
+
+2. **Database credentials aanpassen:**
+   Gebruik sterke wachtwoorden, niet de development defaults.
+
+3. **`NODE_ENV` instellen:**
+   ```env
+   NODE_ENV=production
+   ```
+
+4. **CORS configureren:**
+   Pas `app.js` aan om alleen je frontend domein toe te staan.
+
+### Veelgebruikte hosting platforms:
+- **Railway** - Eenvoudig, gratis tier beschikbaar
+- **Render** - Gratis tier (slaapt na 15 min inactiviteit)
+- **DigitalOcean App Platform**
+- **Heroku**
+
+---
+
+## 🔐 JWT Token Informatie
+
+- **Geldigheid:** 7 dagen (standaard)
+- **Configuratie:** `JWT_EXPIRES_IN` in `.env`
+- **Algoritme:** HS256
+
+Als gebruikers na een uur uitgelogd worden, check:
+1. Is `JWT_EXPIRES_IN` correct ingesteld?
+2. Is `JWT_SECRET` stabiel (verandert niet bij restart)?
