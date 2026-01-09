@@ -109,14 +109,14 @@ Open **Command Prompt / Terminal**:
 ollama --version
 ````
 
-###AI-model downloaden
+### AI-model downloaden
 Download het model dat door dit project wordt gebruikt:
 Zie je een versienummer? → Ollama werkt correct.
 ```bash
 ollama pull llama3.2
 ```
 
-###Controleren of het model correct is geïnstalleerd
+### Controleren of het model correct is geïnstalleerd
 ```bash
 ollama list
 ```
@@ -128,7 +128,7 @@ Ollama is correct ingesteld en klaar voor gebruik.
 
 ---
 
-##🛠️ Project opstarten
+## 🛠️ Project opstarten
 
 ### Backend starten
 ```bash
