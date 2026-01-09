@@ -389,11 +389,39 @@ h1{
   transform: none;
 }
 
-.like-btn .heart {
-  font-size: 16px;
-  line-height: 1;
+.like-btn .heart-icon {
+  width: 16px;
+  height: 16px;
+  color: #9ca3af;
+  transition: color 0.2s;
 }
 
-.like-btn{
+.like-btn.liked .heart-icon {
+  color: #ef4444;
+}
+
+.like-btn:hover .heart-icon {
+  color: #ef4444;
+}
+
+.like-btn {
   color: black;
+}
+
+/* Search input wrapper */
+.search-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-input-wrapper .search-icon {
+  position: absolute;
+  left: 12px;
+  color: #9ca3af;
+  pointer-events: none;
+}
+
+.search-input-wrapper .search-input {
+  padding-left: 40px;
 }

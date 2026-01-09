@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { FiFileText, FiEdit2, FiHeart } from "react-icons/fi";
 import UserSideNav from "../../components/UserSideNav";
 import "../../styles/pages/user/UserDashboard.css";
 
@@ -190,11 +191,11 @@ export default function UserDashboard() {
 
             <div className="dashboard-actions">
               <button className="btn ai-btn" onClick={() => navigate("/user/ai-generate")}>
-                📄 AI Generator upload PDF
+                <FiFileText size={18} /> AI Generator upload PDF
               </button>
 
               <button className="btn manual-btn" onClick={goToManual}>
-                ✏️ Handmatig aanmaken
+                <FiEdit2 size={18} /> Handmatig aanmaken
               </button>
             </div>
 
@@ -250,7 +251,11 @@ export default function UserDashboard() {
                       title={set.is_liked ? "Unlike" : "Like"}
                     >
                       {/* ✅ geen like number meer */}
-                      <span className="heart">{set.is_liked ? "❤️" : "🤍"}</span>
+                      <FiHeart
+                        size={18}
+                        className="heart-icon"
+                        fill={set.is_liked ? "currentColor" : "none"}
+                      />
                     </button>
 
                     <div className="fav-top">
