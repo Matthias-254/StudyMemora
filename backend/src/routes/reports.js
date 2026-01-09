@@ -1,13 +1,15 @@
-import express from "express";  
+import express from "express";
 import db from "../config/db.js";
-import { authenticateJWT, requireAdmin } from "../routes/auth.js"; // middleware voor authenticatie & admin check
+import { authenticateJWT, requireAdmin } from "../routes/auth.js"; // middleware voor JWT & admin check
 
 const router = express.Router();
 
-// GET alle open reports (admin)
+/**
+ * GET alle open reports (admin)
+ * -> Admin ziet welke meldingen nog behandeld moeten worden
+ */
 router.get("/admin/reports", authenticateJWT, requireAdmin, async (req, res) => {
   try {
-    // Query haalt info van reports + gekoppelde flashcard set + reporter
     const [rows] = await db.query(`
       SELECT
         r.id,
@@ -30,12 +32,14 @@ router.get("/admin/reports", authenticateJWT, requireAdmin, async (req, res) => 
   }
 });
 
-// GET details van één report (admin)
+/**
+ * GET details van 1 report (admin)
+ * -> Handig voor modal/detail view
+ */
 router.get("/admin/reports/:id", authenticateJWT, requireAdmin, async (req, res) => {
   const { id } = req.params;
 
   try {
-    // Query haalt specifieke report + gekoppelde gegevens op
     const [rows] = await db.query(`
       SELECT
         r.id,
@@ -63,12 +67,14 @@ router.get("/admin/reports/:id", authenticateJWT, requireAdmin, async (req, res)
   }
 });
 
-// GET eerste 6 flashcards van de gerapporteerde set (admin)
+/**
+ * GET eerste 6 flashcards van gerapporteerde set (admin)
+ * -> Admin kan set inhoud snel beoordelen
+ */
 router.get("/admin/reports/:id/flashcards", authenticateJWT, requireAdmin, async (req, res) => {
   const { id } = req.params;
 
   try {
-    // Eerst set_id ophalen
     const [reportRows] = await db.query(
       `SELECT set_id FROM reports WHERE id = ?`,
       [id]
@@ -80,7 +86,6 @@ router.get("/admin/reports/:id/flashcards", authenticateJWT, requireAdmin, async
 
     const setId = reportRows[0].set_id;
 
-    // Dan flashcards ophalen
     const [cards] = await db.query(`
       SELECT id, question, answer
       FROM flashcards
@@ -96,12 +101,14 @@ router.get("/admin/reports/:id/flashcards", authenticateJWT, requireAdmin, async
   }
 });
 
-// PATCH sluit report zonder actie (admin)
+/**
+ * PATCH sluit report zonder actie (admin)
+ * -> Wordt 'dismissed', geen waarschuwing en set blijft staan
+ */
 router.patch("/admin/reports/:id/close", authenticateJWT, requireAdmin, async (req, res) => {
   const { id } = req.params;
 
   try {
-    // Status wijzigen naar dismissed
     const [result] = await db.query(`
       UPDATE reports
       SET status = 'dismissed',
@@ -120,20 +127,19 @@ router.patch("/admin/reports/:id/close", authenticateJWT, requireAdmin, async (r
   }
 });
 
-
-
-// PATCH verwijdert set + markeert report als resolved (admin)
+/**
+ * PATCH verwijdert set + rondt report af (admin)
+ * -> Set wordt soft gedeleted, report wordt resolved
+ */
 router.patch("/admin/reports/:id/delete-set", authenticateJWT, requireAdmin, async (req, res) => {
   const { id } = req.params;
 
   try {
-    // Eerst set_id ophalen
     const [rows] = await db.query(`SELECT set_id FROM reports WHERE id = ?`, [id]);
     if (rows.length === 0) return res.status(404).json({ error: "Melding niet gevonden" });
 
     const setId = rows[0].set_id;
 
-    // Set soft-deleten + report afronden
     await db.query(`UPDATE flashcard_sets SET is_deleted = 1 WHERE id = ?`, [setId]);
     await db.query(`UPDATE reports SET status = 'resolved', handled_at = NOW() WHERE id = ?`, [id]);
 
@@ -144,7 +150,10 @@ router.patch("/admin/reports/:id/delete-set", authenticateJWT, requireAdmin, asy
   }
 });
 
-// POST verstuurt waarschuwing naar gebruiker (admin)
+/**
+ * POST stuur waarschuwing naar reporter (admin)
+ * -> Admin kan user waarschuwen i.p.v. set verwijderen
+ */
 router.post("/admin/reports/:id/warn", authenticateJWT, requireAdmin, async (req, res) => {
   const { id } = req.params;
   const { message } = req.body;
@@ -154,19 +163,16 @@ router.post("/admin/reports/:id/warn", authenticateJWT, requireAdmin, async (req
   }
 
   try {
-    // Reporter van report ophalen
     const [rows] = await db.query(`SELECT reporter_id FROM reports WHERE id = ?`, [id]);
     if (rows.length === 0) return res.status(404).json({ error: "Melding niet gevonden" });
 
     const userId = rows[0].reporter_id;
 
-    // Warning schrijven naar database
     await db.query(
       `INSERT INTO warnings (report_id, user_id, message) VALUES (?, ?, ?)`,
       [id, userId, message]
     );
 
-    // Report status updaten
     await db.query(`UPDATE reports SET status = 'in_review' WHERE id = ?`, [id]);
 
     res.json({ ok: true });
@@ -176,17 +182,19 @@ router.post("/admin/reports/:id/warn", authenticateJWT, requireAdmin, async (req
   }
 });
 
-// POST studenten kunnen zelf een report indienen (niet admin)
+/**
+ * POST studenten kunnen zelf sets rapporteren
+ * -> Deze requests komen van de frontend
+ */
 router.post("/reports", authenticateJWT, async (req, res) => {
   const { setId, message } = req.body;
-  const reporterId = req.user.id; // user uit JWT token
+  const reporterId = req.user.id;
 
   if (!setId || !message || !message.trim()) {
     return res.status(400).json({ error: "Vul een reden in" });
   }
 
   try {
-    // Report aanmaken
     await db.query(`
       INSERT INTO reports (set_id, reporter_id, message, status, created_at)
       VALUES (?, ?, ?, 'open', NOW())
@@ -196,6 +204,35 @@ router.post("/reports", authenticateJWT, async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Rapporteren mislukt" });
+  }
+});
+
+/**
+ *  GET warnings voor ingelogde student
+ * -> Student kan zijn eigen waarschuwingen zien
+ */
+router.get("/user/warnings", authenticateJWT, async (req, res) => {
+  try {
+    const userId = req.user.id; // uit JWT
+
+    const [rows] = await db.query(`
+      SELECT 
+        w.id,
+        w.message,
+        w.created_at,
+        r.set_id,
+        f.title AS set_title
+      FROM warnings w
+      JOIN reports r ON w.report_id = r.id
+      JOIN flashcard_sets f ON r.set_id = f.id
+      WHERE w.user_id = ?
+      ORDER BY w.created_at DESC
+    `, [userId]);
+
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to fetch warnings" });
   }
 });
 
