@@ -16,6 +16,7 @@ export default function Community() {
   // Check of user ingelogd is
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [user, setUser] = useState(null);
+  const [schools, setSchools] = useState([]);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -24,6 +25,21 @@ export default function Community() {
       setIsLoggedIn(true);
       setUser(JSON.parse(userData));
     }
+  }, []);
+
+  useEffect(() => {
+    async function fetchSchools() {
+      try {
+        const res = await fetch("http://localhost:3000/api/community/schools");
+        if (!res.ok) throw new Error("Kon scholen niet laden");
+        const data = await res.json();
+        setSchools(data);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    fetchSchools();
   }, []);
 
   // State
@@ -240,13 +256,14 @@ export default function Community() {
           />
         </div>
         <select value={schoolId} onChange={(e) => setSchoolId(e.target.value)}>
-          <option value="">School/Universiteit</option>
-          <option value="1">EHB</option>
-          <option value="2">KU Leuven</option>
-          <option value="3">UGent</option>
-          <option value="4">VUB</option>
-          <option value="5">UAntwerpen</option>
+          <option value="">School / Universiteit</option>
+          {schools.map((school) => (
+            <option key={school.id} value={school.id}>
+              {school.name}
+            </option>
+          ))}
         </select>
+
         <input
           className="filter-input"
           placeholder="Opleiding"
@@ -343,8 +360,8 @@ export default function Community() {
                       !isLoggedIn
                         ? "Log in om te liken"
                         : set.is_liked
-                        ? "Unlike"
-                        : "Like"
+                          ? "Unlike"
+                          : "Like"
                     }
                   >
                     <FiHeart
