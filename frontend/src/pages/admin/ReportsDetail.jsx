@@ -107,18 +107,7 @@ export default function ReportsDetail() {
     navigate("/admin/reports");
   };
 
-  // Volledige flashcard set verbergen
-  const hideSet = async () => {
-    await fetch(`http://localhost:3000/api/admin/reports/${id}/hide-set`, {
-      method: "PATCH",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
-
-    // Terug naar overzicht
-    navigate("/admin/reports");
-  };
+ 
 
   // Volledige flashcard set verwijderen
   const deleteSet = async () => {
@@ -281,9 +270,6 @@ export default function ReportsDetail() {
                 {/* Waarschuwen / modereren acties */}
                 <button className="btn warning" onClick={sendWarning}>
                   ⚠ Waarschuwing sturen
-                </button>
-                <button className="btn hide" onClick={hideSet}>
-                  🙈 Set verbergen
                 </button>
                 <button className="btn delete" onClick={deleteSet}>
                   🗑 Set verwijderen

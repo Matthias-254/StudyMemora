@@ -120,27 +120,7 @@ router.patch("/admin/reports/:id/close", authenticateJWT, requireAdmin, async (r
   }
 });
 
-// PATCH verbergt de set + markeert report als resolved (admin)
-router.patch("/admin/reports/:id/hide-set", authenticateJWT, requireAdmin, async (req, res) => {
-  const { id } = req.params;
 
-  try {
-    // Eerst set_id ophalen
-    const [rows] = await db.query(`SELECT set_id FROM reports WHERE id = ?`, [id]);
-    if (rows.length === 0) return res.status(404).json({ error: "Melding niet gevonden" });
-
-    const setId = rows[0].set_id;
-
-    // Set verbergen + report afronden
-    await db.query(`UPDATE flashcard_sets SET is_hidden = 1 WHERE id = ?`, [setId]);
-    await db.query(`UPDATE reports SET status = 'resolved', handled_at = NOW() WHERE id = ?`, [id]);
-
-    res.json({ ok: true });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Failed to hide set" });
-  }
-});
 
 // PATCH verwijdert set + markeert report als resolved (admin)
 router.patch("/admin/reports/:id/delete-set", authenticateJWT, requireAdmin, async (req, res) => {
