@@ -44,12 +44,14 @@ Als je dit ziet:
 - cd backend
 - npm install
 - npm run dev
+- Meer details en configuratie: [backend/README.md](backend/README.md)
 
 ---
 ### Frontend starten
 - cd frontend
 - npm install
 - npm run dev
+- Meer details en stappen: [frontend/README.md](frontend/README.md)
 
 
 
