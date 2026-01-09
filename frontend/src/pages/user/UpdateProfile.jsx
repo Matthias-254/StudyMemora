@@ -8,10 +8,14 @@ const API_BASE = "http://localhost:3000";
 export default function UpdateProfile() {
   const navigate = useNavigate();
 
+  // State voor usergegevens die van backend komen
   const [user, setUser] = useState(null);
+
+  // Autocomplete lijsten die van backend geladen worden
   const [schools, setSchools] = useState([]);
   const [programmes, setProgrammes] = useState([]);
 
+  // Form state — alle velden die gebruiker kan wijzigen
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -20,9 +24,15 @@ export default function UpdateProfile() {
     password: "",
   });
 
+  // Fouten van validatie of backend tonen in UI
   const [error, setError] = useState("");
 
-  /* User ophalen */
+  /* =============================
+     1. User gegevens ophalen
+     =============================
+     Dit gebeurt bij component mount.
+     Backend geeft huidige ingelogde user terug op basis van token.
+  */
   useEffect(() => {
     const token = localStorage.getItem("token");
 
@@ -31,7 +41,8 @@ export default function UpdateProfile() {
     })
       .then(res => res.json())
       .then(data => {
-        setUser(data);
+        setUser(data); // User info opslaan
+        // Form meteen invullen met bestaande waarden (UX → niet opnieuw typen)
         setForm(f => ({
           ...f,
           name: data.name,
@@ -42,7 +53,12 @@ export default function UpdateProfile() {
       });
   }, []);
 
-  /* Autocomplete data */
+  /* ==========================================
+     2. Autocomplete data ophalen
+     ==========================================
+     Deze route levert lijsten van scholen & opleidingen
+     zodat de gebruiker geen fouten hoeft te typen.
+  */
   useEffect(() => {
     const token = localStorage.getItem("token");
 
@@ -56,9 +72,15 @@ export default function UpdateProfile() {
       });
   }, []);
 
-  /* Opslaan */
+  /* =============================
+     3. Profiel opslaan (PUT)
+     =============================
+     Frontend stuurt gewijzigde velden door naar backend.
+     Backend verwerkt + valideert.
+  */
   const submit = async () => {
     if (!form.password) {
+      // Minimale beveiliging: wachtwoord verplicht als wijziging bevestigd wordt
       setError("Wachtwoord is verplicht");
       return;
     }
@@ -68,10 +90,10 @@ export default function UpdateProfile() {
     const res = await fetch(`${API_BASE}/api/users/me`, {
       method: "PUT",
       headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json", // JSON body
+        Authorization: `Bearer ${token}`,   // token voor beveiligde route
       },
-      body: JSON.stringify(form),
+      body: JSON.stringify(form),            // Form data meegeven
     });
 
     if (!res.ok) {
@@ -80,12 +102,18 @@ export default function UpdateProfile() {
       return;
     }
 
+    // Na succesvol updaten terug naar profielpagina
     navigate("/user/profile");
   };
 
+  // Terwijl user nog geladen wordt tijdelijk loading state tonen
   if (!user) return <p>Laden...</p>;
 
-  /* Suggestie filters */
+  /* ==========================================
+     4. Suggestie filters (autocomplete)
+     ==========================================
+     Filteren op basis van wat de gebruiker typt
+  */
   const filteredSchools = schools.filter(s =>
     s.toLowerCase().includes(form.school.toLowerCase())
   );
@@ -96,6 +124,7 @@ export default function UpdateProfile() {
 
   return (
     <div className="dashboard-layout">
+      {/* Zijkolom met navigatie voor gebruiker */}
       <UserSideNav active="profile" username={user.name} />
 
       <main className="dashboard-main">
@@ -123,7 +152,7 @@ export default function UpdateProfile() {
             />
           </div>
 
-          {/* School */}
+          {/* School met suggestions */}
           <div className="form-group">
             <label>School</label>
             <input
@@ -145,7 +174,7 @@ export default function UpdateProfile() {
             )}
           </div>
 
-          {/* Opleiding */}
+          {/* Opleiding met suggestions */}
           <div className="form-group">
             <label>Opleiding</label>
             <input
@@ -171,7 +200,7 @@ export default function UpdateProfile() {
             )}
           </div>
 
-          {/* Wachtwoord */}
+          {/* Wachtwoord — verplicht voor wijziging */}
           <div className="form-group">
             <label>Wachtwoord (verplicht)</label>
             <input
@@ -183,8 +212,10 @@ export default function UpdateProfile() {
             />
           </div>
 
+          {/* Error feedback */}
           {error && <p className="form-error">{error}</p>}
 
+          {/* Actieknoppen */}
           <div className="form-actions">
             <button className="save" onClick={submit}>
               Bewerkingen opslaan

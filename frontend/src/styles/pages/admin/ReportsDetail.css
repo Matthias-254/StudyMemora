@@ -29,15 +29,15 @@
   font-weight: 700;
   color: #111;
   margin-bottom: 4px;
-  align-self: center;        /* <--- aangepast */
-  text-align: center;        /* <--- aangepast */
+  align-self: center;       
+  text-align: center;       
 }
 
 .page-subtitle {
   color: #6b7280;
   margin-bottom: 28px;
-  align-self: center;        /* <--- aangepast */
-  text-align: center;        /* <--- aangepast */
+  align-self: center;        
+  text-align: center;       
 }
 
 /* Cards */
