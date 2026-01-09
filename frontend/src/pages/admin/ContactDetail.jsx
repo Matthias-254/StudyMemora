@@ -1,62 +1,68 @@
-// React imports voor state en lifecycle
 import { useEffect, useState } from "react";
-
-// Router imports om parameters uit de URL te halen en om te navigeren
 import { useNavigate, useParams } from "react-router-dom";
-
-// Sidebar component (links in beeld)
 import AdminSideNav from "../../components/AdminSideNav";
 
-// Styles voor deze pagina
 import "../../styles/pages/admin/Reports.css";
 import "../../styles/pages/admin/ContactDetail.css";
 
 export default function ContactDetail() {
-  // Het id van het contactbericht komt uit de URL
+
+  // ID van het contactbericht uit de URL halen
   const { id } = useParams();
 
-  // Om terug te kunnen navigeren
+  // Functie om te navigeren tussen pagina's
   const navigate = useNavigate();
 
-  // State voor de data van het bericht
+  // State voor de data van het contactbericht
   const [data, setData] = useState(null);
 
-  // States om laden & fouten aan te tonen
+  // State voor laadstatus
   const [loading, setLoading] = useState(true);
+
+  // State voor foutmeldingen
   const [error, setError] = useState(null);
 
+  // Token ophalen uit localStorage
   const token = localStorage.getItem("token");
 
-  // Bij het openen van de pagina: data ophalen van de backend
+  // Bij laden van de pagina: contactbericht ophalen
   useEffect(() => {
+
+    // Start loading
     setLoading(true);
 
+    // API call om het contactbericht op te halen
     fetch(`http://localhost:3000/api/admin/contact/${id}`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
     })
       .then(async (res) => {
-        // Als de backend een fout terugstuurt, tonen we die
+        // Als de response niet ok is → fout ophalen en throwen
         if (!res.ok) {
           const text = await res.text();
           throw new Error(text || `HTTP ${res.status}`);
         }
+        // JSON data teruggeven
         return res.json();
       })
-      .then((json) => setData(json))      // Data opslaan
-      .catch((err) => setError(err.message)) // Fout opslaan
-      .finally(() => setLoading(false));     // Laden stopt
+      // Data opslaan in state
+      .then((json) => setData(json))
+      // Foutmelding opslaan
+      .catch((err) => setError(err.message))
+      // Loading stoppen (altijd)
+      .finally(() => setLoading(false));
   }, [id, token]);
 
   return (
     <div className="admin-layout">
+
       {/* Sidebar links */}
       <AdminSideNav />
 
       <main className="admin-content contact-detail">
 
-        {/* Terug-knop bovenaan */}
+        {/* Terug naar reports overzicht */}
         <button
           className="contact-back"
           onClick={() => navigate("/admin/reports")}
@@ -66,26 +72,29 @@ export default function ContactDetail() {
 
         <div className="contact-center">
 
-          {/* Als data nog aan het laden is */}
+          {/* Loading toestand */}
           {loading && <div className="contact-state">Laden...</div>}
 
-          {/* Als er een fout is */}
+          {/* Foutmelding */}
           {error && <div className="contact-state">Fout: {error}</div>}
 
-          {/* Pas tonen als de data geladen is */}
+          {/* Alleen tonen wanneer data beschikbaar is */}
           {data && (
             <div className="contact-card">
 
-              {/* Titel van het bericht */}
+              {/* Onderwerp van het contactbericht */}
               <h2 className="contact-title">{data.subject}</h2>
 
-              {/* Afzender informatie */}
+              {/* E-mail label */}
               <span className="contact-label">E-mailadres:</span>
 
               {(() => {
-                // Vooraf ingevuld mailto-link (handig voor admin)
+                // Automatische mailto-link maken voor antwoord
                 const subject = `Re: ${data.subject ?? "Contactaanvraag"}`;
-                const body = `Hallo,\n\nBedankt voor je bericht.\n\n---\nOrigineel bericht:\n${data.message ?? ""}\n`;
+                const body =
+                  `Hallo,\n\nBedankt voor je bericht.\n\n---\nOrigineel bericht:\n${data.message ?? ""}\n`;
+
+                // Mailto URL samenstellen
                 const mailto = `mailto:${data.email}?subject=${encodeURIComponent(
                   subject
                 )}&body=${encodeURIComponent(body)}`;
@@ -97,23 +106,26 @@ export default function ContactDetail() {
                 );
               })()}
 
+              {/* Status */}
               <span className="contact-label">Status:</span>
               <p className="contact-meta">{data.status}</p>
 
+              {/* Datum & tijd */}
               <span className="contact-label">Ontvangen op:</span>
               <p className="contact-meta">
                 {new Date(data.created_at).toLocaleString()}
               </p>
 
-              {/* Bericht zelf */}
+              {/* Bericht inhoud */}
               <div className="contact-message-wrapper">
                 <span className="contact-message-label">Inhoud:</span>
                 <div className="contact-message">{data.message}</div>
               </div>
 
-              {/* Actie-knoppen voor admin */}
+              {/* Admin acties */}
               <div className="contact-actions">
-                {/* Markeer als ongelezen */}
+
+                {/* Bericht markeren als ongelezen */}
                 <button
                   className="btn neutral"
                   onClick={async () => {
@@ -126,16 +138,19 @@ export default function ContactDetail() {
                         },
                       }
                     );
+                    // Terug naar overzicht
                     navigate("/admin/reports");
                   }}
                 >
                   Markeer als ongelezen
                 </button>
 
-                {/* Verwijder bericht */}
+                {/* Bericht verwijderen */}
                 <button
                   className="btn delete"
                   onClick={async () => {
+
+                    // Bevestiging vragen
                     if (!confirm("Zeker verwijderen?")) return;
 
                     await fetch(
@@ -147,6 +162,7 @@ export default function ContactDetail() {
                         },
                       }
                     );
+                    // Terug naar overzicht
                     navigate("/admin/reports");
                   }}
                 >

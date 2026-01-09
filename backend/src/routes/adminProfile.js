@@ -1,31 +1,34 @@
+// Express framework
 import express from "express";
-import db from "../config/db.js";
-import { authenticateJWT, requireAdmin } from "../routes/auth.js"; // middleware importeren
 
+// Database connectie
+import db from "../config/db.js";
+
+// Middleware voor login + admin check
+import { authenticateJWT, requireAdmin } from "../routes/auth.js";
+
+// Nieuwe Express router
 const router = express.Router();
 
-/* 
-  GET /api/admin/dashboard
-  Admin dashboard data ophalen 
-*/
+// Admin dashboard gegevens ophalen
 router.get(
   "/dashboard",
-  authenticateJWT,   // controleert of de gebruiker een geldig JWT token heeft (ingelogd)
-  requireAdmin,      // controleert of de gebruiker admin rol heeft
+  authenticateJWT,   // Controleert of gebruiker ingelogd is
+  requireAdmin,      // Controleert of gebruiker admin is
   async (req, res) => {
     try {
 
-      // totaal aantal gebruikers tellen
+      // Telt totaal aantal gebruikers
       const [[{ totalUsers }]] = await db.query(
         "SELECT COUNT(*) AS totalUsers FROM users"
       );
 
-      // aantal admins tellen
+      // Telt aantal admins
       const [[{ adminCount }]] = await db.query(
         "SELECT COUNT(*) AS adminCount FROM users WHERE role = 'admin'"
       );
 
-      // data terugsturen naar frontend
+      // Stuurt dashboard data terug
       res.json({
         users: {
           total: totalUsers,
@@ -34,44 +37,51 @@ router.get(
       });
 
     } catch (error) {
+      // Logt serverfout
       console.error("Dashboard error:", error);
+
+      // Stuurt foutmelding
       res.status(500).json({ message: "Server error" });
     }
   }
 );
 
-/* 
-  GET /api/admin/profile
-  Admin kan zijn eigen profielinformatie ophalen 
-*/
+// Haalt profielinformatie van admin op
 router.get(
   "/profile",
-  authenticateJWT,   // moet ingelogd zijn
-  requireAdmin,      // moet admin zijn
+  authenticateJWT,   // Gebruiker moet ingelogd zijn
+  requireAdmin,      // Gebruiker moet admin zijn
   async (req, res) => {
     try {
 
-      // admin ID uit token halen
+      // Haalt admin ID uit JWT token
       const userId = req.user.id;
 
-      // profielgegevens ophalen uit database
+      // Haalt profielgegevens uit database
       const [rows] = await db.query(
         "SELECT id, name, email, role FROM users WHERE id = ?",
         [userId]
       );
 
+      // Controleert of admin bestaat
       if (rows.length === 0) {
-        return res.status(404).json({ message: "Gebruiker niet gevonden" });
+        return res.status(404).json({
+          message: "Gebruiker niet gevonden"
+        });
       }
 
-      // profiel teruggeven aan admin
+      // Stuurt profiel terug
       res.json(rows[0]);
 
     } catch (error) {
+      // Logt serverfout
       console.error("Profile error:", error);
+
+      // Stuurt foutmelding
       res.status(500).json({ message: "Server error" });
     }
   }
 );
 
+// Router exporteren
 export default router;
