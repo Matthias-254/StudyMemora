@@ -220,15 +220,10 @@ router.post("/reports", authenticateJWT, async (req, res) => {
  */
 router.get("/user/warnings", authenticateJWT, async (req, res) => {
   try {
-    const userId = req.user.id; // uit JWT
+    const userId = req.user.id;
 
     const [rows] = await db.query(`
-      SELECT 
-        w.id,
-        w.message,
-        w.created_at,
-        r.set_id,
-        f.title AS set_title
+      SELECT w.id, w.message, w.created_at, f.title AS set_title
       FROM warnings w
       JOIN reports r ON w.report_id = r.id
       JOIN flashcard_sets f ON r.set_id = f.id
