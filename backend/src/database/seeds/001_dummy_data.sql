@@ -187,6 +187,17 @@ VALUES
     );
 
 -- =============================================
+-- Dummy data: reports
+-- =============================================
+INSERT INTO reports (id, set_id, reporter_id, message, status, created_at)
+VALUES
+    (1,  @set1,  3, 'Inhoud klopt niet', 'resolved', NOW()),
+    (3,  @set2,  4, 'Onvolledig', 'in_review', NOW()),
+    (5,  @set3,  2, 'Spam', 'resolved', NOW()),
+    (7,  @set4,  5, 'Onjuist', 'in_review', NOW()),
+    (10, @set6,  2, 'Onzin inhoud', 'open', NOW());
+
+-- =============================================
 -- Dummy data: warnings
 -- =============================================
 INSERT INTO warnings (report_id, user_id, message)
