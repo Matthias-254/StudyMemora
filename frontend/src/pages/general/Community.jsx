@@ -317,11 +317,11 @@ export default function Community() {
       {!loading && !error && sets.length > 0 && (
         <div className="set-grid">
           {sets.map((set) => (
-            <div key={set.id} className="set-card">
-              <button className="info-btn" onClick={() => fetchSetInfo(set.id)} title="Meer info">
-                i
-              </button>
-
+            <div
+              key={set.id}
+              className="set-card clickable"
+              onClick={() => fetchSetInfo(set.id)}
+            >
               <span className="tag">{set.course_name || "Algemeen"}</span>
               <h3>{set.title}</h3>
               <p>{set.description || "Geen beschrijving"}</p>
@@ -332,7 +332,10 @@ export default function Community() {
                 <button
                   type="button"
                   className={`like-btn ${set.is_liked ? "liked" : ""}`}
-                  onClick={() => toggleLike(set.id)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleLike(set.id);
+                  }}
                   disabled={likingIds.has(set.id)}
                   title={
                     !isLoggedIn
@@ -352,9 +355,6 @@ export default function Community() {
               </div>
 
               <p className="set-owner">Door: {set.owner_name}</p>
-              <button className="open-btn" onClick={() => navigate(`/flashcardset/${set.id}`)}>
-                Openen
-              </button>
             </div>
           ))}
         </div>
