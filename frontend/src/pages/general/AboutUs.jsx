@@ -5,11 +5,15 @@ import Footer from "../../components/Footer.jsx";
 
 export default function AboutUs() {
   return (
+    // Hoofdcontainer van de Over ons pagina
     <div className="overons-page">
+
+      {/* Navigatiebalk */}
       <Navbar />
 
       <main className="overons">
-        {/* Hero */}
+
+        {/* ===== HERO SECTIE ===== */}
         <header className="overons-hero">
           <h1>Slimmer studeren voor elke student</h1>
           <p className="subtitle">
@@ -18,8 +22,10 @@ export default function AboutUs() {
           </p>
         </header>
 
-        {/* Missie + side */}
+        {/* ===== MISSIE + ZIJTEKST ===== */}
         <section className="overons-grid">
+
+          {/* Missie kaart */}
           <article className="overons-card">
             <h2>Onze Missie</h2>
             <p>
@@ -28,6 +34,7 @@ export default function AboutUs() {
               betere resultaten mogelijk maken.
             </p>
 
+            {/* Opsomming van kernwaarden / features */}
             <ul className="overons-list">
               <li><span className="bullet" /> Efficiënt leren met bewezen methoden</li>
               <li><span className="bullet" /> Kennisdeling binnen de community</li>
@@ -36,6 +43,7 @@ export default function AboutUs() {
             </ul>
           </article>
 
+          {/* Side kaart met doelgroep */}
           <aside className="overons-card side">
             <h2>Ontwikkeld voor studenten</h2>
             <p>
@@ -45,13 +53,18 @@ export default function AboutUs() {
           </aside>
         </section>
 
-        {/* Probleem / Oplossing */}
+        {/* ===== PROBLEEM & OPLOSSING TITEL ===== */}
         <h2 className="section-title">Het Probleem &amp; Onze Oplossing</h2>
 
+        {/* ===== PROBLEEM / OPLOSSING SECTIE ===== */}
         <section className="overons-grid two">
+
+          {/* Probleem kaart */}
           <article className="overons-card probleem">
             <span className="tag tag-probleem">Probleem</span>
             <h3>Het Probleem</h3>
+
+            {/* Lijst met problemen die studenten ervaren */}
             <ul className="overons-list simple">
               <li>Studenten verliezen veel tijd aan handmatig samenvatten</li>
               <li>Geen overzicht over grote hoeveelheden leerstof</li>
@@ -60,9 +73,12 @@ export default function AboutUs() {
             </ul>
           </article>
 
+          {/* Oplossing kaart */}
           <article className="overons-card oplossing">
             <span className="tag tag-oplossing">Oplossing</span>
             <h3>Onze Oplossing</h3>
+
+            {/* Checklist met voordelen van het platform */}
             <ul className="overons-list simple checklist">
               <li>AI genereert automatisch flashcards uit je documenten</li>
               <li>Overzichtelijke sets per vak en onderwerp</li>
@@ -70,6 +86,7 @@ export default function AboutUs() {
               <li>Community motivatie door delen en likes</li>
             </ul>
 
+            {/* Call-to-action */}
             <div className="cta-row">
               <button className="open-btn">Gratis Registreren</button>
             </div>
@@ -77,6 +94,7 @@ export default function AboutUs() {
         </section>
       </main>
 
+      {/* Footer onderaan */}
       <Footer />
     </div>
   );

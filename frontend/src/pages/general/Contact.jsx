@@ -1,14 +1,21 @@
 import React, { useState } from "react";
+
 import "../../styles/pages/general/Contact.css";
+
 import Navbar from "../../components/Navbar.jsx";
 import Footer from "../../components/Footer.jsx";
 
 export default function Contact() {
+
+  // ===== FORM STATES =====
+
   const [subject, setSubject] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [agreed, setAgreed] = useState(false);
 
+  // ===== VALIDATIE =====
+  // Form is geldig als alle velden ingevuld zijn + checkbox is aangevinkt
   const isFormValid =
     subject.trim() !== "" &&
     email.trim() !== "" &&
@@ -16,94 +23,122 @@ export default function Contact() {
     agreed;
 
   return (
-    <><Navbar />
-    <div className="contact-page">
-    <h1>Contacteer ons</h1>
-      <div className="contact-form-container">
-        <div className="contact-wrapper">
-          <form
-            className="contact-form"
-            onSubmit={async (e) => {
-              e.preventDefault();
-              if (!isFormValid) return;
+    <>
+      {/* Navbar bovenaan */}
+      <Navbar />
 
-              try {
-                const res = await fetch("http://localhost:3000/api/contact", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ subject, email, message }),
-                });
+      {/* Hoofdcontainer contactpagina */}
+      <div className="contact-page">
+        <h1>Contacteer ons</h1>
 
-                if (!res.ok) {
-                  const txt = await res.text();
-                  throw new Error(txt || "Verzenden mislukt");
+        <div className="contact-form-container">
+          <div className="contact-wrapper">
+
+            {/* Contact formulier */}
+            <form
+              className="contact-form"
+              onSubmit={async (e) => {
+
+                // Voorkomt dat de pagina herlaadt
+                e.preventDefault();
+
+                // Als formulier niet geldig is, niets doen
+                if (!isFormValid) return;
+
+                try {
+                  // POST request naar backend om contactbericht te versturen
+                  const res = await fetch("http://localhost:3000/api/contact", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ subject, email, message }),
+                  });
+
+                  // Als response niet ok is: error tekst proberen lezen en error gooien
+                  if (!res.ok) {
+                    const txt = await res.text();
+                    throw new Error(txt || "Verzenden mislukt");
+                  }
+
+                  // Succesmelding
+                  alert("Formulier succesvol verzonden!");
+
+                  // Form velden resetten
+                  setSubject("");
+                  setEmail("");
+                  setMessage("");
+                  setAgreed(false);
+                } catch (err) {
+                  // Foutmelding tonen
+                  alert("Fout: " + err.message);
                 }
-
-                alert("Formulier succesvol verzonden!");
-                setSubject("");
-                setEmail("");
-                setMessage("");
-                setAgreed(false);
-              } catch (err) {
-                alert("Fout: " + err.message);
-              }
-            } }
-          >
-            <label>Onderwerp:</label>
-            <input
-              type="text"
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-              placeholder="Vul het onderwerp in..."
-              required />
-
-            <label>E-mailadres:</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Vul je e-mailadres in..."
-              required />
-
-            <label>Bericht:</label>
-            <textarea
-              rows="5"
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder="Typ hier je bericht..."
-              required />
-
-            <div className="privacy-row">
-              <input
-                type="checkbox"
-                id="privacy"
-                checked={agreed}
-                onChange={(e) => setAgreed(e.target.checked)} />
-              <label htmlFor="privacy">
-                Ik ga akkoord met het{" "}
-                <a
-                  href="/privacybeleid.pdf"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="privacy-link"
-                >
-                  privacybeleid
-                </a>
-              </label>
-            </div>
-
-            <button
-              className="contact-btn"
-              disabled={!isFormValid}
-              style={!isFormValid ? { opacity: 0.6, cursor: "not-allowed" } : {}}
+              }}
             >
-              Verzenden
-            </button>
-          </form>
-        </div>
-      </div>
+              {/* Onderwerp */}
+              <label>Onderwerp:</label>
+              <input
+                type="text"
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+                placeholder="Vul het onderwerp in..."
+                required
+              />
 
-      <Footer />
-    </div></>
+              {/* Email */}
+              <label>E-mailadres:</label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Vul je e-mailadres in..."
+                required
+              />
+
+              {/* Bericht */}
+              <label>Bericht:</label>
+              <textarea
+                rows="5"
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder="Typ hier je bericht..."
+                required
+              />
+
+              {/* Privacy checkbox + link */}
+              <div className="privacy-row">
+                <input
+                  type="checkbox"
+                  id="privacy"
+                  checked={agreed}
+                  onChange={(e) => setAgreed(e.target.checked)}
+                />
+                <label htmlFor="privacy">
+                  Ik ga akkoord met het{" "}
+                  <a
+                    href="/privacybeleid.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="privacy-link"
+                  >
+                    privacybeleid
+                  </a>
+                </label>
+              </div>
+
+              {/* Submit knop: disabled zolang formulier niet geldig is */}
+              <button
+                className="contact-btn"
+                disabled={!isFormValid}
+                style={!isFormValid ? { opacity: 0.6, cursor: "not-allowed" } : {}}
+              >
+                Verzenden
+              </button>
+            </form>
+          </div>
+        </div>
+
+        {/* Footer onderaan */}
+        <Footer />
+      </div>
+    </>
   );
 }

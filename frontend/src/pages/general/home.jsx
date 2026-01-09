@@ -1,7 +1,9 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
+
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
+
 import "../../styles/pages/general/home.css";
 
 function Home() {
@@ -9,35 +11,52 @@ function Home() {
   const navigate = useNavigate();
 
   return (
+    // Hoofdcontainer van de homepagina
     <div className="home-root">
+
+      {/* Navigatiebalk bovenaan */}
       <Navbar />
 
       <div className="home-content">
         <main className="sm-page">
+
+          {/* ===== HERO SECTIE ===== */}
           <section className="sm-hero">
             <div className="sm-container">
               <div className="sm-hero-content">
+
+                {/* Titel */}
                 <h1 className="sm-hero-title">
                   Studeer Slimmer
                   <br />
                   Niet Harder
                 </h1>
+
+                {/* Subtitle */}
                 <p className="sm-hero-subtitle">
                   Transformeer je studiemateriaal naar interactieve flashcards
                   met AI. Deel met medestudenten en haal betere resultaten met
                   minder moeite.
                 </p>
 
+                {/* Call-to-action knoppen */}
                 <div className="sm-hero-actions">
-                  <button className="sm-btn sm-btn-primary" onClick={() => navigate("/signup")}>
+                  <button
+                    className="sm-btn sm-btn-primary"
+                    onClick={() => navigate("/signup")}
+                  >
                     Gratis Beginnen
                   </button>
 
-                  <button className="sm-btn sm-btn-secondary" onClick={() => navigate("/community")}>
+                  <button
+                    className="sm-btn sm-btn-secondary"
+                    onClick={() => navigate("/community")}
+                  >
                     Bekijk Flashcards
                   </button>
                 </div>
 
+                {/* Statistieken */}
                 <div className="sm-stats">
                   <div className="sm-stat">
                     <div className="sm-stat-icon">Icon</div>
@@ -63,12 +82,16 @@ function Home() {
                     </div>
                   </div>
                 </div>
+
               </div>
             </div>
           </section>
 
+          {/* ===== FEATURES SECTIE ===== */}
           <section className="sm-features-section">
             <div className="sm-container">
+
+              {/* Features header */}
               <div className="sm-features-header">
                 <button className="sm-features-chip">Features</button>
                 <h2 className="sm-features-title">
@@ -80,7 +103,10 @@ function Home() {
                 </p>
               </div>
 
+              {/* Grid met feature kaarten */}
               <div className="sm-features-grid">
+
+                {/* Feature kaart */}
                 <article className="sm-card">
                   <div className="sm-card-icon">Icon</div>
                   <h3 className="sm-card-title">AI Flashcard Generator</h3>
@@ -140,6 +166,7 @@ function Home() {
         </main>
       </div>
 
+      {/* Footer onderaan */}
       <Footer />
     </div>
   );

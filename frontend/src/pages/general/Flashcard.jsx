@@ -1,10 +1,17 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+
 import "../../styles/pages/general/Flashcard.css";
 
 export default function Flashcard() {
+
+  // setId uit de URL (bv. /flashcardset/12)
   const { setId } = useParams();
+
+  // Navigatie functie (bv. navigate(-1) = terug)
   const navigate = useNavigate();
+
+  // ===== FLASHCARD STATE =====
 
   const [cards, setCards] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -12,19 +19,26 @@ export default function Flashcard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // ===== REPORT STATE =====
+
   const [showReportForm, setShowReportForm] = useState(false);
   const [reportReason, setReportReason] = useState("");
   const [reportMessage, setReportMessage] = useState("");
   const [reportStatus, setReportStatus] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Bij wijzigen van setId → flashcards ophalen
   useEffect(() => {
     fetchFlashcards();
   }, [setId]);
 
+  // ===== FLASHCARDS OPHALEN =====
   async function fetchFlashcards() {
     try {
+      // Token ophalen (auth)
       const token = localStorage.getItem("token");
+
+      // API call om set + cards op te halen
       const res = await fetch(
         `http://localhost:3000/api/flashcard-sets/${setId}`,
         {
@@ -34,50 +48,81 @@ export default function Flashcard() {
         }
       );
 
+      // Als response niet OK is → error
       if (!res.ok) throw new Error("Kon flashcards niet laden");
 
+      // JSON data uitlezen
       const data = await res.json();
+
+      // Cards opslaan in state
       setCards(data.cards);
     } catch (err) {
+      // Fout opslaan zodat UI dit kan tonen
       setError(err.message);
     } finally {
+      // Loading stoppen (altijd)
       setLoading(false);
     }
   }
 
+  // Huidige kaart op basis van index
   const currentCard = cards[currentIndex];
 
+  // ===== NAVIGATIE: VOLGENDE KAART =====
   function nextCard() {
+
+    // Enkel als we niet al op de laatste kaart zitten
     if (currentIndex < cards.length - 1) {
       setCurrentIndex(currentIndex + 1);
+
+      // Kaart terug naar voorkant
       setFlipped(false);
+
+      // Report form sluiten bij nieuwe kaart
       setShowReportForm(false);
     }
   }
 
+  // ===== NAVIGATIE: VORIGE KAART =====
   function prevCard() {
+
+    // Enkel als we niet al op de eerste kaart zitten
     if (currentIndex > 0) {
       setCurrentIndex(currentIndex - 1);
+
+      // Kaart terug naar voorkant
       setFlipped(false);
+
+      // Report form sluiten bij nieuwe kaart
       setShowReportForm(false);
     }
   }
 
+  // ===== REPORT INDIENEN =====
   async function submitReport() {
+
+    // Validatie: reden is verplicht
     if (!reportReason) {
       setReportStatus("Kies een reden.");
       return;
     }
 
+    // Submit state aanzetten
     setIsSubmitting(true);
+
+    // Status resetten
     setReportStatus(null);
 
     try {
+      // Token ophalen
       const token = localStorage.getItem("token");
+
+      // Bericht opbouwen: reden + optioneel extra uitleg
       const message =
         reportReason +
         (reportMessage.trim() ? ` - ${reportMessage.trim()}` : "");
 
+      // POST request naar reports endpoint
       const res = await fetch("http://localhost:3000/api/reports", {
         method: "POST",
         headers: {
@@ -85,14 +130,19 @@ export default function Flashcard() {
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
+          // setId als nummer meesturen
           setId: Number(setId),
           message,
         }),
       });
 
+      // Als response niet OK is → error triggeren
       if (!res.ok) throw new Error();
 
+      // Succes status zetten
       setReportStatus("success");
+
+      // Form na korte delay sluiten + resetten
       setTimeout(() => {
         setShowReportForm(false);
         setReportReason("");
@@ -100,16 +150,22 @@ export default function Flashcard() {
         setReportStatus(null);
       }, 1500);
     } catch {
+      // Error status zetten
       setReportStatus("error");
     } finally {
+      // Submit state uitzetten
       setIsSubmitting(false);
     }
   }
 
+  // ===== UI STATES =====
+
+  // Loading UI
   if (loading) {
     return <div className="loading-container">Flashcards laden...</div>;
   }
 
+  // Error UI (met terugknop)
   if (error) {
     return (
       <div className="flashcard-page">
@@ -121,8 +177,11 @@ export default function Flashcard() {
     );
   }
 
+  // ===== MAIN RENDER =====
   return (
     <div className="flashcard-page">
+
+      {/* Header met terugknop + progress */}
       <div className="flashcard-header">
         <button className="back-btn" onClick={() => navigate(-1)}>
           ← Terug
@@ -134,12 +193,16 @@ export default function Flashcard() {
 
       <div className="flashcard-main-content">
         <div className="flashcard-container-wrapper">
+
+          {/* Flashcard container: klik om te flippen */}
           <div
             className={`flashcard ${flipped ? "flipped" : ""}`}
             onClick={() => setFlipped(!flipped)}
           >
-            {/* VOORKANT */}
+            {/* ===== VOORKANT ===== */}
             <div className="flashcard-face front">
+
+              {/* Rapporteren knop (stopPropagation zodat kaart niet flipt) */}
               <button
                 className="report-btn"
                 onClick={(e) => {
@@ -155,7 +218,7 @@ export default function Flashcard() {
               <div className="hint">Klik om te draaien</div>
             </div>
 
-            {/* ACHTERKANT */}
+            {/* ===== ACHTERKANT ===== */}
             <div className="flashcard-face back">
               <button
                 className="report-btn"
@@ -173,6 +236,7 @@ export default function Flashcard() {
             </div>
           </div>
 
+          {/* Navigatie knoppen onder de kaart */}
           <div className="navigation-buttons">
             <button
               className="nav-btn prev"
@@ -181,7 +245,10 @@ export default function Flashcard() {
             >
               ← Vorige
             </button>
+
+            {/* Kleine progress indicator */}
             <span>{currentIndex + 1} / {cards.length}</span>
+
             <button
               className="nav-btn next"
               onClick={nextCard}
@@ -192,13 +259,19 @@ export default function Flashcard() {
           </div>
         </div>
 
+        {/* ===== REPORT FORM OVERLAY ===== */}
         {showReportForm && (
           <>
+            {/* Overlay om buiten de modal te klikken en te sluiten */}
             <div
               className="report-overlay"
               onClick={() => setShowReportForm(false)}
             />
+
+            {/* Form panel */}
             <div className="report-form-panel">
+
+              {/* Dropdown met reden */}
               <select
                 value={reportReason}
                 onChange={(e) => setReportReason(e.target.value)}
@@ -209,12 +282,14 @@ export default function Flashcard() {
                 <option value="Spam">Spam</option>
               </select>
 
+              {/* Extra bericht (optioneel) */}
               <textarea
                 placeholder="Extra uitleg (optioneel)"
                 value={reportMessage}
                 onChange={(e) => setReportMessage(e.target.value)}
               />
 
+              {/* Verzenden knop: disabled tijdens submit */}
               <button onClick={submitReport} disabled={isSubmitting}>
                 Versturen
               </button>
