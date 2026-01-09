@@ -1,4 +1,4 @@
--- StudyMemora Dummy Data
+-- StudyMemora Dummy Data 
 USE studymemora;
 
 -- =============================================
@@ -186,3 +186,13 @@ VALUES
         'archived'
     );
 
+-- =============================================
+-- Dummy data: warnings
+-- =============================================
+INSERT INTO warnings (report_id, user_id, message)
+VALUES
+    (1, 2, 'Je hebt ongepaste flashcard content geplaatst. Gelieve dit te corrigeren.'),
+    (1, 2, 'Tweede waarschuwing: aanhoudende ongepaste inhoud!'),
+    (3, 4, 'Onjuiste informatie gemeld door meerdere gebruikers. Graag nakijken.'),
+    (5, 3, 'Flashcards bevatten spam-achtig gedrag.'),
+    (7, 6, 'Academisch misbruik vermoed: inhoud komt van betaalde samenvattingen.');
