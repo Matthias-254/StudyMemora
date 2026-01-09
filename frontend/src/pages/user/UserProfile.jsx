@@ -80,13 +80,12 @@ export default function UserProfile() {
 
       {/* Main */}
       <main className="dashboard-main">
-        <header className="dashboard-header">
-          <h1>Mijn profiel</h1>
-          <button onClick={() => navigate("/user/profile/edit")}>
-            Bewerken
-          </button>
-        </header>
 
+        <header className="dashboard-header">
+  <h1>Mijn profiel</h1>
+</header>
+
+<div className="profile-layout">
         {/* Profiel info */}
         <section className="dashboard-section profile-card">
           <p><strong>Naam:</strong> {user.name}</p>
@@ -107,6 +106,13 @@ export default function UserProfile() {
             {user.created_at ? formatDate(user.created_at) : "—"}
           </p>
         </section>
+
+        <div className="profile-actions">
+  <button onClick={() => navigate("/user/profile/edit")}>
+    Bewerken
+  </button>
+</div>
+
 
         {/* Account verwijderen */}
         <section className="dashboard-section profile-danger">
@@ -155,6 +161,7 @@ export default function UserProfile() {
             </div>
           )}
         </section>
+        </div>
       </main>
     </div>
   );
