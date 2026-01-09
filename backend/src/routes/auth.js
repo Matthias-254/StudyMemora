@@ -1,38 +1,47 @@
-import express from 'express';          // Express = router voor HTTP endpoints
-import bcrypt from 'bcrypt';            // Bcrypt = veilig wachtwoorden hashen
-import jwt from 'jsonwebtoken';         // JWT = token maken voor login sessies
-import db from '../config/db.js';       // Database connectie
+import express from 'express';          // Express = webserver + router voor HTTP endpoints
+import bcrypt from 'bcrypt';            // Bcrypt = veilig wachtwoorden hashen voor opslag
+import jwt from 'jsonwebtoken';         // JWT = token genereren om sessies te beheren zonder cookies
+import db from '../config/db.js';       // Database connectie (MariaDB via pool)
 
-const router = express.Router();        // Router object voor onze API endpoints
+const router = express.Router();        // Router object om API endpoints te groeperen
 
 // ===========================================
-// Stap 3 — Middleware toevoegen
+// Middleware — JWT verificatie + rolcheck
 // ===========================================
 
 export const authenticateJWT = (req, res, next) => {
     const authHeader = req.headers.authorization;
+    // JWT wordt normaal meegestuurd in "Authorization: Bearer <token>"
+
     if (!authHeader) return res.status(401).json({ error: "No token" });
+    // Geen token betekent niet ingelogd → 401
 
     const token = authHeader.split(" ")[1];
+    // "Bearer token" → we nemen enkel de tweede waarde
 
     jwt.verify(token, process.env.JWT_SECRET || 'fallback_secret_change_me', (err, decoded) => {
-        if (err) return res.status(403).json({ error: "Invalid token" });
+        // Controleert geldigheid + decodeert payload
 
-        // Normaliseer: userId of id → altijd id
+        if (err) return res.status(403).json({ error: "Invalid token" });
+        // Token bestaat maar is ongeldig of verlopen → 403
+
+        // Normalisatie zodat backend altijd werkt met `id` ongeacht naam in payload
         req.user = {
             id: decoded.userId || decoded.id,
             email: decoded.email,
             role: decoded.role
         };
-        next();
+
+        next(); // Toegang tot volgende handler
     });
 };
 
 export const requireAdmin = (req, res, next) => {
+    // Controleert of ingelogde gebruiker adminrechten heeft
     if (req.user.role !== "admin") {
         return res.status(403).json({ error: "Admins only" });
     }
-    next();
+    next(); // Admin krijgt toegang
 };
 
 // ===========================================
@@ -40,15 +49,15 @@ export const requireAdmin = (req, res, next) => {
 // ===========================================
 router.post('/register', async (req, res) => {
     try {
-        // Haalt data uit verzoek (van het formulier)
+        // Data vanuit registratieformulier
         const { firstName, lastName, email, username, school, opleiding, password } = req.body;
 
-        // Checkt of verplichte velden ingevuld zijn
+        // Validatie — verplichte velden
         if (!firstName || !lastName || !email || !username || !password) {
             return res.status(400).json({ error: 'Vul alle verplichte velden in.' });
         }
 
-        // Checkt of dit emailadres al bestaat
+        // Check of email al bestaat
         const [existingUsers] = await db.query(
             'SELECT id FROM users WHERE email = ?',
             [email]
@@ -56,13 +65,15 @@ router.post('/register', async (req, res) => {
 
         if (existingUsers.length > 0) {
             return res.status(409).json({ error: 'Dit e-mailadres is al in gebruik.' });
+            // 409 = conflict → account bestaat al
         }
 
         // Wachtwoord veilig hashen met bcrypt
         const saltRounds = 10;
         const passwordHash = await bcrypt.hash(password, saltRounds);
+        // Hierdoor sla je nooit plaintext wachtwoorden op
 
-        // Als school ingevuld is → checkt of die al bestaat, anders maakt hij die aan
+        // School optional: checken of die al bestaat, anders aanmaken
         let schoolId = null;
         if (school && school.trim()) {
             const [existingSchools] = await db.query(
@@ -71,34 +82,34 @@ router.post('/register', async (req, res) => {
             );
 
             if (existingSchools.length > 0) {
-                schoolId = existingSchools[0].id; // Bestond al
+                schoolId = existingSchools[0].id;           // Bestaat al
             } else {
                 const [result] = await db.query(
                     'INSERT INTO schools (name) VALUES (?)',
                     [school.trim()]
                 );
-                schoolId = result.insertId; // Nieuw aangemaakt
+                schoolId = result.insertId;                 // Nieuw aangemaakt
             }
         }
 
         // Volledige naam samenstellen
         const fullName = `${firstName.trim()} ${lastName.trim()}`;
 
-        // Nieuwe gebruiker opslaan in database
+        // Nieuwe gebruiker opslaan
         const [result] = await db.query(
             `INSERT INTO users (name, email, password_hash, role, school_id, study_program) 
              VALUES (?, ?, ?, 'student', ?, ?)`,
             [fullName, email.trim(), passwordHash, schoolId, opleiding?.trim() || null]
         );
 
-        // Token maken zodat gebruiker direct ingelogd is
+        // Token genereren zodat gebruiker automatisch ingelogd is na registratie
         const token = jwt.sign(
             { userId: result.insertId, email: email.trim(), role: 'student' },
-            process.env.JWT_SECRET || 'fallback_secret_change_me', // fallback als .env ontbreekt
-            { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }       // Token blijft 7 dagen geldig
+            process.env.JWT_SECRET || 'fallback_secret_change_me',
+            { expiresIn: process.env.JWT_EXPIRES_IN || '7d' } // Token 7 dagen geldig
         );
 
-        // Response naar frontend
+        // Response richting frontend
         res.status(201).json({
             message: 'Account succesvol aangemaakt!',
             token,
@@ -113,6 +124,7 @@ router.post('/register', async (req, res) => {
     } catch (error) {
         console.error('Register error:', error);
         res.status(500).json({ error: 'Er is iets misgegaan. Probeer opnieuw.' });
+        // Server/database fout → 500
     }
 });
 
@@ -121,41 +133,41 @@ router.post('/register', async (req, res) => {
 // ===========================================
 router.post('/login', async (req, res) => {
     try {
-        const { email, password } = req.body; // Haalt login gegevens op
+        const { email, password } = req.body;
 
-        // Checkt of velden ingevuld zijn
+        // Basic validatie
         if (!email || !password) {
             return res.status(400).json({ error: 'Vul e-mail en wachtwoord in.' });
         }
 
-        // Zoekt gebruiker met dat emailadres
+        // Gebruiker ophalen
         const [users] = await db.query(
             'SELECT id, name, email, password_hash, role, is_blocked FROM users WHERE email = ?',
             [email.trim()]
         );
 
-        // Bestaat gebruiker niet → fout
+        // Als email niet bestaat → zelfde foutmelding voor security
         if (users.length === 0) {
             return res.status(401).json({ error: 'Ongeldige inloggegevens.' });
         }
 
         const user = users[0];
 
-        // Check of account geblokkeerd is
+        // Check op geblokkeerd account
         if (user.is_blocked) {
             return res.status(403).json({ error: 'Dit account is geblokkeerd.' });
         }
 
-        // Vergelijkt ingevoerd wachtwoord met hashed wachtwoord
+        // Wachtwoord vergelijken met hashed password
         const isValidPassword = await bcrypt.compare(password, user.password_hash);
         if (!isValidPassword) {
             return res.status(401).json({ error: 'Ongeldige inloggegevens.' });
         }
 
-        // Slaat tijdstip van laatste login op (handig voor admin)
+        // Opslaan timestamp laatste login → handig voor admin monitoring
         await db.query('UPDATE users SET last_login_at = NOW() WHERE id = ?', [user.id]);
 
-        // Maakt toegangstoken
+        // Token maken zodat frontend authenticated requests kan doen
         const token = jwt.sign(
             {
                 userId: user.id,
@@ -166,16 +178,16 @@ router.post('/login', async (req, res) => {
             { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
         );
 
-        // Stuurt token naar frontend zodat die weet dat je ingelogd bent
+        // Response voor frontend
         return res.json({
-  token,
-  user: {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    role: user.role
-  }
-});
+            token,
+            user: {
+                id: user.id,
+                name: user.name,
+                email: user.email,
+                role: user.role
+            }
+        });
 
     } catch (error) {
         console.error('Login error:', error);
@@ -183,4 +195,4 @@ router.post('/login', async (req, res) => {
     }
 });
 
-export default router; // Exporteert router zodat server.js dit kan gebruiken
+export default router; // Exporteert router zodat server.js dit kan inladen
