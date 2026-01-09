@@ -151,8 +151,8 @@ router.patch("/admin/reports/:id/delete-set", authenticateJWT, requireAdmin, asy
 });
 
 /**
- * POST stuur waarschuwing naar reporter (admin)
- * -> Admin kan user waarschuwen i.p.v. set verwijderen
+ * POST stuur waarschuwing naar maker van set (admin)
+ * -> i.p.v. naar de reporter
  */
 router.post("/admin/reports/:id/warn", authenticateJWT, requireAdmin, async (req, res) => {
   const { id } = req.params;
@@ -163,16 +163,23 @@ router.post("/admin/reports/:id/warn", authenticateJWT, requireAdmin, async (req
   }
 
   try {
-    const [rows] = await db.query(`SELECT reporter_id FROM reports WHERE id = ?`, [id]);
-    if (rows.length === 0) return res.status(404).json({ error: "Melding niet gevonden" });
+    // 1. Haal set_id uit report
+    const [reportRows] = await db.query(`SELECT set_id FROM reports WHERE id = ?`, [id]);
+    if (reportRows.length === 0) return res.status(404).json({ error: "Melding niet gevonden" });
 
-    const userId = rows[0].reporter_id;
+    // 2. Haal user_id van maker van de set
+    const [setRows] = await db.query(`SELECT user_id FROM flashcard_sets WHERE id = ?`, [reportRows[0].set_id]);
+    if (setRows.length === 0) return res.status(404).json({ error: "Set niet gevonden" });
 
-    await db.query(
-      `INSERT INTO warnings (report_id, user_id, message) VALUES (?, ?, ?)`,
-      [id, userId, message]
-    );
+    const userId = setRows[0].user_id;
 
+    // 3. Warning opslaan
+    await db.query(`
+      INSERT INTO warnings (report_id, user_id, message)
+      VALUES (?, ?, ?)
+    `, [id, userId, message]);
+
+    // 4. Update status
     await db.query(`UPDATE reports SET status = 'in_review' WHERE id = ?`, [id]);
 
     res.json({ ok: true });
