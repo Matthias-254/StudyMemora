@@ -82,9 +82,20 @@ export default function Navbar() {
 
           <nav className="navbar-drawer-menu">
             <Link to="/" onClick={() => setIsOpen(false)}>Home</Link>
+
+            {isLoggedIn && (
+              <Link
+                to="/user/dashboard"
+                onClick={() => setIsOpen(false)}
+              >
+                Dashboard
+              </Link>
+            )}
+
             <Link to="/community" onClick={() => setIsOpen(false)}>Community</Link>
             <Link to="/about" onClick={() => setIsOpen(false)}>Over Ons</Link>
             <Link to="/contact" onClick={() => setIsOpen(false)}>Contact</Link>
+
 
             {!isLoggedIn ? (
               <>
@@ -123,10 +134,16 @@ export default function Navbar() {
           </Link>
 
           <ul className="navbar-links">
+            {isLoggedIn && (
+              <li>
+                <Link to="/user/dashboard">Dashboard</Link>
+              </li>
+            )}
             <li><Link to="/">Home</Link></li>
             <li><Link to="/community">Community</Link></li>
             <li><Link to="/about">Over Ons</Link></li>
             <li><Link to="/contact">Contact</Link></li>
+
 
             {!isLoggedIn ? (
               <>
