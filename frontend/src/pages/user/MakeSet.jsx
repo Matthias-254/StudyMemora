@@ -1,52 +1,55 @@
+// React hooks
 import { useEffect, useMemo, useState } from "react";
+
+// Navigatie en locatie
 import { useNavigate, useLocation } from "react-router-dom";
+
+// CSS voor deze pagina
 import "../../styles/pages/user/MakeSet.css";
 
+// API endpoints
 const API_URL = "http://localhost:3000/api/flashcard-sets";
 const SCHOOLS_URL = "http://localhost:3000/api/flashcard-sets/schools";
 
+// Component om een set aan te maken
 export default function MakeSet() {
+
+  // Navigatie functie
   const navigate = useNavigate();
+
+  // Haalt eventuele AI flashcards op
   const location = useLocation();
 
-  /* =========================
-     Basis set info
-     ========================= */
+  // Titel van set
   const [title, setTitle] = useState("");
+
+  // Beschrijving van set
   const [description, setDescription] = useState("");
 
-  /* =========================
-     Privé / Community
-     ========================= */
+  // Privé of community set
   const [isPrivate, setIsPrivate] = useState(true);
 
-  /* =========================
-     Deel van school
-     ========================= */
+  // Is dit een school-set?
   const [isSchoolSet, setIsSchoolSet] = useState(false);
 
-  /* =========================
-     School (1 veld)
-     ========================= */
+  // School naam (tekstveld)
   const [schoolText, setSchoolText] = useState("");
 
-  /* =========================
-     Scholen ophalen
-     ========================= */
+  // Lijst van scholen
   const [schools, setSchools] = useState([]);
+
+  // Laden van scholen
   const [schoolsLoading, setSchoolsLoading] = useState(false);
+
+  // Fout bij ophalen scholen
   const [schoolsError, setSchoolsError] = useState("");
 
-  /* =========================
-     School extra info
-     ========================= */
+  // Extra school info
   const [year, setYear] = useState("");
   const [opleiding, setOpleiding] = useState("");
   const [subjectText, setSubjectText] = useState("");
 
-  /* =========================
-     Flashcards (AI of manueel)
-     ========================= */
+  // Flashcards (AI of lege start)
   const [cards, setCards] = useState(() => {
     return location.state?.flashcards?.length
       ? location.state.flashcards
@@ -56,26 +59,24 @@ export default function MakeSet() {
         ];
   });
 
-  /* =========================
-     Helpers
-     ========================= */
+  // Vak enkel gebruiken bij school-set
   const subjectFinal = useMemo(
     () => (isSchoolSet ? subjectText.trim() : ""),
     [subjectText, isSchoolSet]
   );
 
+  // Schoolnaam enkel gebruiken bij school-set
   const schoolName = useMemo(
     () => (isSchoolSet ? schoolText.trim() : ""),
     [schoolText, isSchoolSet]
   );
 
-  /* =========================
-     Scholen ophalen
-     ========================= */
+  // Haalt scholen op bij laden van pagina
   useEffect(() => {
     fetchSchools();
   }, []);
 
+  // Ophalen van scholen uit backend
   async function fetchSchools() {
     setSchoolsLoading(true);
     setSchoolsError("");
@@ -87,8 +88,10 @@ export default function MakeSet() {
       });
 
       if (!res.ok) throw new Error("Kon scholen niet ophalen");
+
       const data = await res.json();
       setSchools(Array.isArray(data) ? data : []);
+
     } catch (e) {
       setSchoolsError(e.message);
     } finally {
@@ -96,9 +99,7 @@ export default function MakeSet() {
     }
   }
 
-  /* =========================
-     Kaarten helpers
-     ========================= */
+  // Wijzigt vraag of antwoord van kaart
   const updateCard = (i, field, value) => {
     setCards((prev) => {
       const copy = [...prev];
@@ -107,12 +108,15 @@ export default function MakeSet() {
     });
   };
 
+  // Voegt een nieuwe lege kaart toe
   const addCard = () =>
     setCards((prev) => [...prev, { question: "", answer: "" }]);
 
+  // Verwijdert een kaart
   const removeCard = (i) =>
     setCards((prev) => prev.filter((_, index) => index !== i));
 
+  // Zet school-set aan/uit
   const toggleSchoolSet = () => {
     setIsSchoolSet((prev) => {
       const next = !prev;
@@ -126,10 +130,10 @@ export default function MakeSet() {
     });
   };
 
-  /* =========================
-     Opslaan
-     ========================= */
+  // Slaat de set op in backend
   const handleSave = async () => {
+
+    // Maakt kaarten proper
     const cleanedCards = cards
       .map((c) => ({
         question: c.question.trim(),
@@ -137,10 +141,12 @@ export default function MakeSet() {
       }))
       .filter((c) => c.question && c.answer);
 
+    // Basis validatie
     if (!title.trim()) return alert("Titel is verplicht");
     if (cleanedCards.length === 0)
       return alert("Minstens één kaart is verplicht");
 
+    // Extra validatie bij school-set
     if (isSchoolSet) {
       if (!schoolName) return alert("School is verplicht");
       if (!subjectFinal) return alert("Vak is verplicht");
@@ -148,6 +154,7 @@ export default function MakeSet() {
 
     const token = localStorage.getItem("token");
 
+    // Data voor backend
     const payload = {
       title: title.trim(),
       description: description.trim(),
@@ -170,17 +177,19 @@ export default function MakeSet() {
       });
 
       if (!res.ok) throw new Error();
+
       navigate("/user/my-sets");
+
     } catch {
       alert("Opslaan mislukt");
     }
   };
 
-  /* =========================
-     Render
-     ========================= */
+  // UI renderen
   return (
     <div className="makeset-page">
+
+      {/* Bovenbalk */}
       <header className="makeset-topbar">
         <button className="back-link" onClick={() => navigate("/user/dashboard")}>
           ← Dashboard
@@ -189,14 +198,15 @@ export default function MakeSet() {
       </header>
 
       <div className="makeset-wrapper">
+
+        {/* Info bij AI flashcards */}
         {location.state?.flashcards && (
           <div className="ai-info">
-            🤖 Deze flashcards zijn automatisch gegenereerd. Controleer ze voor je
-            opslaat.
+            🤖 Deze flashcards zijn automatisch gegenereerd. Controleer ze.
           </div>
         )}
 
-        {/* === SET INFO === */}
+        {/* Set informatie */}
         <section className="card">
           <h2>Set Informatie</h2>
 
@@ -235,6 +245,7 @@ export default function MakeSet() {
             </label>
           </div>
 
+          {/* Extra velden bij school-set */}
           {isSchoolSet && (
             <>
               <div className="form-row">
@@ -285,7 +296,7 @@ export default function MakeSet() {
           )}
         </section>
 
-        {/* === FLASHCARDS === */}
+        {/* Flashcards */}
         <h2 className="section-title">Flashcards: {cards.length}</h2>
 
         {cards.map((card, i) => (
@@ -316,12 +327,16 @@ export default function MakeSet() {
           </section>
         ))}
 
+        {/* Nieuwe kaart toevoegen */}
         <button className="add-btn" onClick={addCard}>
           + Kaart toevoegen
         </button>
 
+        {/* Acties */}
         <div className="actions">
-          <button onClick={() => navigate("/user/dashboard")}>Annuleren</button>
+          <button onClick={() => navigate("/user/dashboard")}>
+            Annuleren
+          </button>
           <button className="primary" onClick={handleSave}>
             Set Opslaan
           </button>
