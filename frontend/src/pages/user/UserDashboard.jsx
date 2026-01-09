@@ -9,14 +9,16 @@ const API_BASE = "http://localhost:3000";
 export default function UserDashboard() {
   const navigate = useNavigate();
 
-  // ⚠️ Nieuw: warnings van admin
-  // Deze staat wordt gevuld via backend route /api/user/warnings
+  //warnings van admin
   const [warnings, setWarnings] = useState([]);
+
+  //  mobiel toggle open/closed
+  const [warningsOpen, setWarningsOpen] = useState(false);
 
   // Ingelogde gebruiker (van backend)
   const [user, setUser] = useState(null);
 
-  // Statistieken voor UI (dashboard cijfers)
+  // Statistieken voor UI
   const [stats, setStats] = useState({
     setsCreated: 0,
     likesReceived: 0,
@@ -29,9 +31,7 @@ export default function UserDashboard() {
   const [likingIds, setLikingIds] = useState(new Set());
 
   /**
-   * 📌 Nieuw: warnings ophalen bij eerste render
-   * - Authenticate via Bearer token
-   * - Data opslaan in warnings[] state
+   * 📌 warnings ophalen
    */
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -53,7 +53,7 @@ export default function UserDashboard() {
   }, []);
 
   /**
-   * Fetch user informatie
+   * User ophalen
    */
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -94,7 +94,7 @@ export default function UserDashboard() {
   }, []);
 
   /**
-   * Favoriete sets ophalen
+   * Favorieten ophalen
    */
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -121,6 +121,13 @@ export default function UserDashboard() {
     if (!favorites?.length) return "";
     return favorites.length === 1 ? "1 favoriet" : `${favorites.length} favorieten`;
   }, [favorites]);
+
+  /**
+   * Nieuw dismiss voor waarschuwing
+   */
+  function dismissWarning(id) {
+    setWarnings((prev) => prev.filter((w) => w.id !== id));
+  }
 
   async function toggleLike(setId) {
     const token = localStorage.getItem("token");
@@ -206,18 +213,28 @@ export default function UserDashboard() {
 
       <main className="dashboard-main">
 
-        {/* ⚠️ Nieuw: waarschuwingen blok */}
+        
         {warnings.length > 0 && (
-          <section className="card dashboard-warnings">
-            <h2 className="dashboard-warnings-title">⚠ Belangrijke meldingen</h2>
-            <p className="dashboard-warnings-subtitle">
-              Je hebt {warnings.length} waarschuwing
-              {warnings.length > 1 ? "en" : ""} van de admin.
-            </p>
+          <section className={`dashboard-warnings ${warningsOpen ? "is-open" : ""}`}>
+
+            <div
+              className="dashboard-warnings-toggle"
+              onClick={() => setWarningsOpen((v) => !v)}
+            >
+              ⚠ {warnings.length} waarschuwing{warnings.length > 1 ? "en" : ""}
+             <span className="warnings-arrow">{warningsOpen ? "▲" : "▼"}</span>
+
+            </div>
 
             <div className="dashboard-warnings-list">
               {warnings.map((w) => (
                 <div key={w.id} className="dashboard-warning-item">
+                  <button
+                    className="dashboard-warning-dismiss"
+                    onClick={() => dismissWarning(w.id)}
+                  >
+                    ×
+                  </button>
                   <div className="dashboard-warning-header">
                     <span className="dashboard-warning-badge">Waarschuwing</span>
                     {w.set_title && (
