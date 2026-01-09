@@ -9,6 +9,10 @@ const API_BASE = "http://localhost:3000";
 export default function UserDashboard() {
   const navigate = useNavigate();
 
+  // ⚠️ Nieuw: warnings van admin
+  // Deze staat wordt gevuld via backend route /api/user/warnings
+  const [warnings, setWarnings] = useState([]);
+
   // Ingelogde gebruiker (van backend)
   const [user, setUser] = useState(null);
 
@@ -21,28 +25,35 @@ export default function UserDashboard() {
   // Favoriete community-sets
   const [favorites, setFavorites] = useState([]);
 
-  // Voorkomt dat gebruiker spam-klikt op de like knop
-  // → Beveiliging tegen race conditions + flood requests
+  // Voorkomt race conditions bij like acties
   const [likingIds, setLikingIds] = useState(new Set());
 
   /**
-   * Fetch user statistics vanuit backend
-   * Aparte functie zodat deze opnieuw kan worden aangeroepen na toggleLike()
+   * 📌 Nieuw: warnings ophalen bij eerste render
+   * - Authenticate via Bearer token
+   * - Data opslaan in warnings[] state
    */
-  async function fetchStats() {
+  useEffect(() => {
     const token = localStorage.getItem("token");
+    if (!token) return;
 
-    const res = await fetch(`${API_BASE}/api/users/dashboard/stats`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-
-    const data = await res.json();
-    setStats(data);
-  }
+    fetch(`${API_BASE}/api/user/warnings`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(await res.text());
+        return res.json();
+      })
+      .then(setWarnings)
+      .catch((err) => {
+        console.error("Failed to load warnings", err);
+      });
+  }, []);
 
   /**
-   * User informatie ophalen bij eerste render
-   * Gebaseerd op JWT token in localStorage
+   * Fetch user informatie
    */
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -51,7 +62,6 @@ export default function UserDashboard() {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then((res) => {
-        // Wanneer token ongeldig of verlopen is → force redirect naar login
         if (res.status === 401) {
           localStorage.removeItem("token");
           navigate("/login");
@@ -66,17 +76,25 @@ export default function UserDashboard() {
   }, [navigate]);
 
   /**
-   * Stats ophalen bij mount
-   * (Los van user zodat dashboard niet volledig blokkeert)
+   * Stats ophalen
    */
+  async function fetchStats() {
+    const token = localStorage.getItem("token");
+
+    const res = await fetch(`${API_BASE}/api/users/dashboard/stats`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    const data = await res.json();
+    setStats(data);
+  }
+
   useEffect(() => {
     fetchStats().catch((err) => console.error("Stats error:", err));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   /**
-   * Favoriete community sets ophalen
-   * Dit vult het onderste gedeelte van dashboard
+   * Favoriete sets ophalen
    */
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -86,38 +104,24 @@ export default function UserDashboard() {
     })
       .then((res) => res.json())
       .then((data) =>
-        // Normalisatie van backend respons:
         setFavorites(
           (Array.isArray(data) ? data : []).map((s) => ({
             ...s,
-            is_liked: s.is_liked ?? 1,            // fallback zodat UI consistent is
-            like_count: s.like_count ?? 0,        // fallback ook belangrijk
+            is_liked: s.is_liked ?? 1,
+            like_count: s.like_count ?? 0,
           }))
         )
       )
       .catch((err) => console.error("Favorites error:", err));
   }, []);
 
-  // Navigatie helper (vermindert inline code)
   const goToManual = () => navigate("/user/makeset");
 
-  /**
-   * Dynamische berekening van tekst
-   * → useMemo voorkomt onnodige re-renders
-   */
   const favCountLabel = useMemo(() => {
     if (!favorites?.length) return "";
     return favorites.length === 1 ? "1 favoriet" : `${favorites.length} favorieten`;
   }, [favorites]);
 
-  /**
-   * Toggle like/unlike functionaliteit
-   * bevat 4 belangrijke UX/State patterns:
-   *  1. Optimistic UI → voelt instant aan
-   *  2. Rollback bij error → consistentie bewaren
-   *  3. Busy lock via likingIds → race prevention
-   *  4. Stats refresh → dashboard cijfers actueel
-   */
   async function toggleLike(setId) {
     const token = localStorage.getItem("token");
     if (!token) {
@@ -125,7 +129,6 @@ export default function UserDashboard() {
       return;
     }
 
-    // voorkom dubbele requests (bij snel clicken)
     if (likingIds.has(setId)) return;
 
     const currentIndex = favorites.findIndex((s) => s.id === setId);
@@ -134,16 +137,13 @@ export default function UserDashboard() {
 
     const wasLiked = !!current.is_liked;
 
-    // UX prompt → bevestiging bij unlike
     if (wasLiked) {
       const ok = window.confirm("Weet je zeker dat je deze set uit je favorieten wilt verwijderen?");
       if (!ok) return;
     }
 
-    // Markeer deze ID als 'busy'
     setLikingIds((prev) => new Set(prev).add(setId));
 
-    // Optimistic UI updates
     if (wasLiked) {
       setFavorites((prev) => prev.filter((s) => s.id !== setId));
     } else {
@@ -161,7 +161,6 @@ export default function UserDashboard() {
     }
 
     try {
-      // Backend actie (POST = like, DELETE = unlike)
       const res = await fetch(`${API_BASE}/api/community/sets/${setId}/like`, {
         method: wasLiked ? "DELETE" : "POST",
         headers: { Authorization: `Bearer ${token}` },
@@ -169,10 +168,8 @@ export default function UserDashboard() {
 
       if (!res.ok) throw new Error("Like actie mislukt");
 
-      // stats updaten zonder volledige refresh
       await fetchStats();
     } catch (e) {
-      // Error → rollback UI naar originele staat
       if (wasLiked) {
         setFavorites((prev) => {
           const next = [...prev];
@@ -193,7 +190,6 @@ export default function UserDashboard() {
         );
       }
     } finally {
-      // Unlock busy state
       setLikingIds((prev) => {
         const next = new Set(prev);
         next.delete(setId);
@@ -202,7 +198,6 @@ export default function UserDashboard() {
     }
   }
 
-  // Tijdens load user nog onbekend
   if (!user) return <p className="dashboard-loading">Laden...</p>;
 
   return (
@@ -210,6 +205,39 @@ export default function UserDashboard() {
       <UserSideNav active="dashboard" username={user.name} />
 
       <main className="dashboard-main">
+
+        {/* ⚠️ Nieuw: waarschuwingen blok */}
+        {warnings.length > 0 && (
+          <section className="card dashboard-warnings">
+            <h2 className="dashboard-warnings-title">⚠ Belangrijke meldingen</h2>
+            <p className="dashboard-warnings-subtitle">
+              Je hebt {warnings.length} waarschuwing
+              {warnings.length > 1 ? "en" : ""} van de admin.
+            </p>
+
+            <div className="dashboard-warnings-list">
+              {warnings.map((w) => (
+                <div key={w.id} className="dashboard-warning-item">
+                  <div className="dashboard-warning-header">
+                    <span className="dashboard-warning-badge">Waarschuwing</span>
+                    {w.set_title && (
+                      <span className="dashboard-warning-set">
+                        Set: <strong>{w.set_title}</strong>
+                      </span>
+                    )}
+                  </div>
+                  <p className="dashboard-warning-message">{w.message}</p>
+                  {w.created_at && (
+                    <span className="dashboard-warning-date">
+                      {new Date(w.created_at).toLocaleString()}
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
         <header className="dashboard-header">
           <h1>Welkom terug, {user.name}</h1>
           <p className="info">Klaar om vandaag te studeren?</p>
@@ -219,7 +247,6 @@ export default function UserDashboard() {
           <div className="section-inner">
             <h2>Flashcards set maken</h2>
 
-            {/* Twee manieren om een set te maken: PDF AI of handmatig */}
             <div className="dashboard-actions">
               <button className="btn ai-btn" onClick={() => navigate("/user/ai-generate")}>
                 <FiFileText size={18} /> AI Generator upload PDF
@@ -230,7 +257,6 @@ export default function UserDashboard() {
               </button>
             </div>
 
-            {/* Dashboard cijfers */}
             <div className="dashboard-stats">
               <div className="stat-card">
                 <p className="stat-number">{stats.setsCreated}</p>
@@ -252,7 +278,6 @@ export default function UserDashboard() {
               {favCountLabel && <span className="section-sub">{favCountLabel}</span>}
             </div>
 
-            {/* Lege staat → UX feedback */}
             {favorites.length === 0 ? (
               <div className="empty-state">
                 <p className="empty-title">Nog geen favorieten</p>
@@ -270,12 +295,11 @@ export default function UserDashboard() {
                     className="fav-card"
                     onClick={() => navigate(`/flashcardset/${set.id}`)}
                   >
-                    {/* Like knop (bovenaan rechts) */}
                     <button
                       type="button"
                       className={`like-btn ${set.is_liked ? "liked" : ""}`}
                       onClick={(e) => {
-                        e.stopPropagation(); // voorkomt navigatie click
+                        e.stopPropagation();
                         toggleLike(set.id);
                       }}
                       disabled={likingIds.has(set.id)}
@@ -304,7 +328,6 @@ export default function UserDashboard() {
                         <span>•</span>
                         <span className="fav-owner">{set.owner_name}</span>
                       </div>
-
                       <span className="fav-cta" aria-hidden="true">
                         Bekijk →
                       </span>
