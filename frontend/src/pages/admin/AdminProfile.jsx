@@ -1,62 +1,84 @@
 import React, { useEffect, useState } from "react";
 import AdminSideNav from "../../components/AdminSideNav";
+
 import "../../styles/pages/admin/AdminProfile.css";
 
 export default function AdminProfile() {
-  // profielgegevens
+
+  // ===== PROFIELGEGEVENS =====
+
   const [admin, setAdmin] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // wachtwoord wijzigen
+  // ===== WACHTWOORD WIJZIGEN =====
+
   const [showPasswordForm, setShowPasswordForm] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [message, setMessage] = useState(null);
 
-  // profiel ophalen
+  // ===== PROFIEL OPHALEN =====
+
+  // useEffect wordt één keer uitgevoerd bij component mount
   useEffect(() => {
+
+    // Asynchrone functie om profieldata op te halen
     const fetchProfile = async () => {
       try {
+        // Token ophalen uit localStorage
         const token = localStorage.getItem("token");
 
+        // Als er geen token is → foutmelding
         if (!token) {
           setError("Niet ingelogd");
           return;
         }
 
+        // API call om profielgegevens op te halen
         const res = await fetch("http://localhost:3000/api/admin/profile", {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         });
 
+        // Als response niet OK is → error gooien
         if (!res.ok) throw new Error();
 
+        // Profieldata opslaan in state
         setAdmin(await res.json());
       } catch {
+        // Foutmelding tonen bij mislukte request
         setError("Fout bij laden van profiel");
       } finally {
+        // Loading status stoppen (succes of fout)
         setLoading(false);
       }
     };
 
+    // Profiel ophalen uitvoeren
     fetchProfile();
   }, []);
 
-  // wachtwoord wijzigen
+  // ===== WACHTWOORD WIJZIGEN FUNCTIE =====
+
   const changePassword = async () => {
+
+    // Oude melding resetten
     setMessage(null);
 
+    // Controleren of nieuwe wachtwoorden overeenkomen
     if (newPassword !== confirmPassword) {
       setMessage("Nieuwe wachtwoorden komen niet overeen");
       return;
     }
 
     try {
+      // Token ophalen
       const token = localStorage.getItem("token");
 
+      // API call om wachtwoord te wijzigen
       const res = await fetch("http://localhost:3000/api/change-password", {
         method: "PUT",
         headers: {
@@ -70,45 +92,58 @@ export default function AdminProfile() {
         }),
       });
 
+      // Response uitlezen
       const data = await res.json();
 
+      // Als server fout retourneert → melding tonen
       if (!res.ok) {
         setMessage(data.message);
         return;
       }
 
+      // Succesmelding
       setMessage("Wachtwoord succesvol gewijzigd");
+
+      // Inputvelden resetten
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
+
+      // Formulier sluiten
       setShowPasswordForm(false);
     } catch {
+      // Foutmelding bij exception
       setMessage("Fout bij wijzigen van wachtwoord");
     }
   };
 
+  // ===== RENDER =====
+
   return (
     <div className="dashboard-layout">
-      {/* zijmenu */}
+
+      {/* Zijmenu */}
       <AdminSideNav />
 
       <main className="dashboard-main">
-        {/* titel */}
+
+        {/* Titel */}
         <header className="profile-header">
           <h1>Mijn profiel</h1>
           <p className="profile-subtitle">Beheer je persoonlijke gegevens</p>
         </header>
 
-        {/* meldingen */}
+        {/* Meldingen */}
         {loading && <p>Profiel laden...</p>}
         {error && <p className="error">{error}</p>}
         {message && <p className="info-message">{message}</p>}
 
-        {/* profiel */}
+        {/* Profielgegevens */}
         {admin && (
           <section className="profile-wrapper">
             <div className="profile-card">
-              {/* bovenkant */}
+
+              {/* Bovenkant profiel */}
               <div className="profile-top">
                 <div className="profile-avatar" />
                 <div>
@@ -117,7 +152,7 @@ export default function AdminProfile() {
                 </div>
               </div>
 
-              {/* gegevens */}
+              {/* Profielinfo */}
               <div className="profile-info">
                 <div className="profile-row">
                   <span>Naam</span>
@@ -133,7 +168,7 @@ export default function AdminProfile() {
                 </div>
               </div>
 
-              {/* wachtwoord formulier */}
+              {/* Wachtwoord wijzig formulier */}
               {showPasswordForm && (
                 <div className="password-form">
                   <input
@@ -158,7 +193,7 @@ export default function AdminProfile() {
                 </div>
               )}
 
-              {/* acties */}
+              {/* Acties */}
               <div className="profile-actions">
                 <button onClick={() => setShowPasswordForm(!showPasswordForm)}>
                   Wachtwoord wijzigen
@@ -167,7 +202,7 @@ export default function AdminProfile() {
                 <button
                   className="danger"
                   onClick={() => {
-                    // uitloggen
+                    // Uitloggen: localStorage leegmaken en redirect
                     localStorage.clear();
                     window.location.href = "/login";
                   }}
