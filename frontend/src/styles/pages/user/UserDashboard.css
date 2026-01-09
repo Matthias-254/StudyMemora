@@ -56,7 +56,7 @@
   margin-bottom: 18px;
 }
 
-/* titel + badge */
+/* Titel + badge */
 .section-head {
   display: flex;
   justify-content: space-between;
@@ -149,7 +149,7 @@
 }
 
 /* ===============================
-   FAVORIETEN – FULL WIDTH GRID
+   FAVORIETEN – GRID
 ================================ */
 .favorites-grid {
   width: 100%;
@@ -158,10 +158,8 @@
   gap: 24px;
 }
 
-/* kaart */
 .fav-card {
   width: 100%;
-  max-width: none;
   background: white;
   border: 1px solid #e5e7eb;
   border-radius: 18px;
@@ -172,8 +170,7 @@
   flex-direction: column;
   gap: 12px;
   transition: all 0.2s ease;
-
-  position: relative; /* nodig voor like knop rechtsboven */
+  position: relative;
 }
 
 .fav-card:hover {
@@ -182,11 +179,6 @@
   box-shadow: 0 18px 45px rgba(0, 0, 0, 0.1);
 }
 
-.fav-card:focus-visible {
-  outline: 3px solid rgba(99, 102, 241, 0.3);
-}
-
-/* bovenste rij */
 .fav-top {
   display: flex;
   align-items: center;
@@ -202,7 +194,6 @@
   color: #111827;
 }
 
-/* titel */
 .fav-title {
   font-size: 20px;
   font-weight: 700;
@@ -210,7 +201,6 @@
   margin: 0;
 }
 
-/* beschrijving */
 .fav-desc {
   font-size: 14.5px;
   line-height: 1.6;
@@ -218,7 +208,6 @@
   margin: 0;
 }
 
-/* footer */
 .fav-footer {
   margin-top: auto;
   padding-top: 14px;
@@ -291,25 +280,19 @@
 }
 
 /* =============================
-   ✅ LIKE BUTTON
+   LIKE BUTTON
 ============================= */
 .like-btn {
   position: absolute;
   top: 12px;
   right: 12px;
-
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-
   border: 1px solid rgba(0, 0, 0, 0.15);
   background: white;
   padding: 6px 10px;
   border-radius: 999px;
   cursor: pointer;
-  font-size: 14px;
-  color: black;
-
+  display: inline-flex;
+  align-items: center;
   z-index: 5;
 }
 
@@ -321,23 +304,82 @@
   border-color: rgba(255, 0, 80, 0.35);
 }
 
-.like-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-  transform: none;
-}
-
 .like-btn .heart-icon {
-  width: 18px;
-  height: 18px;
   color: #9ca3af;
-  transition: color 0.2s;
 }
 
 .like-btn.liked .heart-icon {
   color: #ef4444;
 }
 
-.like-btn:hover .heart-icon {
-  color: #ef4444;
+/* ===============================
+   ⚠️ NIEUW: WARNING CARDS
+   (admin meldingen aan student)
+================================ */
+.dashboard-warnings {
+  margin-bottom: 24px;
+  background: #fff7f7; /* licht rood → indicatie waarschuwing */
+  border-left: 6px solid #ef4444; /* rood accent */
+}
+
+.dashboard-warnings-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: #b91c1c; /* donkerder rood */
+}
+
+.dashboard-warnings-subtitle {
+  font-size: 14px;
+  color: #6b7280;
+  margin-bottom: 16px;
+}
+
+.dashboard-warnings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dashboard-warning-item {
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: #ffffff;
+  border: 1px solid #fee2e2; /* subtiel rood kader */
+}
+
+.dashboard-warning-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.dashboard-warning-badge {
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #fee2e2;
+  color: #b91c1c;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.dashboard-warning-set {
+  font-size: 13px;
+  color: #374151;
+}
+
+.dashboard-warning-message {
+  margin: 0;
+  font-size: 14px;
+  color: #111827;
+}
+
+.dashboard-warning-date {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #9ca3af;
 }
