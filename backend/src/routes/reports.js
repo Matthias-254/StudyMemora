@@ -192,6 +192,7 @@ router.post("/admin/reports/:id/warn", authenticateJWT, requireAdmin, async (req
 /**
  * POST studenten kunnen zelf sets rapporteren
  * -> Deze requests komen van de frontend
+ * -> Eigenaar mag eigen set NIET rapporteren
  */
 router.post("/reports", authenticateJWT, async (req, res) => {
   const { setId, message } = req.body;
@@ -202,6 +203,22 @@ router.post("/reports", authenticateJWT, async (req, res) => {
   }
 
   try {
+    // Check of set bestaat en of gebruiker niet de eigenaar is
+    const [[set]] = await db.query(
+      `SELECT owner_id FROM flashcard_sets WHERE id = ?`,
+      [setId]
+    );
+
+    if (!set) {
+      return res.status(404).json({ error: "Set niet gevonden" });
+    }
+
+    // Eigenaar mag eigen set niet rapporteren
+    if (set.owner_id === reporterId) {
+      return res.status(403).json({ error: "Je kunt je eigen set niet rapporteren" });
+    }
+
+    // Report aanmaken
     await db.query(`
       INSERT INTO reports (set_id, reporter_id, message, status, created_at)
       VALUES (?, ?, ?, 'open', NOW())

@@ -44,12 +44,12 @@ router.get(
 
     // Basis SQL query
     let sql = `
-      SELECT 
+      SELECT
         fs.id,
         fs.title,
         fs.description,
         fs.course_name,
-        fs.like_count,
+        (SELECT COUNT(*) FROM set_likes WHERE set_id = fs.id) AS like_count,
         fs.cards_count,
         fs.is_public,
         fs.created_at,
@@ -66,6 +66,7 @@ router.get(
       FROM flashcard_sets fs
       JOIN users u ON fs.owner_id = u.id
       WHERE fs.is_public = true
+        AND fs.is_deleted = 0
     `;
 
     // Parameters voor prepared statement
@@ -90,10 +91,10 @@ router.get(
       params.push(study_year);
     }
 
-    // Filter op opleiding
+    // Filter op opleiding (LIKE voor flexibele matching)
     if (programme_name) {
-      sql += ` AND fs.programme_name = ?`;
-      params.push(programme_name);
+      sql += ` AND fs.programme_name LIKE ?`;
+      params.push(`%${programme_name}%`);
     }
 
     // Filter op vak
@@ -120,12 +121,14 @@ function courseNameOrCourseName(v) {
 router.get("/sets/:id", async (req, res) => {
   const setId = req.params.id; // Set ID uit URL
 
-  // Haalt set info op
+  // Haalt set info op (alleen publiek, niet verborgen, niet verwijderd)
   const [[set]] = await db.query(
     `SELECT fs.*, u.name AS owner_name
      FROM flashcard_sets fs
      JOIN users u ON fs.owner_id = u.id
-     WHERE fs.id = ? AND fs.is_public = true`,
+     WHERE fs.id = ?
+       AND fs.is_public = true
+       AND fs.is_deleted = 0`,
     [setId]
   );
 
@@ -188,19 +191,11 @@ router.post("/sets/:id/like", auth, async (req, res) => {
   const userId = req.user.id;   // Gebruiker
   const setId = req.params.id; // Set
 
-  // Probeert like toe te voegen
-  const [result] = await db.query(
+  // Probeert like toe te voegen (INSERT IGNORE voorkomt duplicates)
+  await db.query(
     `INSERT IGNORE INTO set_likes (user_id, set_id) VALUES (?, ?)`,
     [userId, setId]
   );
-
-  // Like teller verhogen als insert gelukt is
-  if (result.affectedRows === 1) {
-    await db.query(
-      `UPDATE flashcard_sets SET like_count = like_count + 1 WHERE id = ?`,
-      [setId]
-    );
-  }
 
   res.json({ message: "OK", liked: true });
 });
@@ -211,25 +206,16 @@ router.delete("/sets/:id/like", auth, async (req, res) => {
   const setId = req.params.id; // Set
 
   // Verwijdert like
-  const [result] = await db.query(
+  await db.query(
     `DELETE FROM set_likes WHERE user_id = ? AND set_id = ?`,
     [userId, setId]
   );
-
-  // Like teller verlagen (niet onder 0)
-  if (result.affectedRows === 1) {
-    await db.query(
-      `UPDATE flashcard_sets
-       SET like_count = GREATEST(like_count - 1, 0)
-       WHERE id = ?`,
-      [setId]
-    );
-  }
 
   res.json({ message: "OK", liked: false });
 });
 
 // Rapporteert een set (ingelogde user)
+// Eigenaar mag eigen set NIET rapporteren
 router.post(
   "/sets/:id/report",
   auth,
@@ -240,6 +226,21 @@ router.post(
     const userId = req.user.id; // Gebruiker
     const setId = req.params.id; // Set
     const { message } = req.body; // Reden
+
+    // Check of set bestaat en of gebruiker niet de eigenaar is
+    const [[set]] = await db.query(
+      `SELECT owner_id FROM flashcard_sets WHERE id = ?`,
+      [setId]
+    );
+
+    if (!set) {
+      return res.status(404).json({ error: "Set niet gevonden" });
+    }
+
+    // Eigenaar mag eigen set niet rapporteren
+    if (set.owner_id === userId) {
+      return res.status(403).json({ error: "Je kunt je eigen set niet rapporteren" });
+    }
 
     // Slaat report op
     await db.query(

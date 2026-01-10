@@ -60,7 +60,15 @@ router.get('/', authenticateJWT, requireAdmin, async (req, res) => {
 
 // Blokkeert of deblokkeert een gebruiker (admin)
 router.patch('/:id/status', authenticateJWT, requireAdmin, async (req, res) => {
-  const userId = req.params.id;             // Gebruiker-ID uit URL
+  const userId = Number(req.params.id);     // Gebruiker-ID uit URL
+  const adminId = req.user.id;              // Ingelogde admin
+
+  // Admin mag zichzelf niet blokkeren
+  if (userId === adminId) {
+    return res.status(403).json({
+      message: 'Je kunt jezelf niet blokkeren.'
+    });
+  }
 
   try {
     // Haalt huidige blokstatus op

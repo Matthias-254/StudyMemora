@@ -266,6 +266,25 @@ body {
   animation: slideIn 0.3s ease;
 }
 
+/* Report status meldingen */
+.report-error {
+  color: var(--danger);
+  font-size: 14px;
+  margin: 12px 0;
+  padding: 8px 12px;
+  background: rgba(239, 68, 68, 0.1);
+  border-radius: 6px;
+}
+
+.report-success {
+  color: var(--success, #10b981);
+  font-size: 14px;
+  margin: 12px 0;
+  padding: 8px 12px;
+  background: rgba(16, 185, 129, 0.1);
+  border-radius: 6px;
+}
+
 @keyframes slideIn {
   from {
     opacity: 0;

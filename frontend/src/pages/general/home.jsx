@@ -1,6 +1,9 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 
+// Icons uit react-icons
+import { FiUsers, FiLayers, FiAward, FiCpu, FiUpload, FiShare2, FiZap, FiShield, FiSmartphone } from "react-icons/fi";
+
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 
@@ -59,7 +62,7 @@ function Home() {
                 {/* Statistieken */}
                 <div className="sm-stats">
                   <div className="sm-stat">
-                    <div className="sm-stat-icon">Icon</div>
+                    <div className="sm-stat-icon"><FiUsers size={24} /></div>
                     <div className="sm-stat-text">
                       <span className="sm-stat-number">10K+</span>
                       <span className="sm-stat-label">Studenten</span>
@@ -67,7 +70,7 @@ function Home() {
                   </div>
 
                   <div className="sm-stat">
-                    <div className="sm-stat-icon">Icon</div>
+                    <div className="sm-stat-icon"><FiLayers size={24} /></div>
                     <div className="sm-stat-text">
                       <span className="sm-stat-number">50K+</span>
                       <span className="sm-stat-label">Flashcards</span>
@@ -75,7 +78,7 @@ function Home() {
                   </div>
 
                   <div className="sm-stat">
-                    <div className="sm-stat-icon">Icon</div>
+                    <div className="sm-stat-icon"><FiAward size={24} /></div>
                     <div className="sm-stat-text">
                       <span className="sm-stat-number">95%</span>
                       <span className="sm-stat-label">Slaagkans</span>
@@ -108,7 +111,7 @@ function Home() {
 
                 {/* Feature kaart */}
                 <article className="sm-card">
-                  <div className="sm-card-icon">Icon</div>
+                  <div className="sm-card-icon"><FiCpu size={28} /></div>
                   <h3 className="sm-card-title">AI Flashcard Generator</h3>
                   <p className="sm-card-text">
                     Upload je PDF of PowerPoint en laat AI automatisch
@@ -117,7 +120,7 @@ function Home() {
                 </article>
 
                 <article className="sm-card">
-                  <div className="sm-card-icon">Icon</div>
+                  <div className="sm-card-icon"><FiUpload size={28} /></div>
                   <h3 className="sm-card-title">Eenvoudig Uploaden</h3>
                   <p className="sm-card-text">
                     Sleep je studiemateriaal naar de app en binnen seconden heb
@@ -126,7 +129,7 @@ function Home() {
                 </article>
 
                 <article className="sm-card">
-                  <div className="sm-card-icon">Icon</div>
+                  <div className="sm-card-icon"><FiShare2 size={28} /></div>
                   <h3 className="sm-card-title">Community Learning</h3>
                   <p className="sm-card-text">
                     Deel je sets met medestudenten, geef likes en leer samen.
@@ -135,7 +138,7 @@ function Home() {
                 </article>
 
                 <article className="sm-card">
-                  <div className="sm-card-icon">Icon</div>
+                  <div className="sm-card-icon"><FiZap size={28} /></div>
                   <h3 className="sm-card-title">Snelle Study Mode</h3>
                   <p className="sm-card-text">
                     Focus op wat je moet leren met onze afleidingsvrije
@@ -144,7 +147,7 @@ function Home() {
                 </article>
 
                 <article className="sm-card">
-                  <div className="sm-card-icon">Icon</div>
+                  <div className="sm-card-icon"><FiShield size={28} /></div>
                   <h3 className="sm-card-title">GDPR Compliant</h3>
                   <p className="sm-card-text">
                     Je data is veilig. Versleutelde opslag, EU-servers en
@@ -153,7 +156,7 @@ function Home() {
                 </article>
 
                 <article className="sm-card">
-                  <div className="sm-card-icon">Icon</div>
+                  <div className="sm-card-icon"><FiSmartphone size={28} /></div>
                   <h3 className="sm-card-title">Mobiel Vriendelijk</h3>
                   <p className="sm-card-text">
                     Studeer overal: in de trein, op de bus, of thuis in bed.

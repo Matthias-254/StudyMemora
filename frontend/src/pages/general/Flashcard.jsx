@@ -18,6 +18,10 @@ export default function Flashcard() {
   const [flipped, setFlipped] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [isOwner, setIsOwner] = useState(false); // Is ingelogde user de eigenaar?
+
+  // Check of user ingelogd is
+  const isLoggedIn = !!localStorage.getItem("token");
 
   // ===== REPORT STATE =====
 
@@ -38,6 +42,10 @@ export default function Flashcard() {
       // Token ophalen (auth)
       const token = localStorage.getItem("token");
 
+      // User data ophalen om owner check te doen
+      const userData = localStorage.getItem("user");
+      const currentUserId = userData ? JSON.parse(userData).id : null;
+
       // API call om set + cards op te halen
       const res = await fetch(
         `http://localhost:3000/api/flashcard-sets/${setId}`,
@@ -56,6 +64,13 @@ export default function Flashcard() {
 
       // Cards opslaan in state
       setCards(data.cards);
+
+      // Check of ingelogde user de eigenaar is van deze set
+      // (set.ownerId of set.owner_id afhankelijk van backend response)
+      if (currentUserId && data.set) {
+        const ownerId = data.set.ownerId || data.set.owner_id;
+        setIsOwner(currentUserId === ownerId);
+      }
     } catch (err) {
       // Fout opslaan zodat UI dit kan tonen
       setError(err.message);
@@ -117,6 +132,13 @@ export default function Flashcard() {
       // Token ophalen
       const token = localStorage.getItem("token");
 
+      // Niet ingelogd check
+      if (!token) {
+        setReportStatus("Je moet ingelogd zijn om te rapporteren.");
+        setIsSubmitting(false);
+        return;
+      }
+
       // Bericht opbouwen: reden + optioneel extra uitleg
       const message =
         reportReason +
@@ -137,7 +159,10 @@ export default function Flashcard() {
       });
 
       // Als response niet OK is → error triggeren
-      if (!res.ok) throw new Error();
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || "Rapporteren mislukt");
+      }
 
       // Succes status zetten
       setReportStatus("success");
@@ -149,9 +174,9 @@ export default function Flashcard() {
         setReportMessage("");
         setReportStatus(null);
       }, 1500);
-    } catch {
-      // Error status zetten
-      setReportStatus("error");
+    } catch (err) {
+      // Error status zetten met bericht
+      setReportStatus(err.message || "Er ging iets mis");
     } finally {
       // Submit state uitzetten
       setIsSubmitting(false);
@@ -202,16 +227,18 @@ export default function Flashcard() {
             {/* ===== VOORKANT ===== */}
             <div className="flashcard-face front">
 
-              {/* Rapporteren knop (stopPropagation zodat kaart niet flipt) */}
-              <button
-                className="report-btn"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setShowReportForm(true);
-                }}
-              >
-                Rapporteren
-              </button>
+              {/* Rapporteren knop: alleen tonen als ingelogd EN niet eigenaar */}
+              {isLoggedIn && !isOwner && (
+                <button
+                  className="report-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowReportForm(true);
+                  }}
+                >
+                  Rapporteren
+                </button>
+              )}
 
               <div className="card-label">Vraag</div>
               <div className="card-content">{currentCard?.question}</div>
@@ -220,15 +247,19 @@ export default function Flashcard() {
 
             {/* ===== ACHTERKANT ===== */}
             <div className="flashcard-face back">
-              <button
-                className="report-btn"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setShowReportForm(true);
-                }}
-              >
-                Rapporteren
-              </button>
+
+              {/* Rapporteren knop: alleen tonen als ingelogd EN niet eigenaar */}
+              {isLoggedIn && !isOwner && (
+                <button
+                  className="report-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowReportForm(true);
+                  }}
+                >
+                  Rapporteren
+                </button>
+              )}
 
               <div className="card-label">Antwoord</div>
               <div className="card-content">{currentCard?.answer}</div>
@@ -289,9 +320,17 @@ export default function Flashcard() {
                 onChange={(e) => setReportMessage(e.target.value)}
               />
 
+              {/* Status melding */}
+              {reportStatus && reportStatus !== "success" && (
+                <p className="report-error">{reportStatus}</p>
+              )}
+              {reportStatus === "success" && (
+                <p className="report-success">Rapport verzonden!</p>
+              )}
+
               {/* Verzenden knop: disabled tijdens submit */}
               <button onClick={submitReport} disabled={isSubmitting}>
-                Versturen
+                {isSubmitting ? "Bezig..." : "Versturen"}
               </button>
             </div>
           </>
