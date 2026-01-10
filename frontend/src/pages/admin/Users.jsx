@@ -12,6 +12,9 @@ export default function Users() {
   const [showWarningModal, setShowWarningModal] = useState(false);
   const [error, setError] = useState(null);
 
+  // Huidige ingelogde admin (om te voorkomen dat admin zichzelf blokkeert)
+  const currentUser = JSON.parse(localStorage.getItem("user") || "{}");
+
   // ===== FILTERS =====
 
   const [search, setSearch] = useState("");
@@ -190,19 +193,23 @@ export default function Users() {
 
             <div className="profile-actions">
 
-              {/* Waarschuwen knop */}
-              <button onClick={() => setShowWarningModal(true)}>
-                Waarschuwen
-              </button>
+              {/* Waarschuwen knop - niet voor jezelf */}
+              {selectedUser.id !== currentUser.id && (
+                <button onClick={() => setShowWarningModal(true)}>
+                  Waarschuwen
+                </button>
+              )}
 
-              {/* Blokkeren / Deblokkeren */}
-              <button
-                onClick={() => toggleStatus(selectedUser.id)}
-              >
-                {selectedUser.status === "Actief"
-                  ? "Blokkeren"
-                  : "Deblokkeren"}
-              </button>
+              {/* Blokkeren / Deblokkeren - niet voor jezelf */}
+              {selectedUser.id !== currentUser.id && (
+                <button
+                  onClick={() => toggleStatus(selectedUser.id)}
+                >
+                  {selectedUser.status === "Actief"
+                    ? "Blokkeren"
+                    : "Deblokkeren"}
+                </button>
+              )}
 
               {/* Zijpaneel sluiten */}
               <button onClick={() => setSelectedUser(null)}>
