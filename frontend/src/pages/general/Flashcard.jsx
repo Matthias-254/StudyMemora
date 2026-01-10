@@ -132,6 +132,13 @@ export default function Flashcard() {
       // Token ophalen
       const token = localStorage.getItem("token");
 
+      // Niet ingelogd check
+      if (!token) {
+        setReportStatus("Je moet ingelogd zijn om te rapporteren.");
+        setIsSubmitting(false);
+        return;
+      }
+
       // Bericht opbouwen: reden + optioneel extra uitleg
       const message =
         reportReason +
@@ -152,7 +159,10 @@ export default function Flashcard() {
       });
 
       // Als response niet OK is → error triggeren
-      if (!res.ok) throw new Error();
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || "Rapporteren mislukt");
+      }
 
       // Succes status zetten
       setReportStatus("success");
@@ -164,9 +174,9 @@ export default function Flashcard() {
         setReportMessage("");
         setReportStatus(null);
       }, 1500);
-    } catch {
-      // Error status zetten
-      setReportStatus("error");
+    } catch (err) {
+      // Error status zetten met bericht
+      setReportStatus(err.message || "Er ging iets mis");
     } finally {
       // Submit state uitzetten
       setIsSubmitting(false);
@@ -310,9 +320,17 @@ export default function Flashcard() {
                 onChange={(e) => setReportMessage(e.target.value)}
               />
 
+              {/* Status melding */}
+              {reportStatus && reportStatus !== "success" && (
+                <p className="report-error">{reportStatus}</p>
+              )}
+              {reportStatus === "success" && (
+                <p className="report-success">Rapport verzonden!</p>
+              )}
+
               {/* Verzenden knop: disabled tijdens submit */}
               <button onClick={submitReport} disabled={isSubmitting}>
-                Versturen
+                {isSubmitting ? "Bezig..." : "Versturen"}
               </button>
             </div>
           </>

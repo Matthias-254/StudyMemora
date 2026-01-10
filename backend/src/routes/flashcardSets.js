@@ -106,12 +106,11 @@ router.post("/", auth, async (req, res) => {
         school_id,
         study_year,
         programme_name,
-        like_count,
         cards_count,
         created_at,
         updated_at
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, NOW(), NOW())
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
       `,
       [
         userId,
@@ -180,18 +179,18 @@ router.get("/my", auth, async (req, res) => {
   const [rows] = await db.query(
     `
     SELECT
-      id,
-      title,
-      description,
-      course_name AS subject,
-      is_public,
-      cards_count,
-      like_count,
-      created_at
-    FROM flashcard_sets
-    WHERE owner_id = ?
-      AND is_deleted = 0
-    ORDER BY created_at DESC
+      fs.id,
+      fs.title,
+      fs.description,
+      fs.course_name AS subject,
+      fs.is_public,
+      fs.cards_count,
+      (SELECT COUNT(*) FROM set_likes WHERE set_id = fs.id) AS like_count,
+      fs.created_at
+    FROM flashcard_sets fs
+    WHERE fs.owner_id = ?
+      AND fs.is_deleted = 0
+    ORDER BY fs.created_at DESC
     `,
     [userId]
   );
@@ -226,9 +225,8 @@ router.get("/:id", optionalAuth, async (req, res) => {
       fs.description,
       fs.course_name AS subject,
       fs.is_public,
-      fs.is_hidden,
       fs.cards_count,
-      fs.like_count,
+      (SELECT COUNT(*) FROM set_likes WHERE set_id = fs.id) AS like_count,
       fs.school_id,
       fs.study_year,
       fs.programme_name,
@@ -247,11 +245,6 @@ router.get("/:id", optionalAuth, async (req, res) => {
   // Set niet gevonden
   if (!set) {
     return res.status(404).json({ message: "Set niet gevonden." });
-  }
-
-  // Verborgen sets alleen toegankelijk voor eigenaar
-  if (set.is_hidden && set.owner_id !== userId) {
-    return res.status(403).json({ message: "Deze set is verborgen." });
   }
 
   // Geen toegang tot private set

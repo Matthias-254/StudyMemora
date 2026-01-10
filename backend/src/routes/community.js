@@ -44,12 +44,12 @@ router.get(
 
     // Basis SQL query
     let sql = `
-      SELECT 
+      SELECT
         fs.id,
         fs.title,
         fs.description,
         fs.course_name,
-        fs.like_count,
+        (SELECT COUNT(*) FROM set_likes WHERE set_id = fs.id) AS like_count,
         fs.cards_count,
         fs.is_public,
         fs.created_at,
@@ -67,7 +67,6 @@ router.get(
       JOIN users u ON fs.owner_id = u.id
       WHERE fs.is_public = true
         AND fs.is_deleted = 0
-        AND fs.is_hidden = 0
     `;
 
     // Parameters voor prepared statement
@@ -129,8 +128,7 @@ router.get("/sets/:id", async (req, res) => {
      JOIN users u ON fs.owner_id = u.id
      WHERE fs.id = ?
        AND fs.is_public = true
-       AND fs.is_deleted = 0
-       AND fs.is_hidden = 0`,
+       AND fs.is_deleted = 0`,
     [setId]
   );
 
@@ -193,19 +191,11 @@ router.post("/sets/:id/like", auth, async (req, res) => {
   const userId = req.user.id;   // Gebruiker
   const setId = req.params.id; // Set
 
-  // Probeert like toe te voegen
-  const [result] = await db.query(
+  // Probeert like toe te voegen (INSERT IGNORE voorkomt duplicates)
+  await db.query(
     `INSERT IGNORE INTO set_likes (user_id, set_id) VALUES (?, ?)`,
     [userId, setId]
   );
-
-  // Like teller verhogen als insert gelukt is
-  if (result.affectedRows === 1) {
-    await db.query(
-      `UPDATE flashcard_sets SET like_count = like_count + 1 WHERE id = ?`,
-      [setId]
-    );
-  }
 
   res.json({ message: "OK", liked: true });
 });
@@ -216,20 +206,10 @@ router.delete("/sets/:id/like", auth, async (req, res) => {
   const setId = req.params.id; // Set
 
   // Verwijdert like
-  const [result] = await db.query(
+  await db.query(
     `DELETE FROM set_likes WHERE user_id = ? AND set_id = ?`,
     [userId, setId]
   );
-
-  // Like teller verlagen (niet onder 0)
-  if (result.affectedRows === 1) {
-    await db.query(
-      `UPDATE flashcard_sets
-       SET like_count = GREATEST(like_count - 1, 0)
-       WHERE id = ?`,
-      [setId]
-    );
-  }
 
   res.json({ message: "OK", liked: false });
 });
