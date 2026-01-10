@@ -226,6 +226,7 @@ router.get("/:id", optionalAuth, async (req, res) => {
       fs.description,
       fs.course_name AS subject,
       fs.is_public,
+      fs.is_hidden,
       fs.cards_count,
       fs.like_count,
       fs.school_id,
@@ -246,6 +247,11 @@ router.get("/:id", optionalAuth, async (req, res) => {
   // Set niet gevonden
   if (!set) {
     return res.status(404).json({ message: "Set niet gevonden." });
+  }
+
+  // Verborgen sets alleen toegankelijk voor eigenaar
+  if (set.is_hidden && set.owner_id !== userId) {
+    return res.status(403).json({ message: "Deze set is verborgen." });
   }
 
   // Geen toegang tot private set

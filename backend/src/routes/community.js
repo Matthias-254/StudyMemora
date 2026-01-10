@@ -66,6 +66,8 @@ router.get(
       FROM flashcard_sets fs
       JOIN users u ON fs.owner_id = u.id
       WHERE fs.is_public = true
+        AND fs.is_deleted = 0
+        AND fs.is_hidden = 0
     `;
 
     // Parameters voor prepared statement
@@ -120,12 +122,15 @@ function courseNameOrCourseName(v) {
 router.get("/sets/:id", async (req, res) => {
   const setId = req.params.id; // Set ID uit URL
 
-  // Haalt set info op
+  // Haalt set info op (alleen publiek, niet verborgen, niet verwijderd)
   const [[set]] = await db.query(
     `SELECT fs.*, u.name AS owner_name
      FROM flashcard_sets fs
      JOIN users u ON fs.owner_id = u.id
-     WHERE fs.id = ? AND fs.is_public = true`,
+     WHERE fs.id = ?
+       AND fs.is_public = true
+       AND fs.is_deleted = 0
+       AND fs.is_hidden = 0`,
     [setId]
   );
 

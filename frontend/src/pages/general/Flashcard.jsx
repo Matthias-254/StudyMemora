@@ -20,6 +20,9 @@ export default function Flashcard() {
   const [error, setError] = useState("");
   const [isOwner, setIsOwner] = useState(false); // Is ingelogde user de eigenaar?
 
+  // Check of user ingelogd is
+  const isLoggedIn = !!localStorage.getItem("token");
+
   // ===== REPORT STATE =====
 
   const [showReportForm, setShowReportForm] = useState(false);
@@ -214,8 +217,8 @@ export default function Flashcard() {
             {/* ===== VOORKANT ===== */}
             <div className="flashcard-face front">
 
-              {/* Rapporteren knop: alleen tonen als user NIET de eigenaar is */}
-              {!isOwner && (
+              {/* Rapporteren knop: alleen tonen als ingelogd EN niet eigenaar */}
+              {isLoggedIn && !isOwner && (
                 <button
                   className="report-btn"
                   onClick={(e) => {
@@ -235,8 +238,8 @@ export default function Flashcard() {
             {/* ===== ACHTERKANT ===== */}
             <div className="flashcard-face back">
 
-              {/* Rapporteren knop: alleen tonen als user NIET de eigenaar is */}
-              {!isOwner && (
+              {/* Rapporteren knop: alleen tonen als ingelogd EN niet eigenaar */}
+              {isLoggedIn && !isOwner && (
                 <button
                   className="report-btn"
                   onClick={(e) => {
