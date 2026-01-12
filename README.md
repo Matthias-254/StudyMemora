@@ -1,4 +1,4 @@
-# 📚 StudyMemora
+# StudyMemora
 
 StudyMemora is een **AI-ondersteunde studie-webapplicatie** die studenten helpt om **sneller, slimmer en efficiënter te studeren**.  
 De applicatie zet leerstof om in **interactieve flashcards**, laat gebruikers eigen sets maken en delen, en stimuleert leren via een **community-aanpak**.
@@ -7,7 +7,7 @@ De applicatie zet leerstof om in **interactieve flashcards**, laat gebruikers ei
 
 ---
 
-## 📌 Projectoverzicht
+## Projectoverzicht
 
 Studenten verliezen vaak veel tijd aan het handmatig samenvatten van cursussen en het maken van flashcards. Door informatie-overload, gebrek aan structuur en motivatie studeren ze minder efficiënt en ervaren ze meer stress.
 
@@ -21,7 +21,7 @@ Dit project werd ontwikkeld als **IT-project (MVP)**.
 
 ---
 
-## 🎯 Doelstellingen
+## Doelstellingen
 
 - Tijd besparen tijdens het studeren  
 - Studeren overzichtelijker maken  
@@ -31,7 +31,7 @@ Dit project werd ontwikkeld als **IT-project (MVP)**.
 
 ---
 
-## 👥 Doelgroep
+## Doelgroep
 
 - Studenten van hogescholen en universiteiten (focus: **EHB**)  
 - Zelflerenden  
@@ -39,7 +39,7 @@ Dit project werd ontwikkeld als **IT-project (MVP)**.
 
 ---
 
-## 🧠 Probleem & Oplossing
+## Probleem & Oplossing
 
 ### Probleem
 Studenten verliezen te veel tijd aan samenvattingen en flashcards, voelen zich overweldigd door leerstof en missen structuur en motivatie.
@@ -53,28 +53,28 @@ StudyMemora combineert:
 
 ---
 
-## ✨ Functionaliteiten (MVP)
+## Functionaliteiten (MVP)
 
-### 👤 Student
+### Student
 - Registreren, inloggen en profiel beheren  
 - Flashcardsets aanmaken, bewerken en verwijderen  
 - Flashcards oefenen  
 - Sets zoeken en bekijken  
 - AI-flashcards genereren (optioneel)  
 
-### 👥 Community
+### Community
 - Sets delen  
 - Sets liken  
 - Studeren met materiaal van andere studenten  
 
-### 🔐 Admin
+### Admin
 - Gebruikers beheren  
 - Gedeelde sets modereren  
 - Rapporteringen behandelen  
 
 ---
 
-## 🧠 Design Thinking (Samenvatting)
+## Design Thinking (Samenvatting)
 
 - **Empathize:** studenten ervaren overload, tijdsdruk en lage motivatie  
 - **Define:** nood aan snelle, overzichtelijke studietool  
@@ -83,7 +83,7 @@ StudyMemora combineert:
 
 ---
 
-## 🧱 Technologie Stack
+## Technologie Stack
 
 - **Frontend:** React, TailwindCSS  
 - **Backend:** Node.js + Express  
@@ -95,7 +95,7 @@ StudyMemora combineert:
 
 ---
 
-## 🛠️ Project opstarten
+## Project opstarten
 
 ### Backend starten
 ```bash
@@ -119,7 +119,7 @@ Voor AI-flashcard generatie moet Ollama geïnstalleerd zijn.
 
 ---
 
-## 🧭 Frontend Routing (overzicht)
+## Frontend Routing (overzicht)
 
 ### Publieke pagina’s
 - `/` – Home  
@@ -150,7 +150,7 @@ Voor AI-flashcard generatie moet Ollama geïnstalleerd zijn.
 
 ---
 
-## 🔐 Security (Samenvatting)
+## Security (Samenvatting)
 
 - Sterke wachtwoord-hashing  
 - Role-Based Access Control  
@@ -161,7 +161,7 @@ Voor AI-flashcard generatie moet Ollama geïnstalleerd zijn.
 
 ---
 
-## 👨‍💻 Team
+## Team
 
 | Naam | Rol |
 |------|-----|
@@ -173,7 +173,7 @@ Voor AI-flashcard generatie moet Ollama geïnstalleerd zijn.
 
 ---
 
-## 📊 Projectmanagement
+## Projectmanagement
 
 **Trello taskboard:**  
 https://trello.com/b/1VCF3uxd/it-project-studymemora
