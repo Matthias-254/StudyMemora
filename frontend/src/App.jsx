@@ -12,6 +12,7 @@ import Flashcard from "./pages/general/Flashcard.jsx";
 import FlashcardSetDetail from "./pages/general/FlashcardSetDetail.jsx";
 
 /*User*/
+import ProtectedUserRoute from "./components/ProtectedUserRoute";
 import UserDashboard from "./pages/user/UserDashboard.jsx";
 import MakeSet from "./pages/user/MakeSet.jsx";
 import MySets from "./pages/user/MySets.jsx";
@@ -48,7 +49,8 @@ export default function App() {
             <Route path="/signup" element={<Signup />} />
             <Route path="/flashcardset/:setId" element={<Flashcard />} />
 
-            {/*User*/}
+            {/*Protected user routes */}
+            <Route element={<ProtectedUserRoute />}>
             <Route path="/user/dashboard" element={<UserDashboard />} />
             <Route path="/user/makeset" element={<MakeSet />} />
             <Route path="/user/my-sets" element={<MySets />} />
@@ -57,6 +59,7 @@ export default function App() {
             <Route path="/user/sets/:id/edit" element={<MySetUpdate />} />
             <Route path="/saved-searches" element={<SavedSearches />} />
             <Route path="/user/ai-generate" element={<AIGenerateSet />} />
+            </Route>
 
             {/*Admin beveiligt*/}
             <Route path="/admin/dashboard" element={
